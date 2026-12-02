@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 :root {
+  --font-syne: 'Syne', sans-serif;
+  --font-work-sans: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-jetbrains-mono: 'JetBrains Mono', monospace;
   --bg-canvas: #faf6f0;
   --surface: #ffffff;
   --surface-muted: #f3ece1;

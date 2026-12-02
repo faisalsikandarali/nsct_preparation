@@ -1,31 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Syne, Work_Sans, JetBrains_Mono } from 'next/font/google';
 import '@/styles/globals.css';
 import '@/styles/animations.css';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { AppChromeShell } from '@/components/layout/AppChromeShell';
 import { CORE_KEYWORDS, SITE_NAME, SITE_URL } from '@/lib/seo';
-
-const syne = Syne({
-  subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-syne',
-  display: 'swap',
-});
-
-const workSans = Work_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-work-sans',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-});
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -136,10 +114,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${syne.variable} ${workSans.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap"
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-[#FAF6F0] text-[#1C1917] antialiased selection:bg-[#EA580C] selection:text-white">
         <script
           type="application/ld+json"
