@@ -2,6 +2,9 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async rewrites() {
+    return [{ source: '/favicon.ico', destination: '/icon' }];
+  },
   async headers() {
     return [
       {

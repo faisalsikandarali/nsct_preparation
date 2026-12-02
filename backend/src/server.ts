@@ -40,7 +40,7 @@ export function createApiApp() {
           callback(null, true);
           return;
         }
-        callback(new Error('Not allowed by CORS policy'));
+        callback(null, false);
       },
       credentials: true,
     })
