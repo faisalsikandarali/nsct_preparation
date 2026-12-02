@@ -47,12 +47,6 @@ export default function LoginPage() {
     }
   };
 
-  const fillDemoStudent = () => {
-    setEmail('student@nsctpreparation.com');
-    setPassword('Student@123');
-    setError(null);
-  };
-
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8 py-10 sm:py-16">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
@@ -119,7 +113,7 @@ export default function LoginPage() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@nsctpreparation.com"
+                    placeholder="Faisal@example.com"
                     className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
@@ -188,14 +182,6 @@ export default function LoginPage() {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
-
-              <button
-                type="button"
-                onClick={fillDemoStudent}
-                className="w-full rounded-full border border-[#E7E0D6] bg-[#FAF6F0] py-2.5 text-xs font-bold text-[#1C1917] hover:border-[#EA580C] transition-colors"
-              >
-                Use Demo Student Account (student@nsctpreparation.com)
-              </button>
             </div>
           </div>
         </div>

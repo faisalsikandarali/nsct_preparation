@@ -229,25 +229,9 @@ async function seedIfEmpty(activePool: Pool): Promise<void> {
     'SELECT COUNT(*) AS cnt FROM users'
   );
   if (Number(userCount.cnt) === 0) {
-    const demoStudentId = 'usr-student-demo';
     const demoAdminId = 'usr-admin-demo';
-    const studentCreated = new Date(Date.now() - 86400000 * 7);
     const adminCreated = new Date(Date.now() - 86400000 * 14);
 
-    await activePool.execute(
-      `INSERT INTO users (id, name, email, semester, university, role, password_hash, failed_login_attempts, locked_until, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL, ?)`,
-      [
-        demoStudentId,
-        'NSCT Student',
-        'student@nsctpreparation.com',
-        '7th Semester',
-        'NUST Islamabad',
-        'student',
-        hashPassword('Student@123'),
-        studentCreated,
-      ]
-    );
     await activePool.execute(
       `INSERT INTO users (id, name, email, semester, university, role, password_hash, failed_login_attempts, locked_until, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL, ?)`,
@@ -262,44 +246,12 @@ async function seedIfEmpty(activePool: Pool): Promise<void> {
         adminCreated,
       ]
     );
-
-    const attemptDate = new Date(Date.now() - 86400000 * 2);
-    await activePool.execute(
-      `INSERT INTO attempts (id, user_id, mode, area_id, score, wrong_count, total, accuracy, duration_seconds, avg_seconds_per_question, competition_score, created_at)
-       VALUES (?, ?, 'mock', 'all', 18, 6, 24, 75, 360, 15.0, 2202, ?)`,
-      ['att-seed-1', demoStudentId, attemptDate]
-    );
-
-    await activePool.execute(
-      `INSERT INTO rankings (user_id, mode, area_id, correct_count, wrong_count, total_questions, accuracy, duration_seconds, avg_seconds_per_question, competition_score, updated_at)
-       VALUES (?, 'mock', 'all', 18, 6, 24, 75, 360, 15.0, 2202, ?)`,
-      [demoStudentId, attemptDate]
-    );
-
-    const initialProgress: Record<string, [number, number, number]> = {
-      'problem-solving': [84, 67, 14],
-      'programming-fundamentals': [62, 54, 12],
-      'data-structures': [58, 49, 11],
-      'database-systems': [45, 36, 9],
-      'software-engineering': [32, 26, 7],
-      'operating-systems': [28, 20, 6],
-      'computer-networks': [25, 19, 5],
-      oop: [22, 18, 6],
-      'security-web': [18, 15, 4],
-      'discrete-math': [16, 12, 4],
-    };
-    for (const [areaId, [answered, correct, topicsMastered]] of Object.entries(initialProgress)) {
-      await activePool.execute(
-        `INSERT INTO user_area_progress (user_id, area_id, answered, correct, topics_mastered)
-         VALUES (?, ?, ?, ?, ?)`,
-        [demoStudentId, areaId, answered, correct, topicsMastered]
-      );
-    }
   } else {
     await activePool.execute(
       `UPDATE users SET email = ?, password_hash = ? WHERE id = 'usr-admin-demo' AND role = 'admin'`,
       ['muhammadfaisal013612@gmail.com', hashPassword('Muhammad786@@')]
     );
+    await activePool.execute(`DELETE FROM users WHERE id = 'usr-student-demo'`);
   }
 
   const [[adCount]] = await activePool.query<mysql.RowDataPacket[]>(

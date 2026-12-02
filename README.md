@@ -49,7 +49,6 @@ cp .env.example .env.local
 npm run dev
 ```
 
-## Demo Accounts
+## Admin Account
 
-- **Student:** `student@nsctpreparation.com` / `Student@123`
 - **Admin:** `muhammadfaisal013612@gmail.com` / `Muhammad786@@`

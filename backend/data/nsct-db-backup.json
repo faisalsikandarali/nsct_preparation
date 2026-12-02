@@ -1,18 +1,6 @@
 {
   "users": [
     {
-      "id": "usr-student-demo",
-      "name": "NSCT Student",
-      "email": "student@nsctpreparation.com",
-      "semester": "7th Semester",
-      "university": "NUST Islamabad",
-      "role": "student",
-      "passwordHash": "3c39d3c0eb363f43a9eda55b9870af58:8b0929158c4b06f32f446292671fa1cae1ec97bc2c6020f89f88b769bf76119ee0809701755b5d1b5d2b14ba16b624b5a80be70e3419635a4b6e8552e60065db",
-      "failedLoginAttempts": 0,
-      "lockedUntil": null,
-      "createdAt": "2026-11-24T17:08:18.160Z"
-    },
-    {
       "id": "usr-admin-demo",
       "name": "NSCT Admin",
       "email": "muhammadfaisal013612@gmail.com",
@@ -25,110 +13,9 @@
       "createdAt": "2026-11-17T17:08:18.205Z"
     }
   ],
-  "attemptsByUser": {
-    "usr-student-demo": [
-      {
-        "id": "att-6ac7e30b",
-        "userId": "usr-student-demo",
-        "mode": "practice",
-        "areaId": "all",
-        "score": 0,
-        "wrongCount": 0,
-        "total": 0,
-        "accuracy": 0,
-        "durationSeconds": 24,
-        "avgSecondsPerQuestion": 0,
-        "competitionScore": 0,
-        "createdAt": "2026-12-01T13:37:35.098Z"
-      },
-      {
-        "id": "att-seed-1",
-        "userId": "usr-student-demo",
-        "mode": "mock",
-        "areaId": "all",
-        "score": 18,
-        "wrongCount": 6,
-        "total": 24,
-        "accuracy": 75,
-        "durationSeconds": 360,
-        "avgSecondsPerQuestion": 15,
-        "competitionScore": 2202,
-        "createdAt": "2026-11-29T17:08:18.113Z"
-      }
-    ]
-  },
-  "areaProgressByUser": {
-    "usr-student-demo": {
-      "problem-solving": {
-        "answered": 84,
-        "correct": 67,
-        "topicsMastered": 14
-      },
-      "programming-fundamentals": {
-        "answered": 62,
-        "correct": 54,
-        "topicsMastered": 12
-      },
-      "data-structures": {
-        "answered": 58,
-        "correct": 49,
-        "topicsMastered": 11
-      },
-      "database-systems": {
-        "answered": 45,
-        "correct": 36,
-        "topicsMastered": 9
-      },
-      "software-engineering": {
-        "answered": 32,
-        "correct": 26,
-        "topicsMastered": 7
-      },
-      "operating-systems": {
-        "answered": 28,
-        "correct": 20,
-        "topicsMastered": 6
-      },
-      "computer-networks": {
-        "answered": 25,
-        "correct": 19,
-        "topicsMastered": 5
-      },
-      "oop": {
-        "answered": 22,
-        "correct": 18,
-        "topicsMastered": 6
-      },
-      "security-web": {
-        "answered": 18,
-        "correct": 15,
-        "topicsMastered": 4
-      },
-      "discrete-math": {
-        "answered": 16,
-        "correct": 12,
-        "topicsMastered": 4
-      }
-    }
-  },
-  "leaderboard": [
-    {
-      "userId": "usr-student-demo",
-      "name": "NSCT Student",
-      "university": "NUST Islamabad",
-      "semester": "7th Semester",
-      "mode": "mock",
-      "areaId": "all",
-      "correctCount": 18,
-      "wrongCount": 6,
-      "totalQuestions": 24,
-      "accuracy": 75,
-      "durationSeconds": 360,
-      "avgSecondsPerQuestion": 15,
-      "competitionScore": 2202,
-      "updatedAt": "2026-11-29T17:08:18.113Z"
-    }
-  ],
+  "attemptsByUser": {},
+  "areaProgressByUser": {},
+  "leaderboard": [],
   "categories": [
     {
       "id": "problem-solving",

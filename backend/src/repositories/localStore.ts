@@ -34,39 +34,10 @@ const DATA_DIR = path.resolve(__dirname, '../../data');
 const DB_FILE = path.join(DATA_DIR, 'nsct-db.json');
 
 function buildSeedData(): LocalDatabase {
-  const demoStudentId = 'usr-student-demo';
   const demoAdminId = 'usr-admin-demo';
-  const attemptDate = new Date(Date.now() - 86400000 * 2).toISOString();
-
-  const initialAttempt: AttemptRecord = {
-    id: 'att-seed-1',
-    userId: demoStudentId,
-    mode: 'mock',
-    areaId: 'all',
-    score: 18,
-    wrongCount: 6,
-    total: 24,
-    accuracy: 75,
-    durationSeconds: 360,
-    avgSecondsPerQuestion: 15,
-    competitionScore: 2202,
-    createdAt: attemptDate,
-  };
 
   return {
     users: [
-      {
-        id: demoStudentId,
-        name: 'NSCT Student',
-        email: 'student@nsctpreparation.com',
-        semester: '7th Semester',
-        university: 'NUST Islamabad',
-        role: 'student',
-        passwordHash: hashPassword('Student@123'),
-        failedLoginAttempts: 0,
-        lockedUntil: null,
-        createdAt: new Date(Date.now() - 86400000 * 7).toISOString(),
-      },
       {
         id: demoAdminId,
         name: 'NSCT Admin',
@@ -80,41 +51,9 @@ function buildSeedData(): LocalDatabase {
         createdAt: new Date(Date.now() - 86400000 * 14).toISOString(),
       },
     ],
-    attemptsByUser: {
-      [demoStudentId]: [initialAttempt],
-    },
-    areaProgressByUser: {
-      [demoStudentId]: {
-        'problem-solving': { answered: 84, correct: 67, topicsMastered: 14 },
-        'programming-fundamentals': { answered: 62, correct: 54, topicsMastered: 12 },
-        'data-structures': { answered: 58, correct: 49, topicsMastered: 11 },
-        'database-systems': { answered: 45, correct: 36, topicsMastered: 9 },
-        'software-engineering': { answered: 32, correct: 26, topicsMastered: 7 },
-        'operating-systems': { answered: 28, correct: 20, topicsMastered: 6 },
-        'computer-networks': { answered: 25, correct: 19, topicsMastered: 5 },
-        oop: { answered: 22, correct: 18, topicsMastered: 6 },
-        'security-web': { answered: 18, correct: 15, topicsMastered: 4 },
-        'discrete-math': { answered: 16, correct: 12, topicsMastered: 4 },
-      },
-    },
-    leaderboard: [
-      {
-        userId: demoStudentId,
-        name: 'NSCT Student',
-        university: 'NUST Islamabad',
-        semester: '7th Semester',
-        mode: 'mock',
-        areaId: 'all',
-        correctCount: 18,
-        wrongCount: 6,
-        totalQuestions: 24,
-        accuracy: 75,
-        durationSeconds: 360,
-        avgSecondsPerQuestion: 15,
-        competitionScore: 2202,
-        updatedAt: attemptDate,
-      },
-    ],
+    attemptsByUser: {},
+    areaProgressByUser: {},
+    leaderboard: [],
     categories: [...SUBJECT_AREAS],
     mcqs: [...SAMPLE_MCQS],
     ads: [

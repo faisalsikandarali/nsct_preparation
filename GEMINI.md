@@ -58,6 +58,5 @@
 - **MySQL (optional via Docker):** `docker compose up -d`
 - **Backend (`http://localhost:5000`):** `cd backend && npm run dev`
 - **Frontend (`http://localhost:3000`):** `cd frontend && npm run dev`
-- **Demo Accounts:**
-  - Student: `student@nsctpreparation.com` / `Student@123`
+- **Admin Account:**
   - Admin: `muhammadfaisal013612@gmail.com` / `Muhammad786@@`

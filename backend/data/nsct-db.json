@@ -13,18 +13,6 @@
       "createdAt": "2026-12-01T15:15:06.132Z"
     },
     {
-      "id": "usr-student-demo",
-      "name": "NSCT Student",
-      "email": "student@nsctpreparation.com",
-      "semester": "7th Semester",
-      "university": "NUST Islamabad",
-      "role": "student",
-      "passwordHash": "7d9e480e349e6aa0ca96532f0894b0a4:840dde124c6a11b4b7d3459ef047b79ef7e9d50b047641bf6f63dcaf05fe4d4477e7ed0c91cae32d7c82feeccae4fb51ad3ed57333e5772a72be811d32643e5f",
-      "failedLoginAttempts": 0,
-      "lockedUntil": null,
-      "createdAt": "2026-11-24T14:55:18.040Z"
-    },
-    {
       "id": "usr-admin-demo",
       "name": "NSCT Admin",
       "email": "muhammadfaisal013612@gmail.com",

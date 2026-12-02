@@ -77,7 +77,7 @@ export default function SignupPage() {
       return;
     }
     if (university.trim().length < 2) {
-      setError('Please enter your university name.');
+      setError('Please enter your university or institution name.');
       return;
     }
     if (!passwordStrong) {
@@ -170,7 +170,7 @@ export default function SignupPage() {
                       autoComplete="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Umar Farooq"
+                      placeholder="Faisal Ali"
                       className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
                     />
                   </div>
@@ -207,7 +207,7 @@ export default function SignupPage() {
                   htmlFor="signup-university"
                   className="block text-xs font-bold uppercase tracking-wider text-stone-600"
                 >
-                  University Name
+                  University / Institution Name
                 </label>
                 <div className="relative">
                   <Building2 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
@@ -218,7 +218,7 @@ export default function SignupPage() {
                     autoComplete="organization"
                     value={university}
                     onChange={(e) => setUniversity(e.target.value)}
-                    placeholder="Enter your university name"
+                    placeholder="Government College University Faisalabad"
                     className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
@@ -240,7 +240,7 @@ export default function SignupPage() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@university.edu.pk"
+                    placeholder="Faisal@example.com"
                     className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
