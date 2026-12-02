@@ -26,6 +26,13 @@ export const metadata: Metadata = {
   alternates: {
     canonical: SITE_URL,
   },
+  verification: {
+    google: 'EyCSa03ki9DBdrsU1e30_O0-8lvxPGL5D1Imn4m8Pbc',
+  },
+  icons: {
+    icon: '/icon',
+    apple: '/apple-icon',
+  },
   robots: {
     index: true,
     follow: true,
@@ -47,7 +54,7 @@ export const metadata: Metadata = {
       'Prepare for the HEC National Skill Competency Test (NSCT) in Pakistan with subject-wise MCQs, weighted timed mocks, 149 official syllabus topics, and Top 10 rankings.',
     images: [
       {
-        url: '/og-image.svg',
+        url: '/opengraph-image',
         width: 1200,
         height: 630,
         alt: 'nsctpreparation — HEC NSCT Preparation Platform Pakistan',
@@ -59,7 +66,7 @@ export const metadata: Metadata = {
     title: 'nsctpreparation — HEC NSCT Preparation, MCQs & Weighted Mocks Pakistan',
     description:
       'Free HEC NSCT MCQs, weighted timed mocks, 149 official topics, and Top 10 speed & accuracy rankings for Pakistani computing students.',
-    images: ['/og-image.svg'],
+    images: ['/opengraph-image'],
   },
 };
 
@@ -71,15 +78,22 @@ const STRUCTURED_DATA = {
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
+      alternateName: ['NSCT Preparation', 'HEC NSCT Preparation Pakistan'],
       description:
         'HEC National Skill Competency Test (NSCT) preparation platform for Pakistani university students.',
       inLanguage: 'en-PK',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${SITE_URL}/practice?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
     },
     {
       '@type': 'EducationalOrganization',
       '@id': `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: SITE_URL,
+      logo: `${SITE_URL}/icon`,
       areaServed: 'PK',
       description:
         'Independent online preparation platform for the HEC National Skill Competency Test (NSCT) in Computer Science, Software Engineering, and IT across Pakistan.',
@@ -92,7 +106,15 @@ const STRUCTURED_DATA = {
           name: 'What is the HEC National Skill Competency Test (NSCT)?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'The HEC National Skill Competency Test (NSCT) is a standardized assessment for final-year Computing, Computer Science, Software Engineering, and IT students in Pakistan covering 10 core subject areas and 149 official topics.',
+            text: 'The HEC National Skill Competency Test (NSCT) is a standardized national assessment for undergraduate Computing, Computer Science (BS CS), Software Engineering (BS SE), BS IT, AI, and Data Science students in Pakistan covering 10 core subject areas and 149 official topics.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'NSCT test kya hai aur Pakistan ke students ke liye kyun zaroori hai?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'HEC NSCT (National Skill Competency Test) Higher Education Commission Pakistan ka standardized computing test hai jo BS CS, BS SE, BS IT, AI aur Data Science students ki core technical skills ko measure karta hai aur graduates ko national benchmark provide karta hai.',
           },
         },
         {
@@ -100,7 +122,31 @@ const STRUCTURED_DATA = {
           name: 'How many MCQs and minutes are in the HEC NSCT exam?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'The HEC NSCT paper consists of 100 multiple-choice questions to be solved in 120 minutes, weighted across 10 core computing areas led by Problem Solving & Algorithms (20%) and Programming Fundamentals (15%).',
+            text: 'The HEC NSCT paper consists of 100 multiple-choice questions (MCQs) to be solved in 120 minutes, weighted across 10 core computing areas led by Problem Solving & Algorithms (20%) and Programming Fundamentals (15%).',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'What is the official HEC NSCT syllabus and subject weightage?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'The HEC NSCT syllabus covers 149 topics across 10 areas: Problem Solving & Algorithms (20%), Programming Fundamentals (15%), Data Structures (12%), Database Systems (12%), Software Engineering (10%), Operating Systems (8%), Computer Networks (8%), OOP (6%), Information Security & Web (5%), and Discrete Mathematics (4%).',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Who is eligible for the HEC NSCT test?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Students enrolled in 7th or 8th semester (and recent graduates) of HEC-recognized BS Computer Science, Software Engineering, Information Technology, Artificial Intelligence, Data Science, and Cyber Security programs across Pakistani universities are eligible for the HEC NSCT.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'How can I prepare for HEC NSCT online for free?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'You can prepare for HEC NSCT free on nsctpreparation.com with subject-wise MCQs, full 100-MCQ weighted timed mocks, detailed explanations, 149-topic progress tracking, and Pakistan Top 10 speed-and-accuracy rankings.',
           },
         },
       ],
