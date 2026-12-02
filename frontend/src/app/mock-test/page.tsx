@@ -26,6 +26,7 @@ import {
 } from '@/lib/api-client';
 import { SUBJECT_AREAS } from '@/lib/nsct-data';
 import { useAuth } from '@/components/providers/AuthProvider';
+import { AdsterraIframeBanner } from '@/components/ads/AdsterraUnit';
 import { AdItem, MCQItem, SubjectArea } from '@/types/nsct';
 import { cn } from '@/lib/cn';
 
@@ -423,6 +424,19 @@ export default function MockTestPage() {
               <span className="rounded-full bg-[#1C1917] px-3.5 py-1 font-mono text-xs font-bold text-[#FAF6F0] tabular-nums">
                 {adSecondsLeft > 0 ? `Skip in ${adSecondsLeft}s` : 'Ready to Start'}
               </span>
+            </div>
+
+            <div className="rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0] p-4 flex flex-col items-center justify-center gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                Advertisement
+              </p>
+              <AdsterraIframeBanner
+                adKey="6db96b6855a89c3fa36181d4fed9c681"
+                width={300}
+                height={250}
+                scriptSrc="https://bauval.org/22/6db96b6855a89c3fa36181d4fed9c681"
+                title="Mock Test Interstitial Ad"
+              />
             </div>
 
             {ad ? (
