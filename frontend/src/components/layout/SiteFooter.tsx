@@ -12,7 +12,8 @@ export function SiteFooter() {
     pathname?.startsWith('/practice') ||
     pathname?.startsWith('/mock-test') ||
     pathname?.startsWith('/exam-guide') ||
-    pathname?.startsWith('/syllabus');
+    pathname?.startsWith('/syllabus') ||
+    pathname?.startsWith('/why-nsct');
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
