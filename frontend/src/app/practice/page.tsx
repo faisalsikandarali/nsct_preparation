@@ -12,7 +12,6 @@ import {
   SlidersHorizontal,
   Trophy,
   Zap,
-  Layers,
   Megaphone,
 } from 'lucide-react';
 import {
@@ -459,57 +458,13 @@ function PracticeWorkspace() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-[#EA580C]">
-              Interactive MCQ &amp; Mock Engine
+              Interactive MCQ Practice
             </p>
             <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1917] mt-1">
-              {mode === 'mock' ? 'Weighted Timed Mock Test' : 'Subject-Wise Practice'}
+              Subject-Wise Practice
             </h1>
-    </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {mode === 'practice' && totalAvailable > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] border border-orange-200 px-3.5 py-1.5 font-mono text-xs font-bold text-[#9A3412]">
-                <Layers className="h-3.5 w-3.5" />
-                {isRepeatSession
-                  ? `Practice Again (Not Ranked) Ã‚Â· ${questions.length} MCQs`
-                  : `New Set Ã‚Â· ${questions.length} MCQs (${unseenRemaining} unseen left Ã‚Â· ${totalAvailable} total)`}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setMode('practice');
-                setSegmentNumber(1);
-                setTimed(false);
-              }}
-              className={cn(
-                'rounded-full px-4 py-2 text-xs sm:text-sm font-bold border transition-colors',
-                mode === 'practice'
-                  ? 'bg-[#EA580C] text-white border-[#EA580C]'
-                  : 'bg-[#FAF6F0] text-stone-700 border-[#E7E0D6]'
-              )}
-            >
-              Study Mode
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('mock');
-                setAreaId('all');
-                setSegmentNumber(1);
-                setTimed(true);
-              }}
-              className={cn(
-                'rounded-full px-4 py-2 text-xs sm:text-sm font-bold border transition-colors',
-                mode === 'mock'
-                  ? 'bg-[#EA580C] text-white border-[#EA580C]'
-                  : 'bg-[#FAF6F0] text-stone-700 border-[#E7E0D6]'
-              )}
-            >
-              Weighted Mock
-            </button>
-    </div>
-    </div>
+          </div>
+        </div>
 
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-4 border-t border-[#F3ECE1]">
