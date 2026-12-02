@@ -89,6 +89,15 @@ export function HeroBannerValueProposition() {
 
               <motion.div {...hoverScale}>
                 <Link
+                  href="/mock-test"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#0D9488] bg-[#CCFBF1]/70 px-6 py-3.5 text-base font-bold text-[#115E59] hover:bg-[#0D9488] hover:text-white transition-colors duration-200"
+                >
+                  <span>100-MCQ Mock Test</span>
+                </Link>
+              </motion.div>
+
+              <motion.div {...hoverScale}>
+                <Link
                   href="/syllabus"
                   className="inline-flex items-center gap-2 rounded-full border border-[#D6CFC4] bg-white px-6 py-3.5 text-base font-semibold text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] transition-colors duration-200"
                 >
