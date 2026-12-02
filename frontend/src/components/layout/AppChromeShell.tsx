@@ -5,10 +5,7 @@ import { usePathname } from 'next/navigation';
 import { HeaderNavigationBar } from '@/components/layout/HeaderNavigationBar';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteAdSlot, WelcomePopupAd } from '@/components/ads/SiteAdSlot';
-import {
-  AdsterraIframeBanner,
-  AdsterraNativeBanner,
-} from '@/components/ads/AdsterraUnit';
+import { AdsterraIframeBanner } from '@/components/ads/AdsterraUnit';
 
 export function AppChromeShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -36,8 +33,7 @@ export function AppChromeShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
       <main className="flex-1">{children}</main>
-      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 pb-8 space-y-6 empty:hidden">
-        {!isAuthRoute && <AdsterraNativeBanner />}
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 pb-8 empty:hidden">
         <SiteAdSlot placement="footer-spotlight" />
       </div>
       <SiteFooter />
