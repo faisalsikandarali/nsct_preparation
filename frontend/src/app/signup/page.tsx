@@ -105,17 +105,17 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-8 py-10 sm:py-16">
-      <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
-        {/* Left Branded Showcase Column */}
-        <div className="lg:col-span-5 rounded-[24px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] p-8 sm:p-10 text-[#FAF6F0] flex flex-col justify-between gap-10 shadow-elevated">
-          <div className="space-y-6">
+    <div className="mx-auto max-w-6xl px-4 sm:px-8 py-6 sm:py-14">
+      <div className="grid gap-5 sm:gap-8 lg:grid-cols-12 lg:items-stretch">
+        {/* Left Branded Showcase Column (shown below form on mobile) */}
+        <div className="order-2 lg:order-1 lg:col-span-5 rounded-[20px] sm:rounded-[24px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] p-5 sm:p-10 text-[#FAF6F0] flex flex-col justify-between gap-6 sm:gap-10 shadow-elevated">
+          <div className="space-y-4 sm:space-y-6">
             <BrandMark inverted size="lg" showTagline />
-            <div className="space-y-3 pt-2">
+            <div className="space-y-2.5 sm:space-y-3 pt-1 sm:pt-2">
               <span className="inline-flex items-center rounded-full bg-[#0D9488] px-3 py-1 text-xs font-bold text-white">
                 Free Student Registration
               </span>
-              <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight leading-[1.08] text-[#FAF6F0]">
+              <h1 className="font-heading text-2xl sm:text-4xl font-bold tracking-tight leading-[1.1] text-[#FAF6F0]">
                 Prepare smarter with your academic profile.
               </h1>
               <p className="text-sm sm:text-base text-stone-300 leading-relaxed">
@@ -124,26 +124,26 @@ export default function SignupPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 border-t border-white/10 pt-6">
-            <div className="rounded-2xl bg-white/5 p-4 border border-white/10">
-              <p className="font-mono text-2xl font-bold text-teal-300">1,000</p>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 border-t border-white/10 pt-5 sm:pt-6">
+            <div className="rounded-2xl bg-white/5 p-3.5 sm:p-4 border border-white/10">
+              <p className="font-mono text-xl sm:text-2xl font-bold text-teal-300">1,000</p>
               <p className="text-xs text-stone-300 mt-0.5">Weighted MCQs</p>
             </div>
-            <div className="rounded-2xl bg-white/5 p-4 border border-white/10">
-              <p className="font-mono text-2xl font-bold text-orange-300">149</p>
+            <div className="rounded-2xl bg-white/5 p-3.5 sm:p-4 border border-white/10">
+              <p className="font-mono text-xl sm:text-2xl font-bold text-orange-300">149</p>
               <p className="text-xs text-stone-300 mt-0.5">Official Topics</p>
             </div>
           </div>
         </div>
 
-        {/* Right Sign Up Form Card */}
-        <div className="lg:col-span-7 rounded-[24px] border border-[#E7E0D6] bg-white p-7 sm:p-10 shadow-sm">
-          <div className="max-w-lg w-full mx-auto space-y-6">
+        {/* Right Sign Up Form Card (shown first on mobile) */}
+        <div className="order-1 lg:order-2 lg:col-span-7 rounded-[20px] sm:rounded-[24px] border border-[#E7E0D6] bg-white p-5 sm:p-10 shadow-sm">
+          <div className="max-w-lg w-full mx-auto space-y-5 sm:space-y-6">
             <div className="space-y-1.5">
               <p className="text-xs font-bold uppercase tracking-widest text-[#EA580C]">
                 Create Account
               </p>
-              <h2 className="font-heading text-3xl font-bold tracking-tight text-[#1C1917]">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1917]">
                 Register on nsctpreparation
               </h2>
               <p className="text-sm text-stone-600">
@@ -171,7 +171,7 @@ export default function SignupPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Faisal Ali"
-                      className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-base sm:text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -190,7 +190,7 @@ export default function SignupPage() {
                       required
                       value={semester}
                       onChange={(e) => setSemester(e.target.value)}
-                      className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-base sm:text-sm text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
                     >
                       {SEMESTER_OPTIONS.map((sem) => (
                         <option key={sem} value={sem}>
@@ -219,7 +219,7 @@ export default function SignupPage() {
                     value={university}
                     onChange={(e) => setUniversity(e.target.value)}
                     placeholder="Government College University Faisalabad"
-                    className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-base sm:text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -241,7 +241,7 @@ export default function SignupPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Faisal@example.com"
-                    className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-base sm:text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -264,7 +264,7 @@ export default function SignupPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Create a strong password"
-                    className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-11 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-11 py-3 text-base sm:text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
                   />
                   <button
                     type="button"
@@ -277,7 +277,7 @@ export default function SignupPage() {
                 </div>
 
                 {/* Live Password Strength Checklist */}
-                <div className="grid grid-cols-2 gap-1.5 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                   {[
                     { ok: pwChecks.length, label: '8+ characters' },
                     { ok: pwChecks.upper, label: 'Uppercase (A-Z)' },

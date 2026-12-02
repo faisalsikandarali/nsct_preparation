@@ -401,11 +401,11 @@ function PracticeWorkspace() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-8 py-10 sm:py-14 space-y-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-8 py-5 sm:py-12 space-y-5 sm:space-y-8">
       <SiteAdSlot placement="practice-inline" />
 
       {/* Top Control Bar */}
-      <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-5">
+      <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-[#EA580C]">
@@ -462,8 +462,8 @@ function PracticeWorkspace() {
     </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#F3ECE1]">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-500">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-4 border-t border-[#F3ECE1]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-500 w-full sm:w-auto">
             <SlidersHorizontal className="h-3.5 w-3.5" /> Filters:
           </span>
 
@@ -475,7 +475,7 @@ function PracticeWorkspace() {
                 setSegmentNumber(1);
               }}
               aria-label="Filter by subject area"
-              className="rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
+              className="w-full sm:w-auto rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-4 py-2 sm:py-1.5 text-sm font-semibold text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
             >
               <option value="all">All Areas</option>
               {categories.map((a) => (
@@ -493,7 +493,7 @@ function PracticeWorkspace() {
               setSegmentNumber(1);
             }}
             aria-label="Filter by difficulty"
-            className="rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-4 py-1.5 text-xs sm:text-sm font-semibold text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
+            className="w-full sm:w-auto rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-4 py-2 sm:py-1.5 text-sm font-semibold text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
           >
             <option value="All">All Difficulties</option>
             <option value="Easy">Easy</option>
@@ -505,7 +505,7 @@ function PracticeWorkspace() {
             type="button"
             onClick={() => setTimed((t) => !t)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 font-mono text-xs sm:text-sm font-semibold transition-colors',
+              'inline-flex items-center gap-1.5 rounded-full border px-4 py-2 sm:py-1.5 font-mono text-xs sm:text-sm font-semibold transition-colors',
               timed
                 ? 'bg-[#FFEDD5] border-[#EA580C] text-[#9A3412]'
                 : 'bg-white border-[#E7E0D6] text-stone-600'
@@ -513,14 +513,14 @@ function PracticeWorkspace() {
           >
             <Clock className="h-3.5 w-3.5" />
             <span>
-              {timed ? `Timed Ã‚Â· ${formatClock(remainingSeconds)}` : `Untimed Ã‚Â· ${formatClock(secondsElapsed)}`}
+              {timed ? `Timed · ${formatClock(remainingSeconds)}` : `Untimed · ${formatClock(secondsElapsed)}`}
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => loadSession(mode, areaId, difficulty, segmentNumber, false, true)}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#E7E0D6] bg-white px-4 py-1.5 text-xs font-semibold text-[#1C1917] hover:border-[#EA580C] transition-colors"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#E7E0D6] bg-white px-4 py-2 sm:py-1.5 text-xs font-semibold text-[#1C1917] hover:border-[#EA580C] transition-colors"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -715,18 +715,53 @@ function PracticeWorkspace() {
     </div>
     </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-8 rounded-[20px] border border-[#E7E0D6] bg-white p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#F3ECE1]">
-              <div className="flex items-center gap-2">
+        <div className="space-y-4 lg:space-y-0 lg:grid lg:gap-6 lg:grid-cols-12">
+          {/* Sticky Mobile Test HUD (Timer + Q-Progress always visible on phone) */}
+          <div className="lg:hidden sticky top-2 z-30 rounded-2xl border border-[#E7E0D6] bg-white/95 backdrop-blur-md px-3.5 py-2.5 shadow-md space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-xs font-bold tabular-nums',
+                  timed
+                    ? 'bg-[#FFEDD5] border-[#EA580C] text-[#9A3412]'
+                    : 'bg-[#FAF6F0] border-[#E7E0D6] text-[#1C1917]'
+                )}
+              >
+                <Clock className="h-3.5 w-3.5 shrink-0" />
+                {timed ? formatClock(remainingSeconds) : formatClock(secondsElapsed)}
+              </span>
+
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#CCFBF1] border border-teal-200 px-2.5 py-1 font-mono text-xs font-bold text-[#115E59] tabular-nums">
+                <Zap className="h-3 w-3 shrink-0 text-[#0D9488]" />
+                Q: {formatClock(questionSeconds)}
+              </span>
+
+              <span className="font-mono text-xs font-bold text-[#1C1917] tabular-nums">
+                Q {currentIdx + 1}/{questions.length}
+                <span className="text-stone-400 ml-1">({Object.keys(answers).length})</span>
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#F3ECE1] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#EA580C] to-[#0D9488] transition-all duration-300"
+                style={{
+                  width: `${Math.round(((currentIdx + 1) / Math.max(1, questions.length)) * 100)}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-8 rounded-[20px] border border-[#E7E0D6] bg-white p-4 sm:p-8 shadow-sm space-y-5 sm:space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 sm:pb-4 border-b border-[#F3ECE1]">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-bold text-[#9A3412]">
                   {currentQ.areaName}
                 </span>
                 <span className="rounded-full border border-[#E7E0D6] px-3 py-1 text-xs font-semibold text-stone-600">
                   {currentQ.difficulty}
                 </span>
-    </div>
-              <div className="flex items-center gap-2">
+              </div>
+              <div className="hidden lg:flex items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#CCFBF1] border border-teal-200 px-3 py-1 font-mono text-xs font-bold text-[#115E59] tabular-nums">
                   <Zap className="h-3.5 w-3.5 text-[#0D9488]" />
                   Q-Timer: {formatClock(questionSeconds)}
@@ -734,15 +769,15 @@ function PracticeWorkspace() {
                 <span className="font-mono text-xs font-bold text-stone-500 tabular-nums">
                   Question {currentIdx + 1} / {questions.length}
                 </span>
-    </div>
-    </div>
+              </div>
+            </div>
 
             <div className="space-y-1.5">
               <p className="text-xs font-semibold text-stone-400">{currentQ.topic}</p>
-              <h2 className="font-heading text-xl sm:text-2xl font-bold leading-snug text-[#1C1917]">
+              <h2 className="font-heading text-lg sm:text-2xl font-bold leading-snug text-[#1C1917] break-words">
                 {currentQ.question}
               </h2>
-    </div>
+            </div>
 
             <div className="space-y-3">
               {currentQ.options.map((opt) => {
@@ -770,11 +805,11 @@ function PracticeWorkspace() {
                     type="button"
                     onClick={() => handleChoose(opt.label)}
                     className={cn(
-                      'w-full flex items-center justify-between gap-3 rounded-[12px] border px-4 py-3.5 text-left text-sm sm:text-base transition-all',
+                      'w-full flex items-center justify-between gap-2.5 sm:gap-3 rounded-[12px] border px-3.5 py-3 sm:px-4 sm:py-3.5 text-left text-sm sm:text-base transition-all',
                       style
                     )}
                   >
-                    <span className="flex items-center gap-3">
+                    <span className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
                       <span
                         className={cn(
                           'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold',
@@ -785,7 +820,7 @@ function PracticeWorkspace() {
                       >
                         {opt.label}
                       </span>
-                      <span>{opt.text}</span>
+                      <span className="min-w-0 break-words leading-snug">{opt.text}</span>
                     </span>
 
                     {reveal && isCorrectOpt && (
@@ -810,12 +845,12 @@ function PracticeWorkspace() {
     </div>
             )}
 
-            <div className="pt-4 border-t border-[#F3ECE1] flex items-center justify-between gap-3">
+            <div className="pt-4 border-t border-[#F3ECE1] flex items-center justify-between gap-2.5 sm:gap-3">
               <button
                 type="button"
                 disabled={currentIdx === 0}
                 onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                className="rounded-full border border-[#E7E0D6] px-5 py-2 text-sm font-semibold text-[#1C1917] disabled:opacity-40"
+                className="flex-1 sm:flex-none rounded-full border border-[#E7E0D6] px-4 sm:px-5 py-2.5 sm:py-2 text-sm font-semibold text-[#1C1917] disabled:opacity-40 text-center"
               >
                 Ã¢â€ Â Previous
               </button>
@@ -824,7 +859,7 @@ function PracticeWorkspace() {
                 <button
                   type="button"
                   onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-5 py-2 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-4 sm:px-5 py-2.5 sm:py-2 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
                 >
                   <span>Next</span>
                   <ArrowRight className="h-4 w-4" />
@@ -833,23 +868,23 @@ function PracticeWorkspace() {
                 <button
                   type="button"
                   onClick={requestFinishSession}
-                  className="rounded-full bg-[#0D9488] px-6 py-2 text-sm font-bold text-white hover:bg-teal-700 transition-colors"
+                  className="flex-1 sm:flex-none rounded-full bg-[#0D9488] px-5 sm:px-6 py-2.5 sm:py-2 text-sm font-bold text-white hover:bg-teal-700 transition-colors text-center"
                 >
                   Submit &amp; Grade
                 </button>
               )}
-    </div>
-    </div>
+            </div>
+          </div>
 
-          <aside className="lg:col-span-4 rounded-[20px] border border-[#E7E0D6] bg-white p-6 shadow-sm space-y-5 h-fit">
+          <aside className="lg:col-span-4 rounded-[20px] border border-[#E7E0D6] bg-white p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5 h-fit">
             <div className="flex items-center justify-between">
               <h3 className="font-heading text-lg font-bold text-[#1C1917]">Question Map</h3>
               <span className="font-mono text-xs font-semibold text-stone-500">
                 {Object.keys(answers).length}/{questions.length}
               </span>
-    </div>
+            </div>
 
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2">
               {questions.map((q, idx) => {
                 const answered = Boolean(answers[q.id]);
                 const isActive = idx === currentIdx;
