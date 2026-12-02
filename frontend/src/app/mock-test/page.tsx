@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import {
   fetchActiveAds,
-  fetchQuestions,
+  fetchQuestionSegment,
   fetchSyllabus,
   submitAttempt,
 } from '@/lib/api-client';
@@ -148,7 +148,7 @@ export default function MockTestPage() {
 
     // Fetch 100 weighted random MCQs across all 10 categories
     try {
-      const res = await fetchQuestions({
+      const res = await fetchQuestionSegment({
         mode: 'mock',
         area: 'all',
         difficulty: 'All',
