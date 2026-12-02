@@ -2,9 +2,15 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { BrandMark } from '@/components/ui/BrandMark';
+import { AdsterraNativeBanner } from '@/components/ads/AdsterraUnit';
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  const isTestPage =
+    pathname?.startsWith('/practice') || pathname?.startsWith('/mock-test');
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -122,6 +128,17 @@ export function SiteFooter() {
             Back to top ↑
           </button>
         </div>
+
+        {isTestPage && (
+          <div className="mt-6 pt-5 border-t border-white/10">
+            <p className="text-[10px] uppercase tracking-widest text-stone-500 mb-2">
+              Sponsored
+            </p>
+            <div className="max-w-2xl rounded-xl bg-white/5 border border-white/10 p-2.5 overflow-hidden text-xs">
+              <AdsterraNativeBanner />
+            </div>
+          </div>
+        )}
       </div>
     </footer>
   );
