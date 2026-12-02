@@ -13,6 +13,7 @@ import {
   Trophy,
   Zap,
   Layers,
+  Megaphone,
 } from 'lucide-react';
 import {
   fetchQuestionSegment,
@@ -21,7 +22,8 @@ import {
   submitAttempt,
 } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { PopupAdModal, SiteAdSlot } from '@/components/ads/SiteAdSlot';
+import { SiteAdSlot } from '@/components/ads/SiteAdSlot';
+import { AdsterraIframeBanner } from '@/components/ads/AdsterraUnit';
 import { SUBJECT_AREAS } from '@/lib/nsct-data';
 import { Difficulty, MCQItem, SubjectArea } from '@/types/nsct';
 import { cn } from '@/lib/cn';
@@ -76,6 +78,7 @@ function PracticeWorkspace() {
   const [isRepeatSession, setIsRepeatSession] = useState<boolean>(false);
   const [confirmFinishOpen, setConfirmFinishOpen] = useState<boolean>(false);
   const [interstitialAdOpen, setInterstitialAdOpen] = useState<boolean>(false);
+  const [adCountdown, setAdCountdown] = useState<number>(2);
   const [pendingNextAction, setPendingNextAction] = useState<(() => void) | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -292,11 +295,59 @@ function PracticeWorkspace() {
     handleFinishSession();
   };
 
+  const openInterstitialWithAction = (action: () => void) => {
+    setPendingNextAction(() => action);
+    setAdCountdown(2);
+    setInterstitialAdOpen(true);
+  };
+
+  useEffect(() => {
+    if (!interstitialAdOpen) return;
+    if (adCountdown <= 0) {
+      handleCloseInterstitialAd();
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setAdCountdown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interstitialAdOpen, adCountdown]);
+
+  const handleAreaChange = (nextAreaId: string) => {
+    if (nextAreaId === areaId) return;
+    let completedCount = 0;
+    let firstCatAdShown = false;
+    if (user && typeof window !== 'undefined') {
+      try {
+        completedCount = Number(localStorage.getItem(`nsctprep_completed_segments_${user.id}`) || '0');
+        firstCatAdShown = localStorage.getItem(`nsctprep_first_cat_ad_${user.id}`) === '1';
+      } catch {
+        completedCount = 0;
+      }
+    }
+    if (completedCount >= 1 && !firstCatAdShown) {
+      try {
+        if (user && typeof window !== 'undefined') {
+          localStorage.setItem(`nsctprep_first_cat_ad_${user.id}`, '1');
+        }
+      } catch {
+        // ignore storage errors
+      }
+      openInterstitialWithAction(() => {
+        setAreaId(nextAreaId);
+        setSegmentNumber(1);
+      });
+      return;
+    }
+    setAreaId(nextAreaId);
+    setSegmentNumber(1);
+  };
+
   const handleNextWithAdCheck = (isRetake: boolean) => {
     const runNext = () => loadSession(mode, areaId, difficulty, 1, isRetake, true);
     if (isRetake) {
-      setPendingNextAction(() => runNext);
-      setInterstitialAdOpen(true);
+      openInterstitialWithAction(runNext);
       return;
     }
     let completedCount = 0;
@@ -307,9 +358,8 @@ function PracticeWorkspace() {
         completedCount = 0;
       }
     }
-    if (completedCount > 0 && completedCount % 3 === 0) {
-      setPendingNextAction(() => runNext);
-      setInterstitialAdOpen(true);
+    if (completedCount > 0 && completedCount % 4 === 0) {
+      openInterstitialWithAction(runNext);
       return;
     }
     runNext();
@@ -470,10 +520,7 @@ function PracticeWorkspace() {
           {mode === 'practice' && (
             <select
               value={areaId}
-              onChange={(e) => {
-                setAreaId(e.target.value);
-                setSegmentNumber(1);
-              }}
+              onChange={(e) => handleAreaChange(e.target.value)}
               aria-label="Filter by subject area"
               className="w-full sm:w-auto rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-4 py-2 sm:py-1.5 text-sm font-semibold text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
             >
@@ -969,7 +1016,45 @@ function PracticeWorkspace() {
     </div>
     </div>
       )}
-      <PopupAdModal open={interstitialAdOpen} onClose={handleCloseInterstitialAd} />
+      {interstitialAdOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sponsored Interstitial"
+        >
+          <div className="w-full max-w-md rounded-[22px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-elevated space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#9A3412]">
+                <Megaphone className="h-3.5 w-3.5" />
+                Sponsored
+              </span>
+              <span className="rounded-full bg-[#1C1917] px-3 py-1 font-mono text-xs font-bold text-[#FAF6F0] tabular-nums">
+                {adCountdown > 0 ? `Next set in ${adCountdown}s` : 'Loading...'}
+              </span>
+            </div>
+
+            <div className="rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0] p-3 flex flex-col items-center justify-center gap-2">
+              <AdsterraIframeBanner
+                adKey="6db96b6855a89c3fa36181d4fed9c681"
+                width={300}
+                height={250}
+                scriptSrc="https://bauval.org/22/6db96b6855a89c3fa36181d4fed9c681"
+                title="Practice Sponsored Ad"
+              />
+            </div>
+
+            <button
+              type="button"
+              disabled={adCountdown > 0}
+              onClick={handleCloseInterstitialAd}
+              className="w-full rounded-full bg-[#EA580C] py-2.5 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors disabled:opacity-50"
+            >
+              {adCountdown > 0 ? `Please wait ${adCountdown}s...` : 'Continue to 20 MCQs →'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
