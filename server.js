@@ -16,7 +16,7 @@ if (fs.existsSync(backendEnvPath)) {
 const next = require('next');
 const { createApiApp, initDatabase } = require('./backend/dist/server');
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = process.env.PORT || 3000;
 const frontendDir = path.join(__dirname, 'frontend');
 
 async function start() {
