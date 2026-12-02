@@ -297,7 +297,7 @@ async function seedIfEmpty(activePool: Pool): Promise<void> {
     }
   } else {
     await activePool.execute(
-      `UPDATE users SET email = ?, password_hash = ? WHERE id = 'usr-admin-demo' AND email = 'admin@nsctpreparation.com'`,
+      `UPDATE users SET email = ?, password_hash = ? WHERE id = 'usr-admin-demo' AND role = 'admin'`,
       ['muhammadfaisal013612@gmail.com', hashPassword('Muhammad786@@')]
     );
   }

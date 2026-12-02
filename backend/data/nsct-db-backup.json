@@ -15,11 +15,11 @@
     {
       "id": "usr-admin-demo",
       "name": "NSCT Admin",
-      "email": "admin@nsctpreparation.com",
+      "email": "muhammadfaisal013612@gmail.com",
       "semester": "Graduate / Alumni",
       "university": "FAST-NUCES",
       "role": "admin",
-      "passwordHash": "8fd16d4f334daa68f8dfde579cb8f0fc:d88f1eea0b90150413963a859ee15e317ad33620c6c63f3c4a3962a833f94024b68dc13af0be15d7397c350d08881c3de39caddeea94cce71daf32ffc701a1d6",
+      "passwordHash": "3755ed7effdb6248507c7a8e0df0085f:3eaecb7a0153acfea2442570a3bcfc563a983021e1628200ab5b0cba565a71586078fc9fa41b34c9d0ffe6ae02ce47ac28c52185b8fa2da4922237573c9f9dd4",
       "failedLoginAttempts": 0,
       "lockedUntil": null,
       "createdAt": "2026-11-17T17:08:18.205Z"
