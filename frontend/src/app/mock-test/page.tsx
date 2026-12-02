@@ -26,9 +26,10 @@ import {
 } from '@/lib/api-client';
 import { SUBJECT_AREAS } from '@/lib/nsct-data';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { AdItem, AnswerLabel, MCQItem, SubjectArea } from '@/types/nsct';
+import { AdItem, MCQItem, SubjectArea } from '@/types/nsct';
 import { cn } from '@/lib/cn';
 
+type AnswerLabel = 'A' | 'B' | 'C' | 'D';
 type Stage = 'info' | 'ad' | 'test' | 'result';
 type ReviewFilter = 'all' | 'wrong' | 'correct' | 'unanswered';
 
