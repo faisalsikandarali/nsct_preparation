@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets (never commit live credentials)
+.env
+.env.local
+.env.*.local
+
+# Build outputs & local deploy packages
+backend/dist/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+hostinger-deploy/
+*.zip
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

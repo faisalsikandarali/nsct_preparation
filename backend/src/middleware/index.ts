@@ -1,0 +1,86 @@
+import { Request, Response, NextFunction } from 'express';
+import rateLimit from 'express-rate-limit';
+
+export const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again shortly.' },
+});
+
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const PASSWORD_KEYS = new Set(['password', 'currentPassword', 'newPassword', 'passwordHash']);
+
+function sanitizeStringValue(value: string): string {
+  return value
+    .replace(/\0/g, '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/javascript:/gi, '')
+    .replace(/on\w+\s*=/gi, '');
+}
+
+function sanitizeValue(val: unknown, depth = 0): unknown {
+  if (depth > 12) return val;
+  if (typeof val === 'string') return sanitizeStringValue(val);
+  if (Array.isArray(val)) return val.map((item) => sanitizeValue(item, depth + 1));
+  if (val && typeof val === 'object') {
+    const clean: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+      if (DANGEROUS_KEYS.has(k)) continue;
+      if (PASSWORD_KEYS.has(k) && typeof v === 'string') {
+        clean[k] = v.replace(/\0/g, '');
+      } else {
+        clean[k] = sanitizeValue(v, depth + 1);
+      }
+    }
+    return clean;
+  }
+  return val;
+}
+
+export function sanitizeRequestInputs(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): void {
+  if (req.body && typeof req.body === 'object') {
+    req.body = sanitizeValue(req.body);
+  }
+  if (req.query && typeof req.query === 'object') {
+    req.query = sanitizeValue(req.query) as Request['query'];
+  }
+  if (req.params && typeof req.params === 'object') {
+    req.params = sanitizeValue(req.params) as Request['params'];
+  }
+  next();
+}
+
+export function enforceSameOriginForMutations(allowedOrigins: string[]) {
+  const mutatingMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!mutatingMethods.has(req.method.toUpperCase())) {
+      next();
+      return;
+    }
+    const origin = req.headers.origin;
+    if (origin && !allowedOrigins.includes(origin)) {
+      res.status(403).json({ error: 'Blocked by CSRF origin policy.' });
+      return;
+    }
+    next();
+  };
+}
+
+export function errorHandler(
+  err: Error,
+  _req: Request,
+  res: Response,
+  _next: NextFunction
+): void {
+  console.error('[API Error]', err.message);
+  res.status(500).json({
+    error: 'Internal server error',
+    message: process.env.NODE_ENV === 'development' ? err.message : undefined,
+  });
+}

@@ -1,0 +1,18 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgTerraGrad" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1C1917"/>
+      <stop offset="100%" stop-color="#292524"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#FAF6F0"/>
+  <rect x="64" y="64" width="1072" height="502" rx="28" fill="url(#bgTerraGrad)"/>
+  <rect x="116" y="118" width="64" height="64" rx="18" fill="#EA580C"/>
+  <path d="M134 166V134H141L153 152V134H160V166H153L141 148V166H134Z" fill="#FFFFFF"/>
+  <circle cx="165" cy="132" r="4.5" fill="#0D9488"/>
+  <rect x="198" y="128" width="230" height="44" rx="22" fill="rgba(234,88,12,0.22)"/>
+  <text x="313" y="156" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#FDBA74">HEC NSCT STUDIO</text>
+  <text x="116" y="285" font-family="sans-serif" font-size="72" font-weight="800" fill="#FAF6F0" letter-spacing="-2">nsctpreparation</text>
+  <text x="116" y="355" font-family="sans-serif" font-size="32" font-weight="600" fill="#5EEAD4">1,000 Subject-Wise MCQs &amp; Weighted Mocks</text>
+  <text x="116" y="412" font-family="sans-serif" font-size="24" fill="#D6D3D1">Track progress across all 10 official areas and 149 topics.</text>
+</svg>

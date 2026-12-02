@@ -1,0 +1,90 @@
+import { NextFunction, Request, RequestHandler, Response, Router } from 'express';
+import {
+  bulkUploadMcqs,
+  clearMcqs,
+  createAd,
+  createBlog,
+  createCategory,
+  deduplicateMcqs,
+  deleteAd,
+  deleteAdminRanking,
+  deleteBlog,
+  deleteCategory,
+  deleteContact,
+  deleteMcq,
+  getActiveAds,
+  getAdminOverview,
+  getDashboard,
+  getMe,
+  getPublicBlogBySlug,
+  getPublicBlogs,
+  getPublicSitePage,
+  getQuestions,
+  getRankings,
+  getSiteData,
+  getSyllabus,
+  login,
+  logout,
+  signup,
+  submitAttempt,
+  submitContact,
+  updateAd,
+  updateAdminUserPassword,
+  updateAdminUserRole,
+  updateBlog,
+  updateCategory,
+  upsertAdminSitePage,
+} from '../controllers/nsctController';
+import { authenticate, authLimiter, optionalAuthenticate, requireRole } from '../middleware/auth';
+
+const asyncHandler =
+  (fn: (req: Request, res: Response, next: NextFunction) => Promise<void> | void): RequestHandler =>
+  (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+
+const router = Router();
+
+// Public discovery & study content routes
+router.get('/site-data', asyncHandler(getSiteData));
+router.get('/v1/syllabus', asyncHandler(getSyllabus));
+router.get('/v1/questions', asyncHandler(optionalAuthenticate), asyncHandler(getQuestions));
+router.get('/v1/rankings', asyncHandler(optionalAuthenticate), asyncHandler(getRankings));
+router.get('/v1/ads', asyncHandler(getActiveAds));
+router.get('/v1/blogs', asyncHandler(getPublicBlogs));
+router.get('/v1/blogs/:slug', asyncHandler(getPublicBlogBySlug));
+router.get('/v1/pages/:slug', asyncHandler(getPublicSitePage));
+router.post('/v1/contact', asyncHandler(submitContact));
+
+// Authentication routes (rate-limited)
+router.post('/v1/auth/signup', authLimiter, asyncHandler(signup));
+router.post('/v1/auth/login', authLimiter, asyncHandler(login));
+router.post('/v1/auth/logout', asyncHandler(authenticate), asyncHandler(logout));
+router.get('/v1/auth/me', asyncHandler(authenticate), asyncHandler(getMe));
+
+// Protected student/user routes (authentication + per-user isolation)
+router.post('/v1/attempts', asyncHandler(authenticate), asyncHandler(submitAttempt));
+router.get('/v1/dashboard', asyncHandler(authenticate), asyncHandler(getDashboard));
+
+// Protected admin-only routes (RBAC)
+router.get('/v1/admin/overview', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminOverview));
+router.post('/v1/admin/mcqs/bulk', asyncHandler(authenticate), requireRole('admin'), asyncHandler(bulkUploadMcqs));
+router.post('/v1/admin/mcqs/deduplicate', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deduplicateMcqs));
+router.post('/v1/admin/mcqs/clear', asyncHandler(authenticate), requireRole('admin'), asyncHandler(clearMcqs));
+router.delete('/v1/admin/mcqs/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteMcq));
+router.post('/v1/admin/categories', asyncHandler(authenticate), requireRole('admin'), asyncHandler(createCategory));
+router.patch('/v1/admin/categories/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateCategory));
+router.delete('/v1/admin/categories/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteCategory));
+router.patch('/v1/admin/users/:id/role', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminUserRole));
+router.patch('/v1/admin/users/:id/password', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminUserPassword));
+router.post('/v1/admin/ads', asyncHandler(authenticate), requireRole('admin'), asyncHandler(createAd));
+router.patch('/v1/admin/ads/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAd));
+router.delete('/v1/admin/ads/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAd));
+router.delete('/v1/admin/rankings/:userId', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAdminRanking));
+router.delete('/v1/admin/contacts/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteContact));
+router.post('/v1/admin/blogs', asyncHandler(authenticate), requireRole('admin'), asyncHandler(createBlog));
+router.patch('/v1/admin/blogs/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateBlog));
+router.delete('/v1/admin/blogs/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteBlog));
+router.put('/v1/admin/pages/:slug', asyncHandler(authenticate), requireRole('admin'), asyncHandler(upsertAdminSitePage));
+
+export default router;

@@ -1,0 +1,522 @@
+import fs from 'fs';
+import path from 'path';
+import { AdItem, MCQItem, SAMPLE_MCQS, SUBJECT_AREAS, SubjectArea } from '../models/nsctData';
+import {
+  AreaStats,
+  AttemptRecord,
+  BlogPost,
+  ContactSubmission,
+  LeaderboardEntry,
+  PublicUser,
+  SitePageDoc,
+  UserRecord,
+  buildDefaultPrivacyPage,
+  buildDefaultSeedBlogs,
+  toPublicUser,
+} from '../models/userStore';
+import { hashPassword, UserRole } from '../utils/security';
+
+interface LocalDatabase {
+  users: UserRecord[];
+  attemptsByUser: Record<string, AttemptRecord[]>;
+  areaProgressByUser: Record<string, Record<string, AreaStats>>;
+  seenMcqIdsByUser?: Record<string, string[]>;
+  leaderboard: LeaderboardEntry[];
+  categories: SubjectArea[];
+  mcqs: MCQItem[];
+  ads: AdItem[];
+  contacts: ContactSubmission[];
+  blogs: BlogPost[];
+  sitePages: Record<string, SitePageDoc>;
+}
+
+const DATA_DIR = path.resolve(__dirname, '../../data');
+const DB_FILE = path.join(DATA_DIR, 'nsct-db.json');
+
+function buildSeedData(): LocalDatabase {
+  const demoStudentId = 'usr-student-demo';
+  const demoAdminId = 'usr-admin-demo';
+  const attemptDate = new Date(Date.now() - 86400000 * 2).toISOString();
+
+  const initialAttempt: AttemptRecord = {
+    id: 'att-seed-1',
+    userId: demoStudentId,
+    mode: 'mock',
+    areaId: 'all',
+    score: 18,
+    wrongCount: 6,
+    total: 24,
+    accuracy: 75,
+    durationSeconds: 360,
+    avgSecondsPerQuestion: 15,
+    competitionScore: 2202,
+    createdAt: attemptDate,
+  };
+
+  return {
+    users: [
+      {
+        id: demoStudentId,
+        name: 'NSCT Student',
+        email: 'student@nsctpreparation.com',
+        semester: '7th Semester',
+        university: 'NUST Islamabad',
+        role: 'student',
+        passwordHash: hashPassword('Student@123'),
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+        createdAt: new Date(Date.now() - 86400000 * 7).toISOString(),
+      },
+      {
+        id: demoAdminId,
+        name: 'NSCT Admin',
+        email: 'admin@nsctpreparation.com',
+        semester: 'Graduate / Alumni',
+        university: 'FAST-NUCES',
+        role: 'admin',
+        passwordHash: hashPassword('Admin@123'),
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+        createdAt: new Date(Date.now() - 86400000 * 14).toISOString(),
+      },
+    ],
+    attemptsByUser: {
+      [demoStudentId]: [initialAttempt],
+    },
+    areaProgressByUser: {
+      [demoStudentId]: {
+        'problem-solving': { answered: 84, correct: 67, topicsMastered: 14 },
+        'programming-fundamentals': { answered: 62, correct: 54, topicsMastered: 12 },
+        'data-structures': { answered: 58, correct: 49, topicsMastered: 11 },
+        'database-systems': { answered: 45, correct: 36, topicsMastered: 9 },
+        'software-engineering': { answered: 32, correct: 26, topicsMastered: 7 },
+        'operating-systems': { answered: 28, correct: 20, topicsMastered: 6 },
+        'computer-networks': { answered: 25, correct: 19, topicsMastered: 5 },
+        oop: { answered: 22, correct: 18, topicsMastered: 6 },
+        'security-web': { answered: 18, correct: 15, topicsMastered: 4 },
+        'discrete-math': { answered: 16, correct: 12, topicsMastered: 4 },
+      },
+    },
+    leaderboard: [
+      {
+        userId: demoStudentId,
+        name: 'NSCT Student',
+        university: 'NUST Islamabad',
+        semester: '7th Semester',
+        mode: 'mock',
+        areaId: 'all',
+        correctCount: 18,
+        wrongCount: 6,
+        totalQuestions: 24,
+        accuracy: 75,
+        durationSeconds: 360,
+        avgSecondsPerQuestion: 15,
+        competitionScore: 2202,
+        updatedAt: attemptDate,
+      },
+    ],
+    categories: [...SUBJECT_AREAS],
+    mcqs: [...SAMPLE_MCQS],
+    ads: [
+      {
+        id: 'ad-seed-1',
+        title: 'HEC NSCT Fall Mock Batch Open',
+        description:
+          'Attempt the full 100-question weighted mock test and compare your readiness across all 10 areas.',
+        ctaText: 'Start Mock Test',
+        targetUrl: '/practice',
+        badge: 'Featured',
+        placement: 'top-banner',
+        theme: 'lime',
+        isActive: false,
+        createdAt: new Date().toISOString(),
+      },
+    ],
+    contacts: [],
+    blogs: buildDefaultSeedBlogs(),
+    sitePages: {
+      privacy: buildDefaultPrivacyPage(),
+    },
+  };
+}
+
+let cache: LocalDatabase | null = null;
+let lastMtimeMs = 0;
+
+function loadLocalDb(): LocalDatabase {
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      const mtimeMs = fs.statSync(DB_FILE).mtimeMs;
+      if (cache && mtimeMs === lastMtimeMs) return cache;
+      const raw = fs.readFileSync(DB_FILE, 'utf8').replace(/^\uFEFF/, '');
+      if (raw.trim()) {
+        cache = JSON.parse(raw) as LocalDatabase;
+        lastMtimeMs = mtimeMs;
+        let dirty = false;
+        if (!Array.isArray(cache.blogs) || cache.blogs.length === 0) {
+          cache.blogs = buildDefaultSeedBlogs();
+          dirty = true;
+        }
+        if (!cache.sitePages || !cache.sitePages.privacy) {
+          cache.sitePages = {
+            ...(cache.sitePages ?? {}),
+            privacy: buildDefaultPrivacyPage(),
+          };
+          dirty = true;
+        }
+        if (dirty) saveLocalDb();
+        return cache;
+      }
+    }
+  } catch (err) {
+    console.warn('[localStore] Corrupted or unreadable cache, re-seeding:', err);
+  }
+  cache = buildSeedData();
+  saveLocalDb();
+  return cache;
+}
+
+function saveLocalDb(): void {
+  if (!cache) return;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tmp = `${DB_FILE}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(cache, null, 2), 'utf8');
+    fs.renameSync(tmp, DB_FILE);
+    lastMtimeMs = fs.statSync(DB_FILE).mtimeMs;
+  } catch (err) {
+    console.error('[localStore] Failed writing local DB:', err);
+  }
+}
+
+export const localStore = {
+  findUserById(id: string): UserRecord | null {
+    return loadLocalDb().users.find((u) => u.id === id) ?? null;
+  },
+  findUserByEmail(email: string): UserRecord | null {
+    const norm = email.toLowerCase();
+    return loadLocalDb().users.find((u) => u.email === norm) ?? null;
+  },
+  createUser(user: UserRecord): PublicUser {
+    const db = loadLocalDb();
+    db.users.unshift(user);
+    saveLocalDb();
+    return toPublicUser(user);
+  },
+  updateUserLoginFailure(id: string, failed: number, lockedUntil: number | null): void {
+    const db = loadLocalDb();
+    const u = db.users.find((item) => item.id === id);
+    if (u) {
+      u.failedLoginAttempts = failed;
+      u.lockedUntil = lockedUntil;
+      saveLocalDb();
+    }
+  },
+  updateUserRole(id: string, role: UserRole): PublicUser | null {
+    const db = loadLocalDb();
+    const u = db.users.find((item) => item.id === id);
+    if (!u) return null;
+    u.role = role;
+    saveLocalDb();
+    return toPublicUser(u);
+  },
+  updateUserPassword(id: string, passwordHash: string): PublicUser | null {
+    const db = loadLocalDb();
+    const u = db.users.find((item) => item.id === id);
+    if (!u) return null;
+    u.passwordHash = passwordHash;
+    u.failedLoginAttempts = 0;
+    u.lockedUntil = null;
+    saveLocalDb();
+    return toPublicUser(u);
+  },
+  listAllUsers(): PublicUser[] {
+    return loadLocalDb().users.map(toPublicUser);
+  },
+  listCategories(withCounts: boolean): SubjectArea[] {
+    const db = loadLocalDb();
+    return [...db.categories]
+      .sort((a, b) => b.weight - a.weight)
+      .map((c) =>
+        withCounts
+          ? { ...c, liveMcqCount: db.mcqs.filter((q) => q.areaId === c.id).length }
+          : c
+      );
+  },
+  findCategoryByIdOrSlug(idOrSlug: string): SubjectArea | null {
+    return (
+      loadLocalDb().categories.find(
+        (c) => c.id === idOrSlug || c.slug === idOrSlug
+      ) ?? null
+    );
+  },
+  insertCategory(area: SubjectArea): SubjectArea {
+    const db = loadLocalDb();
+    db.categories.push(area);
+    saveLocalDb();
+    return area;
+  },
+  updateCategory(
+    id: string,
+    patch: Partial<Pick<SubjectArea, 'name' | 'shortName' | 'weight' | 'description'>>
+  ): SubjectArea | null {
+    const db = loadLocalDb();
+    const cat = db.categories.find((c) => c.id === id);
+    if (!cat) return null;
+    if (patch.name) cat.name = patch.name;
+    if (patch.shortName) cat.shortName = patch.shortName;
+    if (typeof patch.weight === 'number') cat.weight = patch.weight;
+    if (patch.description) cat.description = patch.description;
+    saveLocalDb();
+    return cat;
+  },
+  deleteCategory(id: string): boolean {
+    const db = loadLocalDb();
+    const idx = db.categories.findIndex((c) => c.id === id);
+    if (idx === -1) return false;
+    db.categories.splice(idx, 1);
+    db.mcqs = db.mcqs.filter((q) => q.areaId !== id);
+    saveLocalDb();
+    return true;
+  },
+  listMcqs(filters?: { area?: string; difficulty?: string }): MCQItem[] {
+    let list = [...loadLocalDb().mcqs];
+    if (filters?.area && filters.area !== 'all') {
+      list = list.filter((q) => q.areaId === filters.area);
+    }
+    if (filters?.difficulty && filters.difficulty !== 'All') {
+      list = list.filter(
+        (q) => q.difficulty.toLowerCase() === filters.difficulty!.toLowerCase()
+      );
+    }
+    return list;
+  },
+  findMcqsByIds(ids: string[]): MCQItem[] {
+    const set = new Set(ids);
+    return loadLocalDb().mcqs.filter((q) => set.has(q.id));
+  },
+  insertMcqsBulk(items: MCQItem[]): void {
+    const db = loadLocalDb();
+    for (const q of [...items].reverse()) {
+      db.mcqs.unshift(q);
+    }
+    saveLocalDb();
+  },
+  deleteMcqById(id: string): boolean {
+    const db = loadLocalDb();
+    const idx = db.mcqs.findIndex((q) => q.id === id);
+    if (idx === -1) return false;
+    db.mcqs.splice(idx, 1);
+    saveLocalDb();
+    return true;
+  },
+  countMcqs(): number {
+    return loadLocalDb().mcqs.length;
+  },
+  getUserSeenMcqIds(userId: string): Set<string> {
+    const list = loadLocalDb().seenMcqIdsByUser?.[userId] ?? [];
+    return new Set(list);
+  },
+  recordAttemptAndProgress(
+    record: AttemptRecord,
+    areaDeltas: Record<string, { answered: number; correct: number }>,
+    mcqIds: string[] = []
+  ): void {
+    const db = loadLocalDb();
+    if (!db.attemptsByUser[record.userId]) {
+      db.attemptsByUser[record.userId] = [];
+    }
+    db.attemptsByUser[record.userId].unshift(record);
+
+    if (!db.areaProgressByUser[record.userId]) {
+      db.areaProgressByUser[record.userId] = {};
+    }
+    for (const [areaId, delta] of Object.entries(areaDeltas)) {
+      if (!db.areaProgressByUser[record.userId][areaId]) {
+        db.areaProgressByUser[record.userId][areaId] = {
+          answered: 0,
+          correct: 0,
+          topicsMastered: 0,
+        };
+      }
+      db.areaProgressByUser[record.userId][areaId].answered += delta.answered;
+      db.areaProgressByUser[record.userId][areaId].correct += delta.correct;
+      db.areaProgressByUser[record.userId][areaId].topicsMastered += delta.correct;
+    }
+
+    if (mcqIds.length > 0) {
+      if (!db.seenMcqIdsByUser) {
+        db.seenMcqIdsByUser = {};
+      }
+      const existing = new Set(db.seenMcqIdsByUser[record.userId] ?? []);
+      for (const id of mcqIds) existing.add(id);
+      db.seenMcqIdsByUser[record.userId] = Array.from(existing);
+    }
+    saveLocalDb();
+  },
+  listRankings(filters?: { mode?: string; area?: string }): (LeaderboardEntry & { rank: number })[] {
+    const db = loadLocalDb();
+    const userMap = new Map(db.users.map((u) => [u.id, u]));
+    let pool = db.leaderboard.filter((e) => userMap.has(e.userId));
+    if (filters?.mode === 'practice' || filters?.mode === 'mock') {
+      pool = pool.filter((e) => e.mode === filters.mode);
+    }
+    if (filters?.area && filters.area !== 'all') {
+      pool = pool.filter((e) => e.areaId === filters.area);
+    }
+    const sorted = [...pool].sort((a, b) => {
+      if (b.competitionScore !== a.competitionScore) {
+        return b.competitionScore - a.competitionScore;
+      }
+      if (b.correctCount !== a.correctCount) {
+        return b.correctCount - a.correctCount;
+      }
+      if (a.wrongCount !== b.wrongCount) {
+        return a.wrongCount - b.wrongCount;
+      }
+      return a.avgSecondsPerQuestion - b.avgSecondsPerQuestion;
+    });
+    return sorted.map((entry, idx) => {
+      const u = userMap.get(entry.userId)!;
+      return {
+        ...entry,
+        name: u.name,
+        university: u.university,
+        semester: u.semester,
+        rank: idx + 1,
+      };
+    });
+  },
+  upsertRanking(entry: LeaderboardEntry): { rank: number; totalCompetitors: number } {
+    const db = loadLocalDb();
+    const idx = db.leaderboard.findIndex((e) => e.userId === entry.userId);
+    if (idx >= 0) {
+      const prev = db.leaderboard[idx];
+      const better =
+        entry.competitionScore > prev.competitionScore ||
+        (entry.competitionScore === prev.competitionScore &&
+          (entry.wrongCount < prev.wrongCount ||
+            (entry.wrongCount === prev.wrongCount &&
+              entry.avgSecondsPerQuestion < prev.avgSecondsPerQuestion)));
+      if (better) {
+        db.leaderboard[idx] = entry;
+      }
+    } else {
+      db.leaderboard.push(entry);
+    }
+    saveLocalDb();
+    const ranked = this.listRankings({});
+    const rank = ranked.findIndex((e) => e.userId === entry.userId) + 1;
+    return { rank, totalCompetitors: ranked.length };
+  },
+  deleteRanking(userId: string): boolean {
+    const db = loadLocalDb();
+    const idx = db.leaderboard.findIndex((e) => e.userId === userId);
+    if (idx === -1) return false;
+    db.leaderboard.splice(idx, 1);
+    saveLocalDb();
+    return true;
+  },
+  listUserAttempts(userId: string): AttemptRecord[] {
+    return (loadLocalDb().attemptsByUser[userId] ?? []).slice(0, 20);
+  },
+  getUserAreaProgressMap(userId: string): Record<string, AreaStats> {
+    return loadLocalDb().areaProgressByUser[userId] ?? {};
+  },
+  listAds(onlyActive: boolean, placement?: string): AdItem[] {
+    return loadLocalDb().ads.filter((ad) => {
+      if (onlyActive && !ad.isActive) return false;
+      if (placement && ad.placement !== placement) return false;
+      return true;
+    });
+  },
+  insertAd(ad: AdItem): AdItem {
+    const db = loadLocalDb();
+    db.ads.unshift(ad);
+    saveLocalDb();
+    return ad;
+  },
+  updateAd(id: string, patch: Partial<AdItem>): AdItem | null {
+    const db = loadLocalDb();
+    const ad = db.ads.find((a) => a.id === id);
+    if (!ad) return null;
+    Object.assign(ad, patch);
+    saveLocalDb();
+    return ad;
+  },
+  deleteAd(id: string): boolean {
+    const db = loadLocalDb();
+    const idx = db.ads.findIndex((a) => a.id === id);
+    if (idx === -1) return false;
+    db.ads.splice(idx, 1);
+    saveLocalDb();
+    return true;
+  },
+  insertContact(entry: ContactSubmission): void {
+    const db = loadLocalDb();
+    db.contacts.unshift(entry);
+    saveLocalDb();
+  },
+  listContacts(): ContactSubmission[] {
+    return [...loadLocalDb().contacts];
+  },
+  deleteContact(id: string): boolean {
+    const db = loadLocalDb();
+    const idx = db.contacts.findIndex((c) => c.id === id);
+    if (idx === -1) return false;
+    db.contacts.splice(idx, 1);
+    saveLocalDb();
+    return true;
+  },
+  listBlogs(onlyPublished: boolean): BlogPost[] {
+    const list = loadLocalDb().blogs ?? [];
+    return list
+      .filter((b) => (onlyPublished ? b.isPublished : true))
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  },
+  findBlogBySlug(slug: string, onlyPublished: boolean): BlogPost | null {
+    const found = (loadLocalDb().blogs ?? []).find((b) => b.slug === slug) ?? null;
+    if (!found) return null;
+    if (onlyPublished && !found.isPublished) return null;
+    return found;
+  },
+  findBlogById(id: string): BlogPost | null {
+    return (loadLocalDb().blogs ?? []).find((b) => b.id === id) ?? null;
+  },
+  insertBlog(blog: BlogPost): BlogPost {
+    const db = loadLocalDb();
+    db.blogs = [blog, ...(db.blogs ?? [])];
+    saveLocalDb();
+    return blog;
+  },
+  updateBlog(id: string, patch: Partial<BlogPost>): BlogPost | null {
+    const db = loadLocalDb();
+    const blog = (db.blogs ?? []).find((b) => b.id === id);
+    if (!blog) return null;
+    Object.assign(blog, patch);
+    saveLocalDb();
+    return blog;
+  },
+  deleteBlog(id: string): boolean {
+    const db = loadLocalDb();
+    const list = db.blogs ?? [];
+    const idx = list.findIndex((b) => b.id === id);
+    if (idx === -1) return false;
+    list.splice(idx, 1);
+    db.blogs = list;
+    saveLocalDb();
+    return true;
+  },
+  getSitePage(slug: string): SitePageDoc | null {
+    const db = loadLocalDb();
+    return db.sitePages?.[slug] ?? null;
+  },
+  upsertSitePage(doc: SitePageDoc): SitePageDoc {
+    const db = loadLocalDb();
+    db.sitePages = { ...(db.sitePages ?? {}), [doc.slug]: doc };
+    saveLocalDb();
+    return doc;
+  },
+};

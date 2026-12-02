@@ -1,0 +1,511 @@
+import {
+  AdItem,
+  AdPlacement,
+  AdTheme,
+  AdminOverviewData,
+  AttemptRecord,
+  BlogPost,
+  DashboardData,
+  Difficulty,
+  MCQItem,
+  PolicySection,
+  RankingsResponse,
+  SitePageDoc,
+  SubjectArea,
+  UserProfile,
+} from '@/types/nsct';
+import { SUBJECT_AREAS } from './nsct-data';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const TOKEN_STORAGE_KEY = 'nsctprep_token';
+const USER_STORAGE_KEY = 'nsctprep_user';
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+export function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function clearStoredAuth(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    localStorage.removeItem(USER_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function storeAuthSession(token: string, user: UserProfile): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getStoredToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...((init?.headers as Record<string, string>) || {}),
+  };
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      cache: 'no-store',
+      ...init,
+      credentials: 'include',
+      headers,
+    });
+  } catch {
+    throw new ApiError('Unable to reach the API server. Please ensure the backend is running.', 0);
+  }
+
+  if (!res.ok) {
+    if (res.status === 401) {
+      clearStoredAuth();
+    }
+    const body = await res.json().catch(() => ({}));
+    throw new ApiError(body.error || `Request failed (${res.status})`, res.status);
+  }
+
+  return res.json() as Promise<T>;
+}
+
+export async function fetchSyllabus(params?: {
+  area?: string;
+  q?: string;
+}): Promise<{ areas: SubjectArea[]; totalTopics: number; totalMcqs: number }> {
+  try {
+    const qs = new URLSearchParams();
+    if (params?.area) qs.set('area', params.area);
+    if (params?.q) qs.set('q', params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return await requestJson(`/v1/syllabus${suffix}`);
+  } catch (err) {
+    if (err instanceof ApiError && err.status !== 0) throw err;
+    const q = params?.q?.trim().toLowerCase() ?? '';
+    const area = params?.area?.trim().toLowerCase() ?? '';
+    const filtered = SUBJECT_AREAS.filter((a) => {
+      if (area && a.id !== area) return false;
+      if (!q) return true;
+      return (
+        a.name.toLowerCase().includes(q) ||
+        a.description.toLowerCase().includes(q) ||
+        a.topics.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+    return {
+      areas: filtered,
+      totalTopics: 149,
+      totalMcqs: 1000,
+    };
+  }
+}
+
+export interface QuestionUserStats {
+  targetMcqs: number;
+  attempted: number;
+  correct: number;
+  wrong: number;
+}
+
+export interface QuestionSegmentResponse {
+  questions: MCQItem[];
+  totalAvailable: number;
+  seenCount?: number;
+  unseenRemaining?: number;
+  allCompleted?: boolean;
+  userStats?: QuestionUserStats;
+  offset: number;
+  limit: number;
+  hasMore: boolean;
+}
+
+export async function fetchQuestionSegment(params?: {
+  area?: string;
+  difficulty?: Difficulty | 'All';
+  mode?: 'practice' | 'mock';
+  limit?: number;
+  offset?: number;
+  includeSeen?: boolean;
+}): Promise<QuestionSegmentResponse> {
+  const limit = params?.limit ?? 20;
+  const offset = params?.offset ?? 0;
+  try {
+    const qs = new URLSearchParams();
+    if (params?.area) qs.set('area', params.area);
+    if (params?.difficulty) qs.set('difficulty', params.difficulty);
+    if (params?.mode) qs.set('mode', params.mode);
+    if (params?.includeSeen) qs.set('includeSeen', 'true');
+    qs.set('limit', String(limit));
+    qs.set('offset', String(offset));
+    const data = await requestJson<{
+      questions: MCQItem[];
+      totalAvailable?: number;
+      seenCount?: number;
+      unseenRemaining?: number;
+      allCompleted?: boolean;
+      userStats?: QuestionUserStats;
+      offset?: number;
+      limit?: number;
+      hasMore?: boolean;
+    }>(`/v1/questions?${qs.toString()}`);
+    const totalAvailable = data.totalAvailable ?? data.questions.length;
+    const hasMore =
+      typeof data.hasMore === 'boolean'
+        ? data.hasMore
+        : params?.mode !== 'mock' && offset + data.questions.length < totalAvailable;
+    return {
+      questions: data.questions,
+      totalAvailable,
+      seenCount: data.seenCount ?? 0,
+      unseenRemaining: data.unseenRemaining ?? Math.max(0, totalAvailable - data.questions.length),
+      allCompleted: data.allCompleted ?? false,
+      userStats: data.userStats,
+      offset: data.offset ?? offset,
+      limit: data.limit ?? limit,
+      hasMore,
+    };
+  } catch (err) {
+    if (err instanceof ApiError && err.status !== 0) throw err;
+    return {
+      questions: [],
+      totalAvailable: 0,
+      seenCount: 0,
+      unseenRemaining: 0,
+      allCompleted: false,
+      offset,
+      limit,
+      hasMore: false,
+    };
+  }
+}
+
+export async function fetchQuestions(params?: {
+  area?: string;
+  difficulty?: Difficulty | 'All';
+  mode?: 'practice' | 'mock';
+  limit?: number;
+}): Promise<MCQItem[]> {
+  const segment = await fetchQuestionSegment(params);
+  return segment.questions;
+}
+
+export async function fetchActiveAds(placement?: AdPlacement): Promise<AdItem[]> {
+  try {
+    const suffix = placement ? `?placement=${encodeURIComponent(placement)}` : '';
+    const data = await requestJson<{ ads: AdItem[] }>(`/v1/ads${suffix}`);
+    return data.ads;
+  } catch {
+    return [];
+  }
+}
+
+export async function sendContactMessage(payload: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}): Promise<{ ok: boolean; message: string }> {
+  return requestJson('/v1/contact', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function authLogin(payload: {
+  email: string;
+  password: string;
+}): Promise<{ token: string; user: UserProfile }> {
+  return requestJson('/v1/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function authSignup(payload: {
+  name: string;
+  email: string;
+  password: string;
+  semester: string;
+  university: string;
+}): Promise<{ token: string; user: UserProfile }> {
+  return requestJson('/v1/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function authLogout(): Promise<void> {
+  try {
+    await requestJson('/v1/auth/logout', { method: 'POST' });
+  } finally {
+    clearStoredAuth();
+  }
+}
+
+export async function authMe(): Promise<{ user: UserProfile }> {
+  return requestJson('/v1/auth/me');
+}
+
+export async function submitAttempt(payload: {
+  mode: 'practice' | 'mock';
+  areaId: string;
+  answers: Record<string, string>;
+  durationSeconds: number;
+  isRepeat?: boolean;
+}): Promise<{
+  attempt: AttemptRecord;
+  rank: number | null;
+  totalCompetitors: number;
+  countedForRanking?: boolean;
+}> {
+  return requestJson('/v1/attempts', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchRankings(params?: {
+  mode?: 'all' | 'practice' | 'mock';
+  area?: string;
+}): Promise<RankingsResponse> {
+  const qs = new URLSearchParams();
+  if (params?.mode && params.mode !== 'all') qs.set('mode', params.mode);
+  if (params?.area && params.area !== 'all') qs.set('area', params.area);
+  const suffix = qs.toString() ? `?${qs.toString()}` : '';
+  return requestJson<RankingsResponse>(`/v1/rankings${suffix}`);
+}
+
+export async function fetchDashboard(): Promise<DashboardData> {
+  return requestJson<DashboardData>('/v1/dashboard');
+}
+
+// ==========================================
+// ADMIN API METHODS
+// ==========================================
+
+export async function fetchAdminOverview(): Promise<AdminOverviewData> {
+  return requestJson<AdminOverviewData>('/v1/admin/overview');
+}
+
+export interface BulkMcqPayloadItem {
+  areaId: string;
+  topic: string;
+  difficulty: Difficulty;
+  question: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctLabel: 'A' | 'B' | 'C' | 'D';
+  explanation: string;
+}
+
+export async function adminBulkUploadMcqs(
+  items: BulkMcqPayloadItem[],
+  targetAreaId?: string
+): Promise<{
+  ok: boolean;
+  insertedCount: number;
+  duplicateCount: number;
+  totalMcqs: number;
+  items: MCQItem[];
+}> {
+  return requestJson('/v1/admin/mcqs/bulk', {
+    method: 'POST',
+    body: JSON.stringify({ items, targetAreaId }),
+  });
+}
+
+export async function adminDeduplicateMcqs(areaId?: string): Promise<{
+  ok: boolean;
+  removedCount: number;
+  totalMcqs: number;
+}> {
+  return requestJson('/v1/admin/mcqs/deduplicate', {
+    method: 'POST',
+    body: JSON.stringify({ areaId }),
+  });
+}
+
+export async function adminClearMcqs(areaId?: string): Promise<{
+  ok: boolean;
+  removedCount: number;
+  totalMcqs: number;
+}> {
+  return requestJson('/v1/admin/mcqs/clear', {
+    method: 'POST',
+    body: JSON.stringify({ areaId }),
+  });
+}
+
+export async function adminDeleteMcq(id: string): Promise<{ ok: boolean }> {
+  return requestJson(`/v1/admin/mcqs/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function adminCreateCategory(payload: {
+  name: string;
+  shortName: string;
+  weight: number;
+  description: string;
+  topics: string[];
+}): Promise<{ ok: boolean; category: SubjectArea }> {
+  return requestJson('/v1/admin/categories', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminCreateAd(payload: {
+  title: string;
+  description: string;
+  ctaText: string;
+  targetUrl: string;
+  badge: string;
+  placement: AdPlacement;
+  theme: AdTheme;
+  isActive: boolean;
+}): Promise<{ ok: boolean; ad: AdItem }> {
+  return requestJson('/v1/admin/ads', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminUpdateAd(
+  id: string,
+  payload: Partial<AdItem>
+): Promise<{ ok: boolean; ad: AdItem }> {
+  return requestJson(`/v1/admin/ads/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminDeleteAd(id: string): Promise<{ ok: boolean }> {
+  return requestJson(`/v1/admin/ads/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function adminDeleteRanking(userId: string): Promise<{ ok: boolean }> {
+  return requestJson(`/v1/admin/rankings/${encodeURIComponent(userId)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function adminDeleteCategory(id: string): Promise<{ ok: boolean }> {
+  return requestJson(`/v1/admin/categories/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function adminUpdateUserRole(
+  id: string,
+  role: 'student' | 'admin'
+): Promise<{ ok: boolean; user: UserProfile }> {
+  return requestJson(`/v1/admin/users/${encodeURIComponent(id)}/role`, {
+    method: 'PATCH',
+    body: JSON.stringify({ role }),
+  });
+}
+
+export async function adminUpdateUserPassword(
+  id: string,
+  newPassword: string
+): Promise<{ ok: boolean; user: UserProfile }> {
+  return requestJson(`/v1/admin/users/${encodeURIComponent(id)}/password`, {
+    method: 'PATCH',
+    body: JSON.stringify({ newPassword }),
+  });
+}
+
+export async function adminDeleteContact(id: string): Promise<{ ok: boolean }> {
+  return requestJson(`/v1/admin/contacts/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+// ==========================================
+// BLOG & SITE PAGES API METHODS
+// ==========================================
+
+export async function fetchBlogs(): Promise<BlogPost[]> {
+  const data = await requestJson<{ blogs: BlogPost[] }>('/v1/blogs');
+  return data.blogs ?? [];
+}
+
+export async function fetchBlogBySlug(slug: string): Promise<BlogPost> {
+  const data = await requestJson<{ blog: BlogPost }>(`/v1/blogs/${encodeURIComponent(slug)}`);
+  return data.blog;
+}
+
+export async function fetchSitePage(slug: string): Promise<SitePageDoc> {
+  const data = await requestJson<{ page: SitePageDoc }>(`/v1/pages/${encodeURIComponent(slug)}`);
+  return data.page;
+}
+
+export async function adminCreateBlog(payload: {
+  title: string;
+  slug?: string;
+  excerpt: string;
+  category: string;
+  readTime?: string;
+  content: string;
+  author?: string;
+  isPublished: boolean;
+}): Promise<{ ok: boolean; blog: BlogPost }> {
+  return requestJson('/v1/admin/blogs', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminUpdateBlog(
+  id: string,
+  payload: Partial<BlogPost>
+): Promise<{ ok: boolean; blog: BlogPost }> {
+  return requestJson(`/v1/admin/blogs/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminDeleteBlog(id: string): Promise<{ ok: boolean }> {
+  return requestJson(`/v1/admin/blogs/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function adminSaveSitePage(
+  slug: string,
+  payload: { title: string; subtitle: string; sections: PolicySection[] }
+): Promise<{ ok: boolean; page: SitePageDoc }> {
+  return requestJson(`/v1/admin/pages/${encodeURIComponent(slug)}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}

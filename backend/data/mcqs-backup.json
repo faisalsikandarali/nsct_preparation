@@ -1,0 +1,674 @@
+﻿[
+    {
+        "id":  "mcq-ds-001",
+        "areaId":  "data-structures",
+        "areaName":  "Data Structures",
+        "topic":  "Hash Tables \u0026 Collision Resolution",
+        "difficulty":  "Easy",
+        "question":  "Which data structure checks membership in O(1) average time?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Sorted array"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Linked list"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Hash set"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Stack"
+                        }
+                    ],
+        "correctLabel":  "C",
+        "explanation":  "A hash set checks membership in O(1) average time. A sorted array needs O(log n) with binary search; a linked list or stack requires O(n) linear scan."
+    },
+    {
+        "id":  "mcq-ps-001",
+        "areaId":  "problem-solving",
+        "areaName":  "Problem Solving \u0026 Algorithms",
+        "topic":  "Recurrence Relations \u0026 Master Theorem",
+        "difficulty":  "Moderate",
+        "question":  "What is the time complexity of the recurrence T(n) = 2T(n/2) + n?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "O(n)"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "O(n log n)"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "O(nÂ²)"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "O(log n)"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "By Case 2 of the Master Theorem, a = 2, b = 2, so n^(log_b a) = n^1 = n, which matches f(n) = n. Therefore T(n) = Î˜(n log n), the classic Merge Sort recurrence."
+    },
+    {
+        "id":  "mcq-ps-002",
+        "areaId":  "problem-solving",
+        "areaName":  "Problem Solving \u0026 Algorithms",
+        "topic":  "Shortest Paths (Dijkstra \u0026 Bellman-Ford)",
+        "difficulty":  "Moderate",
+        "question":  "Why does Dijkstraâ€™s algorithm fail when a graph contains negative edge weights?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "It cannot detect disconnected vertices"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "A settled vertexâ€™s shortest path could later be improved by a negative edge"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Priority queues cannot store negative integers"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "It only works on directed acyclic graphs"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "Dijkstra greedily finalizes the closest unsettled vertex assuming path lengths only increase as edges are added. A negative edge downstream can invalidate that greedy choice."
+    },
+    {
+        "id":  "mcq-ps-003",
+        "areaId":  "problem-solving",
+        "areaName":  "Problem Solving \u0026 Algorithms",
+        "topic":  "Dynamic Programming: Memoization vs Tabulation",
+        "difficulty":  "Difficult",
+        "question":  "Which property distinguishes Dynamic Programming from plain Divide and Conquer?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Use of recursion trees"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Overlapping subproblems and optimal substructure"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Guaranteed O(n) worst-case runtime"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Strict top-down execution order"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "Divide and conquer splits into disjoint subproblems (like Merge Sort), whereas Dynamic Programming caches results when subproblems overlap and optimal solutions compose."
+    },
+    {
+        "id":  "mcq-ps-004",
+        "areaId":  "problem-solving",
+        "areaName":  "Problem Solving \u0026 Algorithms",
+        "topic":  "Sorting Algorithms \u0026 Stability",
+        "difficulty":  "Easy",
+        "question":  "Which sorting algorithm is NOT stable in its standard in-place implementation?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Merge Sort"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Insertion Sort"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Quick Sort"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Bubble Sort"
+                        }
+                    ],
+        "correctLabel":  "C",
+        "explanation":  "Standard Quick Sort swaps elements across long distances during partitioning, which can reorder equal keys. Merge, Insertion, and Bubble Sort preserve relative order of equal keys."
+    },
+    {
+        "id":  "mcq-pf-001",
+        "areaId":  "programming-fundamentals",
+        "areaName":  "Programming Fundamentals",
+        "topic":  "Operator Precedence \u0026 Short-Circuit Evaluation",
+        "difficulty":  "Easy",
+        "question":  "In C/Java/JS, given `int x = 0; if (x != 0 \u0026\u0026 10 / x \u003e 1)`, what happens at runtime?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Division by zero error occurs"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "The condition evaluates to false safely via short-circuiting"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "It causes a compile-time syntax error"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "The condition evaluates to true"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "Logical AND (\u0026\u0026) evaluates left-to-right and short-circuits immediately when the left operand (x != 0) is false, so 10 / x is never executed."
+    },
+    {
+        "id":  "mcq-pf-002",
+        "areaId":  "programming-fundamentals",
+        "areaName":  "Programming Fundamentals",
+        "topic":  "Dynamic Memory Allocation (Heap vs Stack)",
+        "difficulty":  "Moderate",
+        "question":  "Which statement accurately contrasts stack and heap memory?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Heap allocation is automatically freed when a function returns"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Stack memory is slower than heap because of fragmentation"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Stack frames follow LIFO order while heap persists until explicitly freed or GCâ€™d"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Global variables are stored on the call stack"
+                        }
+                    ],
+        "correctLabel":  "C",
+        "explanation":  "Call stack frames are pushed and popped strictly in LIFO order on function entry/exit, whereas heap allocations have dynamic lifetimes managed manually or by a garbage collector."
+    },
+    {
+        "id":  "mcq-pf-003",
+        "areaId":  "programming-fundamentals",
+        "areaName":  "Programming Fundamentals",
+        "topic":  "Bitwise Operators \u0026 Masking",
+        "difficulty":  "Moderate",
+        "question":  "For a positive integer n, what does the expression `(n \u0026 (n - 1)) == 0` test?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Whether n is odd"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Whether n is a power of two"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Whether n is prime"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Whether n has all bits set to 1"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "Subtracting 1 flips the lowest set bit to 0 and all trailing zeros to 1. ANDing with n clears the lowest set bit; if the result is 0 (for n \u003e 0), n had exactly one 1-bitâ€”a power of two."
+    },
+    {
+        "id":  "mcq-ds-002",
+        "areaId":  "data-structures",
+        "areaName":  "Data Structures",
+        "topic":  "Binary Search Trees (BST)",
+        "difficulty":  "Easy",
+        "question":  "Which traversal of a Binary Search Tree yields keys in ascending sorted order?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Preorder"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Inorder"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Postorder"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Level-order"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "Inorder traversal visits Left subtree, then Node, then Right subtree. Because BSTs keep smaller keys left and larger keys right, inorder produces ascending sorted output."
+    },
+    {
+        "id":  "mcq-ds-003",
+        "areaId":  "data-structures",
+        "areaName":  "Data Structures",
+        "topic":  "Priority Queues \u0026 Binary Heaps",
+        "difficulty":  "Moderate",
+        "question":  "What is the time complexity of building a binary heap from an unsorted array of n elements using Floydâ€™s bottom-up heapify?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "O(n)"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "O(n log n)"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "O(log n)"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "O(nÂ²)"
+                        }
+                    ],
+        "correctLabel":  "A",
+        "explanation":  "Most nodes sit near the bottom of the heap and sift down only a few levels. Summing h * (n / 2^(h+1)) converges to O(n), faster than n repeated insertions in O(n log n)."
+    },
+    {
+        "id":  "mcq-db-001",
+        "areaId":  "database-systems",
+        "areaName":  "Database Systems",
+        "topic":  "1NF, 2NF, 3NF \u0026 BCNF Normalization",
+        "difficulty":  "Moderate",
+        "question":  "A relation in 2NF fails to be in 3NF if it contains which anomaly source?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Multi-valued attributes"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Partial dependency on a composite primary key"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Transitive dependency of a non-prime attribute on a candidate key"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Duplicate rows without a primary key"
+                        }
+                    ],
+        "correctLabel":  "C",
+        "explanation":  "1NF removes repeating/multi-valued attributes, 2NF removes partial dependencies on composite keys, and 3NF removes transitive dependencies where non-key A -\u003e B -\u003e C."
+    },
+    {
+        "id":  "mcq-db-002",
+        "areaId":  "database-systems",
+        "areaName":  "Database Systems",
+        "topic":  "Aggregation, GROUP BY \u0026 HAVING",
+        "difficulty":  "Easy",
+        "question":  "In SQL, what is the key difference between the WHERE clause and the HAVING clause?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "WHERE filters grouped aggregates, HAVING filters individual rows"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "WHERE filters rows before grouping; HAVING filters groups after GROUP BY"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "HAVING can only be used with INNER JOIN"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "WHERE cannot compare string columns"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "SQL evaluates FROM -\u003e WHERE -\u003e GROUP BY -\u003e HAVING -\u003e SELECT -\u003e ORDER BY. Therefore WHERE filters raw rows before aggregation, while HAVING filters aggregated groups."
+    },
+    {
+        "id":  "mcq-db-003",
+        "areaId":  "database-systems",
+        "areaName":  "Database Systems",
+        "topic":  "ACID Properties \u0026 Transaction States",
+        "difficulty":  "Difficult",
+        "question":  "Which anomaly occurs when Transaction T1 reads a row modified by uncommitted Transaction T2, and T2 later rolls back?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Phantom read"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Dirty read"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Non-repeatable read"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Lost update"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "Reading uncommitted changes from another concurrent transaction is a Dirty Read. It is prevented at Read Committed isolation level and higher."
+    },
+    {
+        "id":  "mcq-se-001",
+        "areaId":  "software-engineering",
+        "areaName":  "Software Engineering",
+        "topic":  "Coupling \u0026 Cohesion Principles",
+        "difficulty":  "Easy",
+        "question":  "Good modular software design aims for which combination of cohesion and coupling?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Low cohesion, high coupling"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "High cohesion, low coupling"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "High cohesion, high coupling"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Low cohesion, low coupling"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "High cohesion means elements inside a module belong closely together, while low coupling minimizes inter-module dependencies so changes stay localized."
+    },
+    {
+        "id":  "mcq-se-002",
+        "areaId":  "software-engineering",
+        "areaName":  "Software Engineering",
+        "topic":  "Equivalence Partitioning \u0026 Boundary Value Analysis",
+        "difficulty":  "Moderate",
+        "question":  "An input field accepts integers from 1 to 100 inclusive. Which boundary values best test the edges?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "0, 1, 100, 101"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "1, 50, 100"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "-10, 25, 75, 150"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "2, 99"
+                        }
+                    ],
+        "correctLabel":  "A",
+        "explanation":  "Boundary Value Analysis targets just-outside and exact-edge values (0, 1 and 100, 101) where off-by-one comparison defects (\u003c vs \u003c=) typically appear."
+    },
+    {
+        "id":  "mcq-os-001",
+        "areaId":  "operating-systems",
+        "areaName":  "Operating Systems",
+        "topic":  "Deadlock Conditions (Coffman) \u0026 Avoidance",
+        "difficulty":  "Moderate",
+        "question":  "Which is NOT one of the four Coffman conditions required for a deadlock to occur?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Mutual exclusion"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Hold and wait"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Preemptive scheduling"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Circular wait"
+                        }
+                    ],
+        "correctLabel":  "C",
+        "explanation":  "The four necessary conditions for deadlock are Mutual Exclusion, Hold and Wait, No Preemption (not preemptive scheduling), and Circular Wait."
+    },
+    {
+        "id":  "mcq-os-002",
+        "areaId":  "operating-systems",
+        "areaName":  "Operating Systems",
+        "topic":  "Page Replacement (FIFO, LRU, Optimal)",
+        "difficulty":  "Difficult",
+        "question":  "Beladyâ€™s anomalyâ€”where allocating more page frames increases page faultsâ€”can occur in which page replacement algorithm?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "LRU (Least Recently Used)"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Optimal (MIN)"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "FIFO (First-In, First-Out)"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Clock / Second-Chance when strictly stack-based"
+                        }
+                    ],
+        "correctLabel":  "C",
+        "explanation":  "FIFO is not a stack algorithm, so increasing physical frames can paradoxically cause more page faults on certain reference strings. LRU and Optimal satisfy the stack inclusion property."
+    },
+    {
+        "id":  "mcq-cn-001",
+        "areaId":  "computer-networks",
+        "areaName":  "Computer Networks",
+        "topic":  "IPv4 Addressing \u0026 CIDR Subnetting",
+        "difficulty":  "Moderate",
+        "question":  "How many usable host IPv4 addresses are available in a `/26` subnet?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "64"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "62"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "30"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "126"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "A /26 mask leaves 32 - 26 = 6 host bits, giving 2^6 = 64 total addresses. Subtracting the network address and broadcast address leaves 62 usable host addresses."
+    },
+    {
+        "id":  "mcq-cn-002",
+        "areaId":  "computer-networks",
+        "areaName":  "Computer Networks",
+        "topic":  "TCP 3-Way Handshake \u0026 Flow Control",
+        "difficulty":  "Easy",
+        "question":  "What is the exact packet flag sequence of a standard TCP 3-way connection handshake?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "SYN -\u003e ACK -\u003e SYN-ACK"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "SYN -\u003e SYN-ACK -\u003e ACK"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "ACK -\u003e SYN -\u003e FIN"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "SYN -\u003e RST -\u003e ACK"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "Client sends SYN, server replies with SYN-ACK acknowledging the clientâ€™s ISN and sending its own, and client completes the handshake with ACK."
+    },
+    {
+        "id":  "mcq-oop-001",
+        "areaId":  "oop",
+        "areaName":  "Object-Oriented Programming",
+        "topic":  "Liskov Substitution \u0026 Dependency Inversion",
+        "difficulty":  "Moderate",
+        "question":  "What does the Dependency Inversion Principle (the \"D\" in SOLID) state?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Low-level database drivers should inherit from UI classes"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "High-level modules should depend on abstractions rather than concrete low-level details"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Every class should have only one static dependency"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Subclasses must override all parent constructors"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "Dependency Inversion decouples policy from implementation: both high-level business logic and low-level adapters depend on shared interfaces/abstractions."
+    },
+    {
+        "id":  "mcq-sec-001",
+        "areaId":  "security-web",
+        "areaName":  "Information Security \u0026 Web",
+        "topic":  "SQL Injection \u0026 Parameterized Queries",
+        "difficulty":  "Easy",
+        "question":  "What is the primary defense against SQL Injection vulnerabilities?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Base64-encoding SQL strings on the client"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Parameterized queries / prepared statements"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "Hiding database table names in comments"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Using HTTP POST instead of GET"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "Parameterized queries bind user input strictly as data values separate from the SQL command structure, preventing injected syntax from altering the query plan."
+    },
+    {
+        "id":  "mcq-sec-002",
+        "areaId":  "security-web",
+        "areaName":  "Information Security \u0026 Web",
+        "topic":  "Cryptographic Hash Functions \u0026 Salting",
+        "difficulty":  "Moderate",
+        "question":  "Why are per-user random salts added before hashing passwords?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "To allow the server to decrypt the password back to plaintext"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "To defeat precomputed rainbow tables and ensure identical passwords hash differently"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "To compress the password to 32 bits"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "To bypass HTTPS certificate verification"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "A unique random salt per password ensures two users with the same password produce completely different digests, neutralizing precomputed rainbow tables and bulk cracking."
+    },
+    {
+        "id":  "mcq-dm-001",
+        "areaId":  "discrete-math",
+        "areaName":  "Discrete Mathematics \u0026 Logic",
+        "topic":  "Logical Equivalences \u0026 De Morganâ€™s Laws",
+        "difficulty":  "Easy",
+        "question":  "According to De Morganâ€™s Law, what is the negation of (P âˆ§ Q)?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "Â¬P âˆ§ Â¬Q"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "Â¬P âˆ¨ Â¬Q"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "P â†’ Â¬Q"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "Â¬P â†” Â¬Q"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "De Morganâ€™s Law states Â¬(P âˆ§ Q) â‰¡ Â¬P âˆ¨ Â¬Q and Â¬(P âˆ¨ Q) â‰¡ Â¬P âˆ§ Â¬Q: negating an AND flips it to OR with both operands negated."
+    },
+    {
+        "id":  "mcq-dm-002",
+        "areaId":  "discrete-math",
+        "areaName":  "Discrete Mathematics \u0026 Logic",
+        "topic":  "Permutations, Combinations \u0026 Pigeonhole Principle",
+        "difficulty":  "Difficult",
+        "question":  "At least how many students must be in a room to guarantee that 3 of them share the same birth month?",
+        "options":  [
+                        {
+                            "label":  "A",
+                            "text":  "24"
+                        },
+                        {
+                            "label":  "B",
+                            "text":  "25"
+                        },
+                        {
+                            "label":  "C",
+                            "text":  "36"
+                        },
+                        {
+                            "label":  "D",
+                            "text":  "13"
+                        }
+                    ],
+        "correctLabel":  "B",
+        "explanation":  "By the generalized Pigeonhole Principle, in the worst case 2 students are born in each of the 12 months (2 Ã— 12 = 24). The 25th student guarantees at least one month has 3 students."
+    }
+]

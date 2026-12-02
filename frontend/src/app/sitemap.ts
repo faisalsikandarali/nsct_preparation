@@ -1,0 +1,64 @@
+import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/seo';
+import { SUBJECT_AREAS } from '@/lib/nsct-data';
+
+const DEFAULT_BLOG_SLUGS = [
+  'what-is-hec-nsct-test-why-important-pakistan',
+  'hec-nsct-rules-eligibility-what-if-you-dont-take-test',
+  'how-to-score-85-plus-in-hec-nsct',
+  'big-o-time-complexity-quick-reference',
+  'sql-normalization-acid-transactions-guide',
+  'hec-nsct-operating-systems-deadlocks-scheduling-notes',
+  'hec-nsct-computer-networks-osi-tcp-subnetting-guide',
+  'hec-nsct-oop-solid-principles-software-engineering-guide',
+];
+
+async function getPublishedBlogSlugs(): Promise<string[]> {
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+  try {
+    const res = await fetch(`${apiBase}/v1/blogs`, {
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return DEFAULT_BLOG_SLUGS;
+    const data = (await res.json()) as { blogs?: { slug?: string }[] };
+    const slugs = (data.blogs ?? [])
+      .map((b) => b.slug)
+      .filter((s): s is string => typeof s === 'string' && s.length > 0);
+    return slugs.length > 0 ? slugs : DEFAULT_BLOG_SLUGS;
+  } catch {
+    return DEFAULT_BLOG_SLUGS;
+  }
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const blogSlugs = await getPublishedBlogSlugs();
+
+  const staticRoutes: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${SITE_URL}/why-nsct`, lastModified: now, changeFrequency: 'weekly', priority: 0.95 },
+    { url: `${SITE_URL}/practice`, lastModified: now, changeFrequency: 'daily', priority: 0.95 },
+    { url: `${SITE_URL}/syllabus`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${SITE_URL}/exam-guide`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${SITE_URL}/rankings`, lastModified: now, changeFrequency: 'daily', priority: 0.85 },
+    { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
+  ];
+
+  const categoryRoutes: MetadataRoute.Sitemap = SUBJECT_AREAS.map((area) => ({
+    url: `${SITE_URL}/practice/${area.id}`,
+    lastModified: now,
+    changeFrequency: 'daily',
+    priority: 0.92,
+  }));
+
+  const blogRoutes: MetadataRoute.Sitemap = blogSlugs.map((slug) => ({
+    url: `${SITE_URL}/blog/${slug}`,
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...categoryRoutes, ...blogRoutes];
+}

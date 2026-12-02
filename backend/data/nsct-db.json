@@ -1,0 +1,1071 @@
+{
+  "users": [
+    {
+      "id": "usr-26101398",
+      "name": "umar farooq",
+      "email": "umar@gmail.com",
+      "semester": "7th Semester",
+      "university": "kaims",
+      "role": "student",
+      "passwordHash": "ccdb85bcf1add4780d2bac362dac5a3e:6c5eff05af818ec92158996cded76c8f05be37b147f05c66882a6f7c2789f2bdddce6c844ee7f05de28aedeb0f3fe748f5c740253d685f8c094bcb0151aa61d0",
+      "failedLoginAttempts": 0,
+      "lockedUntil": null,
+      "createdAt": "2026-12-01T15:15:06.132Z"
+    },
+    {
+      "id": "usr-student-demo",
+      "name": "NSCT Student",
+      "email": "student@nsctpreparation.com",
+      "semester": "7th Semester",
+      "university": "NUST Islamabad",
+      "role": "student",
+      "passwordHash": "7d9e480e349e6aa0ca96532f0894b0a4:840dde124c6a11b4b7d3459ef047b79ef7e9d50b047641bf6f63dcaf05fe4d4477e7ed0c91cae32d7c82feeccae4fb51ad3ed57333e5772a72be811d32643e5f",
+      "failedLoginAttempts": 0,
+      "lockedUntil": null,
+      "createdAt": "2026-11-24T14:55:18.040Z"
+    },
+    {
+      "id": "usr-admin-demo",
+      "name": "NSCT Admin",
+      "email": "admin@nsctpreparation.com",
+      "semester": "Graduate / Alumni",
+      "university": "FAST-NUCES",
+      "role": "admin",
+      "passwordHash": "a7663d8c7e3f90b85bd78f628e2988b6:ea8c858faf2e606391c64c164f385d49c09be4699b5af2f8cb8213ba469e9dbf583a4fb15a85e9ea3d06565f615e0074763031bf2da98eb0f5fc26a354185277",
+      "failedLoginAttempts": 0,
+      "lockedUntil": null,
+      "createdAt": "2026-11-17T14:55:18.106Z"
+    }
+  ],
+  "attemptsByUser": {
+    "usr-26101398": [
+      {
+        "id": "att-e9cf4054",
+        "userId": "usr-26101398",
+        "mode": "practice",
+        "areaId": "all",
+        "score": 0,
+        "wrongCount": 1,
+        "total": 1,
+        "accuracy": 0,
+        "durationSeconds": 7,
+        "avgSecondsPerQuestion": 7,
+        "competitionScore": 0,
+        "createdAt": "2026-12-01T15:45:09.515Z"
+      }
+    ]
+  },
+  "areaProgressByUser": {
+    "usr-26101398": {
+      "problem-solving": {
+        "answered": 1,
+        "correct": 0,
+        "topicsMastered": 0
+      }
+    }
+  },
+  "leaderboard": [
+    {
+      "userId": "usr-26101398",
+      "name": "umar farooq",
+      "university": "kaims",
+      "semester": "7th Semester",
+      "mode": "practice",
+      "areaId": "all",
+      "correctCount": 0,
+      "wrongCount": 1,
+      "totalQuestions": 1,
+      "accuracy": 0,
+      "durationSeconds": 7,
+      "avgSecondsPerQuestion": 7,
+      "competitionScore": 0,
+      "updatedAt": "2026-12-01T15:45:09.515Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "problem-solving",
+      "slug": "problem-solving",
+      "name": "Problem Solving & Algorithms",
+      "shortName": "Problem Solving",
+      "weight": 20,
+      "topicCount": 22,
+      "mcqCount": 200,
+      "description": "Asymptotic analysis, recursion, divide-and-conquer, greedy strategies, dynamic programming, and graph traversal.",
+      "topics": [
+        "Time & Space Complexity (Big-O, Theta, Omega)",
+        "Recurrence Relations & Master Theorem",
+        "Divide and Conquer Paradigm",
+        "Binary Search & Lower/Upper Bounds",
+        "Two-Pointer & Sliding Window Techniques",
+        "Sorting Algorithms & Stability",
+        "Merge Sort & Quick Sort Analysis",
+        "Counting, Radix & Bucket Sort",
+        "Greedy Choice Property",
+        "Activity Selection & Interval Scheduling",
+        "Huffman Coding & Optimal Merge",
+        "Minimum Spanning Trees (Kruskal & Prim)",
+        "Shortest Paths (Dijkstra & Bellman-Ford)",
+        "All-Pairs Shortest Paths (Floyd-Warshall)",
+        "Dynamic Programming: Memoization vs Tabulation",
+        "0/1 Knapsack & Coin Change",
+        "Longest Common Subsequence & Edit Distance",
+        "Breadth-First & Depth-First Search",
+        "Topological Sort & Cycle Detection",
+        "Backtracking & Branch-and-Bound",
+        "String Matching (KMP & Rabin-Karp)",
+        "P, NP, and NP-Completeness Basics"
+      ]
+    },
+    {
+      "id": "programming-fundamentals",
+      "slug": "programming-fundamentals",
+      "name": "Programming Fundamentals",
+      "shortName": "Programming",
+      "weight": 15,
+      "topicCount": 18,
+      "mcqCount": 150,
+      "description": "Control flow, functions, pointers, memory allocation, recursion tracing, and debugging edge cases.",
+      "topics": [
+        "Variables, Data Types & Type Casting",
+        "Operator Precedence & Short-Circuit Evaluation",
+        "Bitwise Operators & Masking",
+        "Conditional Branching & Switch Fallthrough",
+        "Loops, Loop Invariants & Off-by-One Errors",
+        "Functions, Scope & Lifetime",
+        "Pass-by-Value vs Pass-by-Reference",
+        "Call Stack & Stack Frames",
+        "Recursion & Tail Recursion",
+        "1D & 2D Arrays Memory Layout",
+        "Strings & Null-Terminated Buffers",
+        "Pointers & Pointer Arithmetic",
+        "Dynamic Memory Allocation (Heap vs Stack)",
+        "Dangling Pointers & Memory Leaks",
+        "Structures, Unions & Enumerations",
+        "File I/O & Stream Error Handling",
+        "Preprocessor Macros & Header Guards",
+        "Exception Handling & Assertions"
+      ]
+    },
+    {
+      "id": "data-structures",
+      "slug": "data-structures",
+      "name": "Data Structures",
+      "shortName": "Data Structures",
+      "weight": 12,
+      "topicCount": 16,
+      "mcqCount": 120,
+      "description": "Linear and non-linear structures, hashing, trees, heaps, tries, and amortized performance trade-offs.",
+      "topics": [
+        "Static vs Dynamic Arrays",
+        "Singly, Doubly & Circular Linked Lists",
+        "Stack Applications & Expression Evaluation",
+        "Queue, Circular Queue & Deque",
+        "Priority Queues & Binary Heaps",
+        "Hash Tables & Collision Resolution",
+        "Open Addressing vs Separate Chaining",
+        "Load Factor & Rehashing",
+        "Binary Trees & Tree Traversals",
+        "Binary Search Trees (BST)",
+        "AVL Trees & Rotations",
+        "Red-Black Tree Properties",
+        "B-Trees & B+ Trees Indexing",
+        "Tries & Prefix Lookup",
+        "Disjoint Set Union (Union-Find)",
+        "Graph Representations (Adjacency Matrix vs List)"
+      ]
+    },
+    {
+      "id": "database-systems",
+      "slug": "database-systems",
+      "name": "Database Systems",
+      "shortName": "Databases",
+      "weight": 12,
+      "topicCount": 16,
+      "mcqCount": 120,
+      "description": "Relational algebra, ER modeling, SQL querying, normalization, indexing, and ACID transaction control.",
+      "topics": [
+        "DBMS Architecture & Three-Schema Model",
+        "Entity-Relationship (ER) Modeling",
+        "Relational Model & Integrity Constraints",
+        "Primary, Candidate & Foreign Keys",
+        "Relational Algebra Operations",
+        "SQL Joins (Inner, Left, Right, Full, Self)",
+        "Aggregation, GROUP BY & HAVING",
+        "Correlated Subqueries & CTEs",
+        "Functional Dependencies & Closure",
+        "1NF, 2NF, 3NF & BCNF Normalization",
+        "Denormalization & Read Trade-offs",
+        "B+ Tree & Hash Indexes",
+        "Query Execution Plans & Cost Estimation",
+        "ACID Properties & Transaction States",
+        "Concurrency Control, Locks & Deadlocks",
+        "Isolation Levels & Recovery Logging"
+      ]
+    },
+    {
+      "id": "software-engineering",
+      "slug": "software-engineering",
+      "name": "Software Engineering",
+      "shortName": "Software Eng.",
+      "weight": 10,
+      "topicCount": 15,
+      "mcqCount": 100,
+      "description": "SDLC models, agile practices, requirements engineering, UML, testing levels, and architecture patterns.",
+      "topics": [
+        "Waterfall, Spiral & Incremental Models",
+        "Agile Manifesto, Scrum & Kanban",
+        "Functional vs Non-Functional Requirements",
+        "Use Case & User Story Specification",
+        "Software Architecture Patterns (MVC, Layered, Microservices)",
+        "Coupling & Cohesion Principles",
+        "UML Class, Sequence & Activity Diagrams",
+        "Unit, Integration, System & Acceptance Testing",
+        "Black-Box vs White-Box Testing",
+        "Equivalence Partitioning & Boundary Value Analysis",
+        "Code Coverage Metrics",
+        "Refactoring & Technical Debt",
+        "Version Control & Branching Workflows",
+        "CI/CD Pipelines & Automated Builds",
+        "Software Maintenance & Risk Management"
+      ]
+    },
+    {
+      "id": "operating-systems",
+      "slug": "operating-systems",
+      "name": "Operating Systems",
+      "shortName": "Operating Systems",
+      "weight": 8,
+      "topicCount": 14,
+      "mcqCount": 80,
+      "description": "Processes, threads, CPU scheduling, synchronization, deadlocks, virtual memory, and file systems.",
+      "topics": [
+        "OS Kernel Modes & System Calls",
+        "Process Control Block & Context Switching",
+        "User vs Kernel Threads",
+        "CPU Scheduling (FCFS, SJF, SRTF, Round Robin)",
+        "Race Conditions & Critical Section Problem",
+        "Mutexes, Semaphores & Condition Variables",
+        "Classic Synchronization Problems",
+        "Deadlock Conditions (Coffman) & Avoidance",
+        "BankerÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Algorithm Basics",
+        "Paging, Page Tables & TLB",
+        "Page Replacement (FIFO, LRU, Optimal)",
+        "Thrashing & Working Set Model",
+        "Disk Scheduling Algorithms",
+        "File System Allocation & Inodes"
+      ]
+    },
+    {
+      "id": "computer-networks",
+      "slug": "computer-networks",
+      "name": "Computer Networks",
+      "shortName": "Networks",
+      "weight": 8,
+      "topicCount": 14,
+      "mcqCount": 80,
+      "description": "OSI & TCP/IP layers, IPv4 subnetting, routing, TCP congestion control, DNS, and HTTP protocols.",
+      "topics": [
+        "OSI 7-Layer vs TCP/IP Model",
+        "Switching Techniques (Circuit vs Packet)",
+        "MAC Addressing & ARP Protocol",
+        "Ethernet & CSMA/CD vs CSMA/CA",
+        "IPv4 Addressing & CIDR Subnetting",
+        "NAT, DHCP & ICMP",
+        "Distance-Vector vs Link-State Routing",
+        "TCP 3-Way Handshake & Flow Control",
+        "TCP Congestion Control (AIMD, Slow Start)",
+        "UDP Characteristics & Use Cases",
+        "DNS Resolution Hierarchy",
+        "HTTP/HTTPS Methods, Status Codes & Headers",
+        "TLS/SSL Handshake Basics",
+        "Firewalls, Proxies & VPN Fundamentals"
+      ]
+    },
+    {
+      "id": "oop",
+      "slug": "oop",
+      "name": "Object-Oriented Programming",
+      "shortName": "OOP",
+      "weight": 6,
+      "topicCount": 12,
+      "mcqCount": 60,
+      "description": "Encapsulation, inheritance, polymorphism, SOLID principles, interfaces, and GoF design patterns.",
+      "topics": [
+        "Classes, Objects & Constructors",
+        "Encapsulation & Access Modifiers",
+        "Composition vs Inheritance",
+        "Method Overloading vs Overriding",
+        "Runtime Polymorphism & Virtual Dispatch",
+        "Abstract Classes vs Interfaces",
+        "SOLID Principles Overview",
+        "Single Responsibility & Open-Closed Principle",
+        "Liskov Substitution & Dependency Inversion",
+        "Singleton & Factory Design Patterns",
+        "Observer & Strategy Patterns",
+        "Generics & Parametric Polymorphism"
+      ]
+    },
+    {
+      "id": "security-web",
+      "slug": "security-web",
+      "name": "Information Security & Web",
+      "shortName": "Security & Web",
+      "weight": 5,
+      "topicCount": 12,
+      "mcqCount": 50,
+      "description": "Cryptography, authentication, OWASP Top 10 defenses, REST APIs, and browser security controls.",
+      "topics": [
+        "CIA Triad (Confidentiality, Integrity, Availability)",
+        "Symmetric vs Asymmetric Encryption",
+        "Cryptographic Hash Functions & Salting",
+        "Digital Signatures & Certificates",
+        "Authentication, Sessions & JWTs",
+        "Role-Based Access Control (RBAC)",
+        "SQL Injection & Parameterized Queries",
+        "Cross-Site Scripting (XSS) & CSP",
+        "CSRF Tokens & SameSite Cookies",
+        "RESTful API Semantics & Idempotency",
+        "CORS Policy & Preflight Requests",
+        "Rate Limiting & Input Validation"
+      ]
+    },
+    {
+      "id": "discrete-math",
+      "slug": "discrete-math",
+      "name": "Discrete Mathematics & Logic",
+      "shortName": "Discrete Math",
+      "weight": 4,
+      "topicCount": 10,
+      "mcqCount": 40,
+      "description": "Propositional logic, set theory, combinatorics, modular arithmetic, relations, and graph theory.",
+      "topics": [
+        "Propositional Logic & Truth Tables",
+        "Logical Equivalences & De MorganÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Laws",
+        "Predicate Logic & Quantifiers",
+        "Set Operations & Power Sets",
+        "Relations: Reflexive, Symmetric, Transitive",
+        "Functions: Injective, Surjective, Bijective",
+        "Mathematical Induction",
+        "Permutations, Combinations & Pigeonhole Principle",
+        "Modular Arithmetic & Congruence",
+        "Graph Properties & Euler/Hamilton Paths"
+      ]
+    }
+  ],
+  "mcqs": [
+    {
+      "id": "mcq-prob-6d8004",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What is the time complexity of accessing an element in an array using its index?",
+      "options": [
+        {
+          "label": "A",
+          "text": "O(n)"
+        },
+        {
+          "label": "B",
+          "text": "O(log n)"
+        },
+        {
+          "label": "C",
+          "text": "O(1)"
+        },
+        {
+          "label": "D",
+          "text": "O(nÃ‚Â²)"
+        }
+      ],
+      "correctLabel": "C",
+      "explanation": "Option C is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-2e7fd0",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What does Big-O notation represent?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Best-case complexity"
+        },
+        {
+          "label": "B",
+          "text": "Upper bound of growth rate"
+        },
+        {
+          "label": "C",
+          "text": "Exact execution time"
+        },
+        {
+          "label": "D",
+          "text": "Memory address"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-6f70e3",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What is the time complexity of binary search on a sorted array?",
+      "options": [
+        {
+          "label": "A",
+          "text": "O(n)"
+        },
+        {
+          "label": "B",
+          "text": "O(nÃ‚Â²)"
+        },
+        {
+          "label": "C",
+          "text": "O(log n)"
+        },
+        {
+          "label": "D",
+          "text": "O(1)"
+        }
+      ],
+      "correctLabel": "C",
+      "explanation": "Option C is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-4f5e94",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "Which algorithm follows the Divide and Conquer approach?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Linear Search"
+        },
+        {
+          "label": "B",
+          "text": "Merge Sort"
+        },
+        {
+          "label": "C",
+          "text": "Bubble Sort"
+        },
+        {
+          "label": "D",
+          "text": "Selection Sort"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-ab162e",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What is the worst-case time complexity of Merge Sort?",
+      "options": [
+        {
+          "label": "A",
+          "text": "O(n)"
+        },
+        {
+          "label": "B",
+          "text": "O(n log n)"
+        },
+        {
+          "label": "C",
+          "text": "O(nÃ‚Â²)"
+        },
+        {
+          "label": "D",
+          "text": "O(log n)"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-271916",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What is recursion in programming?",
+      "options": [
+        {
+          "label": "A",
+          "text": "A function calling itself"
+        },
+        {
+          "label": "B",
+          "text": "A loop running forever"
+        },
+        {
+          "label": "C",
+          "text": "Sorting an array"
+        },
+        {
+          "label": "D",
+          "text": "Declaring a variable"
+        }
+      ],
+      "correctLabel": "A",
+      "explanation": "Option A is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-952f69",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What is the purpose of a base case in recursion?",
+      "options": [
+        {
+          "label": "A",
+          "text": "To increase execution time"
+        },
+        {
+          "label": "B",
+          "text": "To stop recursive calls"
+        },
+        {
+          "label": "C",
+          "text": "To create an array"
+        },
+        {
+          "label": "D",
+          "text": "To repeat the function"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-3f80d5",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "Which sorting algorithm has O(nÃ‚Â²) worst-case time complexity?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Merge Sort"
+        },
+        {
+          "label": "B",
+          "text": "Heap Sort"
+        },
+        {
+          "label": "C",
+          "text": "Bubble Sort"
+        },
+        {
+          "label": "D",
+          "text": "Counting Sort"
+        }
+      ],
+      "correctLabel": "C",
+      "explanation": "Option C is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-27d5e5",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "Which sorting algorithm is generally stable by default?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Quick Sort"
+        },
+        {
+          "label": "B",
+          "text": "Heap Sort"
+        },
+        {
+          "label": "C",
+          "text": "Merge Sort"
+        },
+        {
+          "label": "D",
+          "text": "Selection Sort"
+        }
+      ],
+      "correctLabel": "C",
+      "explanation": "Option C is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-2a45d5",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "Which technique is commonly used to solve the Two Sum problem efficiently on a sorted array?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Two Pointers"
+        },
+        {
+          "label": "B",
+          "text": "DFS"
+        },
+        {
+          "label": "C",
+          "text": "Merge Sort"
+        },
+        {
+          "label": "D",
+          "text": "Backtracking"
+        }
+      ],
+      "correctLabel": "A",
+      "explanation": "Option A is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-098ea9",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What is the main idea of the Greedy algorithm?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Try every possible solution"
+        },
+        {
+          "label": "B",
+          "text": "Choose the locally optimal option at each step"
+        },
+        {
+          "label": "C",
+          "text": "Always use recursion"
+        },
+        {
+          "label": "D",
+          "text": "Divide the array into two parts"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-633a11",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "Which algorithm is commonly used to find a Minimum Spanning Tree?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Dijkstra"
+        },
+        {
+          "label": "B",
+          "text": "Kruskal"
+        },
+        {
+          "label": "C",
+          "text": "Binary Search"
+        },
+        {
+          "label": "D",
+          "text": "Floyd-Warshall"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-a2a5b0",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "Which algorithm is used to find the shortest path from a single source in a graph with non-negative edge weights?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Prim"
+        },
+        {
+          "label": "B",
+          "text": "Kruskal"
+        },
+        {
+          "label": "C",
+          "text": "Dijkstra"
+        },
+        {
+          "label": "D",
+          "text": "Merge Sort"
+        }
+      ],
+      "correctLabel": "C",
+      "explanation": "Option C is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-62d537",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "Which algorithm can handle negative edge weights when finding single-source shortest paths?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Binary Search"
+        },
+        {
+          "label": "B",
+          "text": "Bellman-Ford"
+        },
+        {
+          "label": "C",
+          "text": "Prim"
+        },
+        {
+          "label": "D",
+          "text": "Kruskal"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-6b2c54",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What is Dynamic Programming mainly used for?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Solving problems with overlapping subproblems and optimal substructure"
+        },
+        {
+          "label": "B",
+          "text": "Only sorting numbers"
+        },
+        {
+          "label": "C",
+          "text": "Searching unsorted arrays"
+        },
+        {
+          "label": "D",
+          "text": "Creating infinite loops"
+        }
+      ],
+      "correctLabel": "A",
+      "explanation": "Option A is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-7b549a",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What is the difference between Memoization and Tabulation?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Both use only recursion"
+        },
+        {
+          "label": "B",
+          "text": "Memoization is top-down, while Tabulation is bottom-up"
+        },
+        {
+          "label": "C",
+          "text": "Memoization is bottom-up, while Tabulation is top-down"
+        },
+        {
+          "label": "D",
+          "text": "Both are sorting techniques"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-5d7ba0",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "Which algorithm uses a FIFO queue for graph traversal?",
+      "options": [
+        {
+          "label": "A",
+          "text": "DFS"
+        },
+        {
+          "label": "B",
+          "text": "BFS"
+        },
+        {
+          "label": "C",
+          "text": "Quick Sort"
+        },
+        {
+          "label": "D",
+          "text": "Dijkstra"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-ff003b",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "Which data structure is commonly used in Depth-First Search (DFS)?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Queue"
+        },
+        {
+          "label": "B",
+          "text": "Stack"
+        },
+        {
+          "label": "C",
+          "text": "Hash Table only"
+        },
+        {
+          "label": "D",
+          "text": "Priority Queue"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-61a49f",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What is the purpose of Topological Sorting?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Sort elements by numerical value"
+        },
+        {
+          "label": "B",
+          "text": "Order vertices of a Directed Acyclic Graph (DAG) according to dependencies"
+        },
+        {
+          "label": "C",
+          "text": "Find the minimum spanning tree"
+        },
+        {
+          "label": "D",
+          "text": "Find the shortest path in every graph"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    },
+    {
+      "id": "mcq-prob-1f2b17",
+      "areaId": "problem-solving",
+      "areaName": "Problem Solving & Algorithms",
+      "topic": "Time & Space Complexity (Big-O, Theta, Omega)",
+      "difficulty": "Moderate",
+      "question": "What does NP-Complete mean in computational complexity?",
+      "options": [
+        {
+          "label": "A",
+          "text": "Problems that can always be solved in O(1)"
+        },
+        {
+          "label": "B",
+          "text": "Problems that are both in NP and NP-Hard"
+        },
+        {
+          "label": "C",
+          "text": "Problems that cannot be verified"
+        },
+        {
+          "label": "D",
+          "text": "Problems that only require sorting"
+        }
+      ],
+      "correctLabel": "B",
+      "explanation": "Option B is the verified correct answer for Problem Solving & Algorithms."
+    }
+  ],
+  "ads": [
+    {
+      "id": "ad-seed-1",
+      "title": "HEC NSCT Fall Mock Batch Open",
+      "description": "Attempt the full 100-question weighted mock test and compare your readiness across all 10 areas.",
+      "ctaText": "Start Mock Test",
+      "targetUrl": "/practice",
+      "badge": "Featured",
+      "placement": "top-banner",
+      "theme": "lime",
+      "isActive": false,
+      "createdAt": "2026-12-01T14:55:18.106Z"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "msg-a8349046",
+      "name": "Aliyan",
+      "email": "admin@nsctpreparation.com",
+      "subject": "Question Feedback",
+      "message": "gfgfg",
+      "createdAt": "2026-12-01T17:15:00.229Z"
+    }
+  ],
+  "blogs": [
+    {
+      "slug": "what-is-hec-nsct-test-why-important-pakistan",
+      "id": "blog-seed-what-is-nsct",
+      "excerpt": "A complete guide for Pakistani computing students on what the HEC National Skill Competency Test (NSCT) is, who needs it, and how it shapes your career and degree readiness.",
+      "readTime": "6 min read",
+      "createdAt": "2026-12-01T16:28:28.7363124Z",
+      "category": "HEC NSCT Guide",
+      "author": "nsctpreparation Editorial",
+      "content": "The HEC National Skill Competency Test (NSCT) is a standardized national assessment introduced by the Higher Education Commission (HEC) of Pakistan for undergraduate Computing studentsâ€”including BS Computer Science (BS CS), BS Software Engineering (BS SE), BS Information Technology (BS IT), Data Science, and Artificial Intelligence.\n\nWhy is HEC NSCT Important?\n1. Standardized National Benchmark: Employers and tech companies across Pakistan often struggle to compare graduates from different universities. NSCT provides a single, verified competency score across 10 core computing domains.\n2. Industry & Scholarship Readiness: Strong NSCT performance signals solid fundamentals in Algorithms, Programming, Data Structures, Databases, OS, Networks, and Security.\n3. Early Gap Detection: Preparing for the 149 official NSCT topics helps you identify weak areas before final-year interviews and technical assessments.\n\nExam Format at a Glance:\n- Total Questions: 100 Multiple-Choice Questions (MCQs)\n- Total Duration: 120 Minutes (72 seconds per question)\n- Core Weightage: Problem Solving & Algorithms (20%), Programming Fundamentals (15%), Data Structures (12%), Database Systems (12%), Software Engineering (10%), Operating Systems (8%), Computer Networks (8%), OOP (6%), Information Security & Web (5%), and Discrete Math (4%).\n\nStart practicing subject-wise MCQs on nsctpreparation to build real speed and accuracy before test day.",
+      "title": "What is the HEC NSCT Test? Why It Matters for CS, SE & IT Students in Pakistan",
+      "isPublished": true
+    },
+    {
+      "slug": "hec-nsct-rules-eligibility-what-if-you-dont-take-test",
+      "id": "blog-seed-rules-miss-test",
+      "excerpt": "Understand HEC NSCT registration rules, semester eligibility, exam-day conduct, and the real academic or career impact if you skip or score low on the test.",
+      "readTime": "5 min read",
+      "createdAt": "2026-12-01T16:28:28.7363124Z",
+      "category": "HEC Rules & Policy",
+      "author": "nsctpreparation Editorial",
+      "content": "Many 7th and 8th semester students across NUST, FAST, COMSATS, UET, PUCIT, and other HEC-recognized universities ask: \"Is HEC NSCT mandatory, and what happens if I do not take it?\"\n\nWho is Eligible?\nStudents enrolled in HEC-recognized BS Computing programs (CS, SE, IT, AI, DS, Cyber Security) typically appear in their 7th or 8th semester when nominated or registered through their university or HEC portal.\n\nWhat Happens If You Miss or Skip the Test?\n- University & Degree Policies: Depending on your university's adoption of HEC NSCT guidelines, skipping a scheduled competency assessment can delay clearance, transcript competency endorsement, or require you to appear in the next cycle.\n- Missed Career Signal: Even where a degree is not withheld, graduating without a competitive NSCT score means missing an official national benchmark that Pakistani tech recruiters and graduate programs increasingly value.\n- Retake & Preparation: If you score low or miss a cycle, you should review your weak subject areasâ€”especially the top 4 areas making up 59% of the examâ€”and re-attempt in the next available window.\n\nKey Exam-Day Rules:\n- Strict 120-minute time limit for 100 MCQs with no extra time.\n- Zero external devices, notes, or unauthorized tabs during proctored sessions.\n- Manage your pace at roughly 60-72 seconds per MCQ so difficult questions do not eat into easy marks.\n\nUse Weighted Mock Mode on nsctpreparation to simulate real exam rules before your official test date.",
+      "title": "HEC NSCT Rules, Eligibility & What Happens If You Don't Take or Fail the Test?",
+      "isPublished": true
+    },
+    {
+      "slug": "how-to-score-85-plus-in-hec-nsct",
+      "id": "blog-seed-1",
+      "excerpt": "Focus on the top 4 weighted areas representing 59% of the paper and calibrate your 72-second per-question pace.",
+      "readTime": "5 min read",
+      "createdAt": "2026-12-01T16:28:28.7363124Z",
+      "category": "Exam Strategy",
+      "author": "nsctpreparation Editorial",
+      "content": "The HEC National Skill Competency Test allocates 100 MCQs across 10 core computing areas in 120 minutes.\n\nStart by mastering Problem Solving & Algorithms (20%), Programming Fundamentals (15%), Data Structures (12%), and Database Systems (12%). Together, these four areas make up 59% of your total score.\n\nUse untimed Study Mode until your area accuracy stays above 80%, then switch to Weighted Timed Mocks to build speed without sacrificing accuracy.",
+      "title": "How to Score 85%+ in the HEC NSCT Paper (2026 Strategy)",
+      "isPublished": true
+    },
+    {
+      "slug": "big-o-time-complexity-quick-reference",
+      "id": "blog-seed-2",
+      "excerpt": "Compare Hash Set O(1), Binary Search O(log n), and Merge Sort O(n log n) before test day.",
+      "readTime": "4 min read",
+      "createdAt": "2026-12-01T16:28:28.7363124Z",
+      "category": "Data Structures",
+      "author": "nsctpreparation Editorial",
+      "content": "Membership checks are a recurring topic in HEC NSCT Data Structures MCQs.\n\nA Hash Set provides O(1) average-time lookup and insertion. A balanced BST or Sorted Array using Binary Search runs in O(log n). Unsorted arrays, singly linked lists, and stacks require O(n) linear scanning.\n\nFor sorting, Merge Sort guarantees O(n log n) worst-case stability, whereas Quick Sort is O(n log n) average and in-place but unstable.",
+      "title": "Big-O & Data Structure Lookup Cheat Sheet for HEC NSCT",
+      "isPublished": true
+    },
+    {
+      "slug": "sql-normalization-acid-transactions-guide",
+      "id": "blog-seed-3",
+      "excerpt": "Eliminate partial and transitive dependencies from 1NF to BCNF and avoid dirty reads.",
+      "readTime": "6 min read",
+      "createdAt": "2026-12-01T16:28:28.7363124Z",
+      "category": "Databases",
+      "author": "nsctpreparation Editorial",
+      "content": "Database Systems carries 12% of the HEC NSCT paper, with frequent questions on normal forms and SQL query evaluation order.\n\nRemember: SQL evaluates FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY. WHERE filters individual rows before grouping, whereas HAVING filters grouped aggregates.\n\nIn normalization, 2NF removes partial dependencies on composite keys, and 3NF removes transitive dependencies between non-key attributes.",
+      "title": "Database Normalization & ACID Transactions Explained for HEC NSCT",
+      "isPublished": true
+    },
+    {
+      "slug": "hec-nsct-operating-systems-deadlocks-scheduling-notes",
+      "id": "blog-seed-os-guide",
+      "excerpt": "Master Coffman deadlock conditions, Round Robin vs SJF scheduling, and Belady's anomaly in FIFO page replacement for the 8% OS section.",
+      "readTime": "6 min read",
+      "createdAt": "2026-12-01T17:11:58.3175533Z",
+      "category": "Operating Systems",
+      "author": "nsctpreparation Editorial",
+      "content": "Operating Systems accounts for 8% of the HEC National Skill Competency Test (NSCT) across 14 official topics.\n\n1. Four Coffman Deadlock Conditions:\nA deadlock occurs only if all four hold simultaneously: Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait. Breaking any single condition prevents deadlock.\n\n2. CPU Scheduling:\n- Shortest Job First (SJF) minimizes average waiting time but can cause starvation.\n- Round Robin uses a fixed time quantum and guarantees fairness in time-sharing systems.\n\n3. Virtual Memory & Belady's Anomaly:\nFIFO page replacement can suffer from Belady's Anomaly (more frames causing more page faults), whereas LRU and Optimal never do.\n\nReference: HEC Pakistan Computing Curriculum & NSCT OS Blueprint (https://nsctpreparation.com/practice/operating-systems)\n\nTags: #HECNSCT #OperatingSystems #Deadlocks #CPUScheduling #CSPakistan #nsctpreparation",
+      "title": "Operating Systems for HEC NSCT: CPU Scheduling, Deadlocks & Page Replacement",
+      "isPublished": true
+    },
+    {
+      "slug": "hec-nsct-computer-networks-osi-tcp-subnetting-guide",
+      "id": "blog-seed-networks-guide",
+      "excerpt": "Quickly calculate /24, /26, and /28 usable hosts, memorize the TCP 3-way handshake, and map OSI 7 layers for the 8% Networks section.",
+      "readTime": "5 min read",
+      "createdAt": "2026-12-01T17:11:58.3175533Z",
+      "category": "Computer Networks",
+      "author": "nsctpreparation Editorial",
+      "content": "Computer Networks carries 8% weight in the HEC NSCT exam, with repeated questions on IPv4 subnetting, TCP/UDP, and OSI layers.\n\n1. IPv4 Subnetting Formula:\nUsable Hosts = 2^(32 - CIDR) - 2. For example, a /26 subnet leaves 6 host bits: 2^6 - 2 = 62 usable hosts.\n\n2. TCP 3-Way Handshake:\nClient sends SYN -> Server replies SYN-ACK -> Client sends ACK. TCP is connection-oriented and reliable; UDP is connectionless and low-latency.\n\n3. OSI 7-Layer Mnemonic:\nPhysical -> Data Link (MAC/Switch) -> Network (IP/Router) -> Transport (TCP/UDP) -> Session -> Presentation -> Application (HTTP/DNS).\n\nReference: HEC NSCT Computer Networks Syllabus (https://nsctpreparation.com/practice/computer-networks)\n\nTags: #HECNSCT #ComputerNetworks #IPv4Subnetting #TCPHandshake #OSILayers #ITPakistan",
+      "title": "Computer Networks & IPv4 Subnetting Cheat Sheet for HEC NSCT",
+      "isPublished": true
+    },
+    {
+      "slug": "hec-nsct-oop-solid-principles-software-engineering-guide",
+      "id": "blog-seed-oop-se-guide",
+      "excerpt": "Combine Object-Oriented Programming (6%) and Software Engineering (10%) with clear examples of SOLID, high cohesion, low coupling, and boundary value testing.",
+      "readTime": "6 min read",
+      "createdAt": "2026-12-01T17:11:58.3175533Z",
+      "category": "OOP & Software Eng.",
+      "author": "nsctpreparation Editorial",
+      "content": "Together, Software Engineering (10%) and Object-Oriented Programming (6%) represent 16% of the HEC NSCT paper.\n\n1. SOLID Principles:\n- Single Responsibility: One class, one reason to change.\n- Open/Closed: Open for extension, closed for modification.\n- Liskov Substitution: Subtypes must be substitutable for base types.\n- Interface Segregation & Dependency Inversion: Depend on abstractions, not concrete implementations.\n\n2. Cohesion vs Coupling:\nAlways aim for High Cohesion (focused modules) and Low Coupling (minimal inter-module dependency).\n\n3. Black-Box Testing:\nBoundary Value Analysis tests edges (e.g., for 1-100 inclusive, test 0, 1, 100, 101).\n\nReference: HEC NSCT OOP & SE Guides (https://nsctpreparation.com/practice/oop)\n\nTags: #HECNSCT #OOP #SOLIDPrinciples #SoftwareEngineering #BSCS #PakistanTech",
+      "title": "OOP, SOLID Principles & Software Testing Guide for HEC NSCT",
+      "isPublished": true
+    }
+  ],
+  "sitePages": {
+    "privacy": {
+      "slug": "privacy",
+      "title": "Privacy Policy",
+      "subtitle": "Last updated: December 2026",
+      "sections": [
+        {
+          "heading": "1. Independent Study Platform",
+          "body": "nsctpreparation is an independent study site built to help candidates prepare for the HEC National Skill Competency Test (NSCT). It is not affiliated with, endorsed by, or operated by the Higher Education Commission (HEC)."
+        },
+        {
+          "heading": "2. Information We Store",
+          "body": "When you create an account or complete practice sessions, we store your name, email address, university, semester, and MCQ attempt history solely to compute topic coverage across the 10 NSCT areas and render your progress dashboard and competition rankings."
+        },
+        {
+          "heading": "3. Cookies & Session Security",
+          "body": "Signed HttpOnly session cookies and lightweight tokens are used strictly for authentication and keeping your study progress protected."
+        },
+        {
+          "heading": "4. Questions or Data Requests",
+          "body": "You can request removal of your study account or report content issues anytime via our Contact page."
+        }
+      ],
+      "updatedAt": "2026-12-01T14:55:18.106Z"
+    }
+  },
+  "seenMcqIdsByUser": {
+    "usr-26101398": [
+      "mcq-prob-633a11"
+    ]
+  }
+}

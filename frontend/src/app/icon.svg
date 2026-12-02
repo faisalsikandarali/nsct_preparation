@@ -1,0 +1,11 @@
+<svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="iconTerraGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#1C1917"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#iconTerraGrad)"/>
+  <path d="M11.5 28V12H15.6L22.6 22.5V12H26.5V28H22.4L15.4 17.5V28H11.5Z" fill="#FFFFFF"/>
+  <circle cx="29.5" cy="10.5" r="3" fill="#0D9488"/>
+</svg>

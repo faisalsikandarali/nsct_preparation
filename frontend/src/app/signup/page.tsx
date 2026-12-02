@@ -1,0 +1,341 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  User,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Building2,
+  ArrowRight,
+  Check,
+  AlertCircle,
+} from 'lucide-react';
+import { authSignup } from '@/lib/api-client';
+import { useAuth } from '@/components/providers/AuthProvider';
+import { BrandMark } from '@/components/ui/BrandMark';
+import { cn } from '@/lib/cn';
+
+const SEMESTER_OPTIONS = [
+  '1st Semester',
+  '2nd Semester',
+  '3rd Semester',
+  '4th Semester',
+  '5th Semester',
+  '6th Semester',
+  '7th Semester',
+  '8th Semester',
+  'Graduate / Alumni',
+];
+
+export default function SignupPage() {
+  const router = useRouter();
+  const { user, loading: authLoading, setSession } = useAuth();
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [semester, setSemester] = useState('7th Semester');
+  const [university, setUniversity] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      router.replace('/dashboard');
+    }
+  }, [authLoading, user, router]);
+
+  const pwChecks = {
+    length: password.length >= 8,
+    upper: /[A-Z]/.test(password),
+    lower: /[a-z]/.test(password),
+    digit: /[0-9]/.test(password),
+  };
+  const passwordStrong =
+    pwChecks.length && pwChecks.upper && pwChecks.lower && pwChecks.digit;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (name.trim().length < 2) {
+      setError('Please enter your full name (at least 2 characters).');
+      return;
+    }
+    if (!email.trim()) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!semester.trim()) {
+      setError('Please select your current semester.');
+      return;
+    }
+    if (university.trim().length < 2) {
+      setError('Please enter your university name.');
+      return;
+    }
+    if (!passwordStrong) {
+      setError('Password must be 8+ characters with uppercase, lowercase, and a number.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await authSignup({
+        name: name.trim(),
+        email: email.trim(),
+        semester,
+        university: university.trim(),
+        password,
+      });
+      setSession(res.token, res.user);
+      router.push('/dashboard');
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to create account.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl px-5 sm:px-8 py-10 sm:py-16">
+      <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
+        {/* Left Branded Showcase Column */}
+        <div className="lg:col-span-5 rounded-[24px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] p-8 sm:p-10 text-[#FAF6F0] flex flex-col justify-between gap-10 shadow-elevated">
+          <div className="space-y-6">
+            <BrandMark inverted size="lg" showTagline />
+            <div className="space-y-3 pt-2">
+              <span className="inline-flex items-center rounded-full bg-[#0D9488] px-3 py-1 text-xs font-bold text-white">
+                Free Student Registration
+              </span>
+              <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight leading-[1.08] text-[#FAF6F0]">
+                Prepare smarter with your academic profile.
+              </h1>
+              <p className="text-sm sm:text-base text-stone-300 leading-relaxed">
+                Register with your university and semester to unlock full weighted NSCT mock tests, saved attempts, and topic-by-topic mastery analytics.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 border-t border-white/10 pt-6">
+            <div className="rounded-2xl bg-white/5 p-4 border border-white/10">
+              <p className="font-mono text-2xl font-bold text-teal-300">1,000</p>
+              <p className="text-xs text-stone-300 mt-0.5">Weighted MCQs</p>
+            </div>
+            <div className="rounded-2xl bg-white/5 p-4 border border-white/10">
+              <p className="font-mono text-2xl font-bold text-orange-300">149</p>
+              <p className="text-xs text-stone-300 mt-0.5">Official Topics</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Sign Up Form Card */}
+        <div className="lg:col-span-7 rounded-[24px] border border-[#E7E0D6] bg-white p-7 sm:p-10 shadow-sm">
+          <div className="max-w-lg w-full mx-auto space-y-6">
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#EA580C]">
+                Create Account
+              </p>
+              <h2 className="font-heading text-3xl font-bold tracking-tight text-[#1C1917]">
+                Register on nsctpreparation
+              </h2>
+              <p className="text-sm text-stone-600">
+                Fill in your details below to go straight to your personal dashboard.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="signup-name"
+                    className="block text-xs font-bold uppercase tracking-wider text-stone-600"
+                  >
+                    Full Name
+                  </label>
+                  <div className="relative">
+                    <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                    <input
+                      id="signup-name"
+                      type="text"
+                      required
+                      minLength={2}
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Umar Farooq"
+                      className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="signup-semester"
+                    className="block text-xs font-bold uppercase tracking-wider text-stone-600"
+                  >
+                    Semester
+                  </label>
+                  <div className="relative">
+                    <GraduationCap className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                    <select
+                      id="signup-semester"
+                      required
+                      value={semester}
+                      onChange={(e) => setSemester(e.target.value)}
+                      className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
+                    >
+                      {SEMESTER_OPTIONS.map((sem) => (
+                        <option key={sem} value={sem}>
+                          {sem}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="signup-university"
+                  className="block text-xs font-bold uppercase tracking-wider text-stone-600"
+                >
+                  University Name
+                </label>
+                <div className="relative">
+                  <Building2 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                  <input
+                    id="signup-university"
+                    type="text"
+                    required
+                    autoComplete="organization"
+                    value={university}
+                    onChange={(e) => setUniversity(e.target.value)}
+                    placeholder="Enter your university name"
+                    className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="signup-email"
+                  className="block text-xs font-bold uppercase tracking-wider text-stone-600"
+                >
+                  Email Address
+                </label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                  <input
+                    id="signup-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="student@university.edu.pk"
+                    className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-4 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="signup-password"
+                  className="block text-xs font-bold uppercase tracking-wider text-stone-600"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
+                  <input
+                    id="signup-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Create a strong password"
+                    className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] pl-10 pr-11 py-3 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-400 hover:text-[#1C1917]"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+
+                {/* Live Password Strength Checklist */}
+                <div className="grid grid-cols-2 gap-1.5 pt-1">
+                  {[
+                    { ok: pwChecks.length, label: '8+ characters' },
+                    { ok: pwChecks.upper, label: 'Uppercase (A-Z)' },
+                    { ok: pwChecks.lower, label: 'Lowercase (a-z)' },
+                    { ok: pwChecks.digit, label: 'Number (0-9)' },
+                  ].map((rule) => (
+                    <span
+                      key={rule.label}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 text-[11px] font-medium transition-colors',
+                        rule.ok ? 'text-[#115E59] font-semibold' : 'text-stone-400'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'inline-flex h-4 w-4 items-center justify-center rounded-full border',
+                          rule.ok
+                            ? 'bg-[#0D9488] border-[#0D9488] text-white'
+                            : 'bg-white border-[#D6CFC4] text-transparent'
+                        )}
+                      >
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                      {rule.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-[#DC2626]"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] py-3.5 text-sm font-bold text-white shadow-terracottaGlow hover:bg-[#C2410C] transition-colors disabled:opacity-50"
+              >
+                <span>{submitting ? 'Creating account...' : 'Create Account'}</span>
+                {!submitting && <ArrowRight className="h-4 w-4" />}
+              </button>
+            </form>
+
+            <p className="text-center text-xs text-stone-500 pt-2 border-t border-[#F3ECE1]">
+              Already registered?{' '}
+              <Link href="/login" className="font-bold text-[#EA580C] underline underline-offset-4">
+                Sign in with email &amp; password
+              </Link>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

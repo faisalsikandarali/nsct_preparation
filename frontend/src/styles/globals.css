@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #faf6f0;
+  --surface: #ffffff;
+  --surface-muted: #f3ece1;
+  --ink: #1c1917;
+  --ink-muted: #57534e;
+  --primary: #ea580c;
+  --primary-hover: #c2410c;
+  --primary-soft: #ffedd5;
+  --teal: #0d9488;
+  --teal-soft: #ccfbf1;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --border-subtle: #e7e0d6;
+  --border-strong: #d6cfc4;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink);
+  font-family: var(--font-work-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: var(--font-syne), sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+
+.h1-spec {
+  font-family: var(--font-syne), sans-serif;
+  font-size: clamp(2.55rem, 5.4vw, 4.65rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.h2-spec {
+  font-family: var(--font-syne), sans-serif;
+  font-size: clamp(1.85rem, 3.5vw, 2.95rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.h3-spec {
+  font-family: var(--font-syne), sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.site-header {
+  background-color: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.site-footer {
+  background: linear-gradient(180deg, #1c1917 0%, #110f0e 100%);
+  color: #faf6f0;
+  padding: 64px 0 32px;
+}
+
+.bc {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: 20px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 12px 32px -16px rgba(28, 25, 23, 0.08);
+  transition: box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, transform 0.2s;
+}
+
+.bc:hover {
+  border-color: rgba(234, 88, 12, 0.36);
+  box-shadow: 0 20px 44px -18px rgba(234, 88, 12, 0.16);
+}
+
+.bc-weights {
+  background: linear-gradient(145deg, #1c1917 0%, #292524 100%);
+  color: #faf6f0;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.bc-weights:hover {
+  border-color: rgba(234, 88, 12, 0.6);
+}
