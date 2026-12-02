@@ -338,8 +338,10 @@ export async function submitAttempt(req: Request, res: Response): Promise<void> 
 
   const seenIds = await getUserSeenMcqIds(req.authUser.id);
   const isRepeatAttempt =
-    Boolean(body.isRepeat) ||
-    (evaluated.length > 0 && evaluated.every((e) => seenIds.has(e.id)));
+    mode === 'mock'
+      ? Boolean(body.isRepeat)
+      : Boolean(body.isRepeat) ||
+        (evaluated.length > 0 && evaluated.every((e) => seenIds.has(e.id)));
 
   await recordAttemptAndProgress(
     record,
