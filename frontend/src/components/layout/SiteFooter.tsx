@@ -9,7 +9,10 @@ import { AdsterraNativeBanner } from '@/components/ads/AdsterraUnit';
 export function SiteFooter() {
   const pathname = usePathname();
   const isTestPage =
-    pathname?.startsWith('/practice') || pathname?.startsWith('/mock-test');
+    pathname?.startsWith('/practice') ||
+    pathname?.startsWith('/mock-test') ||
+    pathname?.startsWith('/exam-guide') ||
+    pathname?.startsWith('/syllabus');
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
