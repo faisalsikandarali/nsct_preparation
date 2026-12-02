@@ -2,6 +2,14 @@
 
 import React, { useEffect, useRef } from 'react';
 
+// Serialize atOptions banner script loads so concurrent banners on the same page
+// do not overwrite window.atOptions before the script reads it.
+let bannerLoadQueue: Promise<void> = Promise.resolve();
+
+function enqueueBannerLoad(task: () => Promise<void>): void {
+  bannerLoadQueue = bannerLoadQueue.then(task, task);
+}
+
 export function AdsterraIframeBanner({
   adKey,
   width,
@@ -15,41 +23,63 @@ export function AdsterraIframeBanner({
   scriptSrc: string;
   title: string;
 }) {
-  const srcDoc = `<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <style>
-      html, body { margin: 0; padding: 0; overflow: hidden; background: transparent; display: flex; align-items: center; justify-content: center; }
-    </style>
-  </head>
-  <body>
-    <script>
-      atOptions = {
-        'key': '${adKey}',
-        'format': 'iframe',
-        'height': ${height},
-        'width': ${width},
-        'params': {}
-      };
-    </script>
-    <script data-cfasync="false" src="${scriptSrc}"></script>
-  </body>
-</html>`;
+  const hostRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const host = hostRef.current;
+    if (!host) return;
+
+    enqueueBannerLoad(
+      () =>
+        new Promise<void>((resolve) => {
+          if (cancelled || !hostRef.current) {
+            resolve();
+            return;
+          }
+
+          const target = hostRef.current;
+          target.innerHTML = '';
+
+          (window as unknown as Record<string, unknown>).atOptions = {
+            key: adKey,
+            format: 'iframe',
+            height,
+            width,
+            params: {},
+          };
+
+          const script = document.createElement('script');
+          script.type = 'text/javascript';
+          script.setAttribute('data-cfasync', 'false');
+          script.src = scriptSrc;
+
+          const done = () => resolve();
+          script.onload = done;
+          script.onerror = done;
+
+          target.appendChild(script);
+
+          // Safety fallback in case onload does not fire promptly
+          window.setTimeout(done, 2500);
+        })
+    );
+
+    return () => {
+      cancelled = true;
+      if (host) {
+        host.innerHTML = '';
+      }
+    };
+  }, [adKey, width, height, scriptSrc]);
 
   return (
-    <div className="flex justify-center overflow-hidden">
-      <iframe
-        title={title}
-        srcDoc={srcDoc}
-        width={width}
-        height={height}
-        scrolling="no"
-        frameBorder={0}
-        className="max-w-full border-0"
-        style={{ width, height }}
-      />
-    </div>
+    <div
+      ref={hostRef}
+      aria-label={title}
+      className="flex justify-center items-center overflow-hidden mx-auto max-w-full"
+      style={{ minHeight: height, minWidth: Math.min(width, 300) }}
+    />
   );
 }
 
