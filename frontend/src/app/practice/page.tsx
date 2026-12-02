@@ -364,6 +364,27 @@ function PracticeWorkspace() {
     runNext();
   };
 
+  const handleRetakeSameSet = () => {
+    openInterstitialWithAction(() => {
+      setQuestions((prev) => {
+        const copy = [...prev];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      });
+      setAnswers({});
+      setCurrentIdx(0);
+      setSecondsElapsed(0);
+      setQuestionSeconds(0);
+      setSubmitted(false);
+      setIsRepeatSession(true);
+      setSavedBanner(null);
+      setCompetitionMeta(null);
+    });
+  };
+
   const handleCloseInterstitialAd = () => {
     setInterstitialAdOpen(false);
     if (pendingNextAction) {
@@ -667,6 +688,14 @@ function PracticeWorkspace() {
                   <ArrowRight className="h-4 w-4" />
                 </button>
               )}
+              <button
+                type="button"
+                onClick={handleRetakeSameSet}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-5 py-3 text-sm font-bold text-[#FAF6F0] hover:bg-[#EA580C] hover:border-[#EA580C] transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-4 w-4" />
+                <span>Retake Same {questions.length} MCQs</span>
+              </button>
               <Link
                 href="/rankings"
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-[#FAF6F0] hover:border-orange-300 transition-colors"
