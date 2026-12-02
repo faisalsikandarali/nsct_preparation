@@ -31,11 +31,12 @@ import { AdItem, MCQItem, SubjectArea } from '@/types/nsct';
 import { cn } from '@/lib/cn';
 
 type AnswerLabel = 'A' | 'B' | 'C' | 'D';
-type Stage = 'info' | 'ad' | 'test' | 'result';
+type Stage = 'info' | 'ad' | 'test' | 'result-ad' | 'result';
 type ReviewFilter = 'all' | 'wrong' | 'correct' | 'unanswered';
 
 const MOCK_DURATION_SECONDS = 120 * 60; // 120 minutes official HEC NSCT timer
 const AD_SKIP_SECONDS = 5;
+const RESULT_AD_SECONDS = 2;
 
 function formatClock(totalSeconds: number): string {
   const safe = Math.max(0, totalSeconds);
@@ -65,6 +66,7 @@ export default function MockTestPage() {
   const [confirmFinishOpen, setConfirmFinishOpen] = useState(false);
 
   // Result state
+  const [resultAdSecondsLeft, setResultAdSecondsLeft] = useState<number>(RESULT_AD_SECONDS);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
   const [rankInfo, setRankInfo] = useState<{ rank: number | null; totalCompetitors: number } | null>(null);
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
@@ -87,6 +89,19 @@ export default function MockTestPage() {
     }, 1000);
     return () => window.clearInterval(timer);
   }, [stage, adSecondsLeft]);
+
+  // 2-second post-test result ad countdown
+  useEffect(() => {
+    if (stage !== 'result-ad') return;
+    if (resultAdSecondsLeft <= 0) {
+      setStage('result');
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setResultAdSecondsLeft((s) => Math.max(0, s - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [stage, resultAdSecondsLeft]);
 
   // Official 120-minute test timer + per-question timer
   useEffect(() => {
@@ -183,7 +198,8 @@ export default function MockTestPage() {
 
   const finishTest = async () => {
     setConfirmFinishOpen(false);
-    setStage('result');
+    setResultAdSecondsLeft(RESULT_AD_SECONDS);
+    setStage('result-ad');
 
     if (user) {
       try {
@@ -696,6 +712,50 @@ export default function MockTestPage() {
               Finish &amp; Grade Mock
             </button>
           </aside>
+        </div>
+      )}
+
+      {/* STAGE 3.5: 2-SECOND RESULT AD INTERSTITIAL */}
+      {stage === 'result-ad' && (
+        <div className="mx-auto max-w-xl py-8 sm:py-14">
+          <div className="rounded-[24px] border border-[#E7E0D6] bg-white p-6 sm:p-8 shadow-elevated space-y-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#9A3412]">
+                <Megaphone className="h-3.5 w-3.5" />
+                Grading Your Mock Test
+              </span>
+              <span className="rounded-full bg-[#1C1917] px-3.5 py-1 font-mono text-xs font-bold text-[#FAF6F0] tabular-nums">
+                {resultAdSecondsLeft > 0 ? `Result in ${resultAdSecondsLeft}s` : 'Opening Result...'}
+              </span>
+            </div>
+
+            <div className="rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0] p-4 flex flex-col items-center justify-center gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                Sponsored
+              </p>
+              <AdsterraIframeBanner
+                adKey="6db96b6855a89c3fa36181d4fed9c681"
+                width={300}
+                height={250}
+                scriptSrc="https://bauval.org/22/6db96b6855a89c3fa36181d4fed9c681"
+                title="Mock Test Result Interstitial Ad"
+              />
+            </div>
+
+            <button
+              type="button"
+              disabled={resultAdSecondsLeft > 0}
+              onClick={() => setStage('result')}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] py-3 text-sm font-bold text-white hover:bg-teal-700 transition-colors disabled:opacity-50"
+            >
+              <span>
+                {resultAdSecondsLeft > 0
+                  ? `Calculating Score (${resultAdSecondsLeft}s)...`
+                  : 'View Result Now'}
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       )}
 
