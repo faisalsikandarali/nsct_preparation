@@ -254,11 +254,11 @@ async function seedIfEmpty(activePool: Pool): Promise<void> {
       [
         demoAdminId,
         'NSCT Admin',
-        'admin@nsctpreparation.com',
+        'muhammadfaisal013612@gmail.com',
         'Graduate / Alumni',
         'FAST-NUCES',
         'admin',
-        hashPassword('Admin@123'),
+        hashPassword('Muhammad786@@'),
         adminCreated,
       ]
     );
@@ -295,6 +295,11 @@ async function seedIfEmpty(activePool: Pool): Promise<void> {
         [demoStudentId, areaId, answered, correct, topicsMastered]
       );
     }
+  } else {
+    await activePool.execute(
+      `UPDATE users SET email = ?, password_hash = ? WHERE id = 'usr-admin-demo' AND email = 'admin@nsctpreparation.com'`,
+      ['muhammadfaisal013612@gmail.com', hashPassword('Muhammad786@@')]
+    );
   }
 
   const [[adCount]] = await activePool.query<mysql.RowDataPacket[]>(

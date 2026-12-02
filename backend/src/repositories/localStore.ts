@@ -70,11 +70,11 @@ function buildSeedData(): LocalDatabase {
       {
         id: demoAdminId,
         name: 'NSCT Admin',
-        email: 'admin@nsctpreparation.com',
+        email: 'muhammadfaisal013612@gmail.com',
         semester: 'Graduate / Alumni',
         university: 'FAST-NUCES',
         role: 'admin',
-        passwordHash: hashPassword('Admin@123'),
+        passwordHash: hashPassword('Muhammad786@@'),
         failedLoginAttempts: 0,
         lockedUntil: null,
         createdAt: new Date(Date.now() - 86400000 * 14).toISOString(),

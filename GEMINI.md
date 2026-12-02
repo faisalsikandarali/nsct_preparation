@@ -60,4 +60,4 @@
 - **Frontend (`http://localhost:3000`):** `cd frontend && npm run dev`
 - **Demo Accounts:**
   - Student: `student@nsctpreparation.com` / `Student@123`
-  - Admin: `admin@nsctpreparation.com` / `Admin@123`
+  - Admin: `muhammadfaisal013612@gmail.com` / `Muhammad786@@`
