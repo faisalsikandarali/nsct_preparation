@@ -155,7 +155,7 @@ function sampleWeightedQuestions(
     }
   }
 
-  return selected;
+  return shuffleArray(selected);
 }
 
 function shuffleArray<T>(items: T[]): T[] {

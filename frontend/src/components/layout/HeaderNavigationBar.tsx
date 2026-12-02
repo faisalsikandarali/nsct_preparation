@@ -12,8 +12,8 @@ const NAV_LINKS = [
   { href: '/why-nsct', label: 'Why NSCT' },
   { href: '/syllabus', label: 'Syllabus' },
   { href: '/practice', label: 'Practice' },
+  { href: '/mock-test', label: 'Mock Test' },
   { href: '/rankings', label: 'Rankings' },
-  { href: '/blog', label: 'Blog' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/exam-guide', label: 'Exam Guide' },
 ];
@@ -24,7 +24,6 @@ export function HeaderNavigationBar() {
   const { user, loading, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const visibleNavLinks = NAV_LINKS.filter((item) => {
-    if (user && item.href === '/blog') return false;
     if (user?.role === 'admin' && item.href === '/dashboard') return false;
     return true;
   });

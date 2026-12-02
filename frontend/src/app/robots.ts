@@ -11,6 +11,7 @@ export default function robots(): MetadataRoute.Robots {
           '/why-nsct',
           '/syllabus',
           '/practice',
+          '/mock-test',
           '/rankings',
           '/exam-guide',
           '/blog',

@@ -42,6 +42,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/mock-test" className="hover:text-white transition-colors">
+                    100-MCQ Mock Test
+                  </Link>
+                </li>
+                <li>
                   <Link href="/rankings" className="hover:text-white transition-colors">
                     Top 10 Rankings
                   </Link>
