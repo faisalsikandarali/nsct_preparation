@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import rateLimit from 'express-rate-limit';
+import { getClientIp } from './index';
 import {
   AUTH_COOKIE_NAME,
   AccessTokenPayload,
@@ -104,11 +105,33 @@ export function requireRole(...allowedRoles: UserRole[]) {
   };
 }
 
+// Per-(IP + email) brute-force guard: 5 failed attempts in 5 minutes; successful logins never count.
 export const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === 'production' ? 40 : 200,
+  windowMs: 5 * 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 5 : 50,
   skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Too many authentication attempts. Please wait 15 minutes and try again.' },
+  keyGenerator: (req) => {
+    const ip = getClientIp(req);
+    const email =
+      typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    return email ? `${ip}:${email}` : ip;
+  },
+  message: {
+    error: 'Too many failed attempts. Please wait 5 minutes and try again.',
+  },
+});
+
+// Secondary IP-wide brute-force ceiling (prevents credential stuffing across many emails from one IP)
+export const authIpBurstLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 50 : 200,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => getClientIp(req),
+  message: {
+    error: 'Too many failed authentication attempts from this network. Please wait 15 minutes.',
+  },
 });

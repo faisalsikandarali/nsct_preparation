@@ -58,7 +58,7 @@ import {
   startPartBAttempt,
   submitPartBAttempt,
 } from '../controllers/partBController';
-import { authenticate, authLimiter, optionalAuthenticate, requireRole } from '../middleware/auth';
+import { authenticate, authIpBurstLimiter, authLimiter, optionalAuthenticate, requireRole } from '../middleware/auth';
 
 const asyncHandler =
   (fn: (req: Request, res: Response, next: NextFunction) => Promise<void> | void): RequestHandler =>
@@ -79,9 +79,9 @@ router.get('/v1/blogs/:slug', asyncHandler(getPublicBlogBySlug));
 router.get('/v1/pages/:slug', asyncHandler(getPublicSitePage));
 router.post('/v1/contact', asyncHandler(submitContact));
 
-// Authentication routes (rate-limited)
-router.post('/v1/auth/signup', authLimiter, asyncHandler(signup));
-router.post('/v1/auth/login', authLimiter, asyncHandler(login));
+// Authentication routes (brute-force protected)
+router.post('/v1/auth/signup', authIpBurstLimiter, authLimiter, asyncHandler(signup));
+router.post('/v1/auth/login', authIpBurstLimiter, authLimiter, asyncHandler(login));
 router.post('/v1/auth/logout', asyncHandler(authenticate), asyncHandler(logout));
 router.get('/v1/auth/me', asyncHandler(authenticate), asyncHandler(getMe));
 

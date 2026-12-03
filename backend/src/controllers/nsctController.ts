@@ -607,10 +607,16 @@ export async function login(req: Request, res: Response): Promise<void> {
     const nextFailed = user.failedLoginAttempts + 1;
     if (nextFailed >= MAX_FAILED_LOGINS) {
       await updateUserLoginFailure(user.id, 0, Date.now() + LOCKOUT_MS);
-    } else {
-      await updateUserLoginFailure(user.id, nextFailed, null);
+      res.status(429).json({
+        error: 'Account temporarily locked for 5 minutes due to 5 failed login attempts.',
+      });
+      return;
     }
-    res.status(401).json({ error: 'Invalid email or password.' });
+    await updateUserLoginFailure(user.id, nextFailed, null);
+    const remaining = MAX_FAILED_LOGINS - nextFailed;
+    res.status(401).json({
+      error: `Invalid email or password. (${remaining} attempt${remaining === 1 ? '' : 's'} remaining before 5-minute lockout.)`,
+    });
     return;
   }
 
