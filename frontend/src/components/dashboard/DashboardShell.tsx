@@ -236,7 +236,7 @@ export function DashboardShell({
         </header>
 
         {/* Main Content Area (padded above mobile bottom nav) */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10 max-w-6xl w-full mx-auto">
+        <main className="flex-1 px-4 sm:px-6 lg:px-7 py-5 sm:py-6 pb-24 lg:pb-10 w-full">
           {children}
         </main>
       </div>
