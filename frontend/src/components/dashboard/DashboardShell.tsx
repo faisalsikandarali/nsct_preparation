@@ -213,12 +213,6 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <Link
-              href="/learn"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-3.5 py-1.5 text-xs font-bold text-[#1C1917] hover:border-[#EA580C]"
-            >
-              <span>Browse Courses</span>
-            </Link>
             <button
               type="button"
               onClick={() => handleSelect('profile')}
@@ -236,7 +230,7 @@ export function DashboardShell({
         </header>
 
         {/* Main Content Area (padded above mobile bottom nav) */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-7 py-5 sm:py-6 pb-24 lg:pb-10 w-full">
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10 w-full">
           {children}
         </main>
       </div>
