@@ -275,6 +275,7 @@ function DashboardContent() {
       {activeTab === 'analytics' && (
         <AnalyticsView
           dashboard={data}
+          learnProgress={learnProgress}
           mockHistory={mockHistory}
           partBHistory={partBHistory}
         />

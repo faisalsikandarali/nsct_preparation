@@ -26,6 +26,12 @@ import {
   UserProfile,
 } from '@/types/nsct';
 import { DashboardTab } from './DashboardShell';
+import {
+  CoreCoursesVisualChart,
+  PartBRubricVisual,
+  ReadinessDonutGrid,
+  SvgScoreTrendChart,
+} from './DashboardCharts';
 import { cn } from '@/lib/cn';
 
 function computeLearningSummary(progress: LearnProgressState) {
@@ -205,6 +211,56 @@ export function OverviewView({
             </div>
           );
         })}
+      </section>
+
+      {/* Visual Readiness Overview (Donut Rings + 10-Course Progress Graph) */}
+      <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-[#1C1917] flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-[#EA580C]" />
+              <span>Preparation Analytics &amp; Readiness</span>
+            </h3>
+            <p className="text-xs text-stone-500">
+              Live visual breakdown across Learning Core, MCQ practice, Part A mocks, and Part B writing.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('analytics')}
+            className="text-xs font-bold text-[#EA580C] hover:underline"
+          >
+            Full Analytics →
+          </button>
+        </div>
+
+        <ReadinessDonutGrid
+          learnPct={learn.pct}
+          learnSub={`${learn.completedCount}/${learn.totalLessons} lessons`}
+          mcqAccuracy={dashboard.summary.overallAccuracy}
+          mcqSub={`${dashboard.summary.totalAnswered} MCQs`}
+          mockAvg={mockHistory?.summary.averageScore ?? 0}
+          mockSub={`${mockHistory?.summary.totalAttempts ?? 0} mocks`}
+          partBAvg={partBHistory?.summary.latestEstimatedScore ?? 0}
+          partBSub={`${partBHistory?.summary.totalAttempts ?? 0} prompts`}
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2 border-t border-[#E7E0D6]">
+          <SvgScoreTrendChart
+            title="Part A Mock Score Trend"
+            points={[...(mockHistory?.attempts ?? [])]
+              .reverse()
+              .slice(-8)
+              .map((att, idx) => ({
+                label: `#${idx + 1}`,
+                value: att.percentage ?? 0,
+              }))}
+            strokeColor="#EA580C"
+            emptyHint="Take your first Part A CBT Mock Test to plot your score progression here."
+          />
+
+          <CoreCoursesVisualChart dashboard={dashboard} learnProgress={learnProgress} />
+        </div>
       </section>
 
       {/* Continue Learning Full-Width Card */}
@@ -762,18 +818,26 @@ export function PartBView({
 
 export function AnalyticsView({
   dashboard,
+  learnProgress,
   mockHistory,
   partBHistory,
 }: {
   dashboard: DashboardData;
+  learnProgress: LearnProgressState;
   mockHistory: MockHistoryResponse | null;
   partBHistory: PartBHistoryResponse | null;
 }) {
-  const partASeries = [...(mockHistory?.attempts ?? [])].reverse().slice(-8);
+  const partASeries = [...(mockHistory?.attempts ?? [])]
+    .reverse()
+    .slice(-8)
+    .map((att, idx) => ({ label: `#${idx + 1}`, value: att.percentage ?? 0 }));
   const partBSeries = [...(partBHistory?.attempts ?? [])]
     .filter((a) => typeof a.estimatedScore === 'number')
     .reverse()
-    .slice(-8);
+    .slice(-8)
+    .map((att, idx) => ({ label: `#${idx + 1}`, value: att.estimatedScore ?? 0 }));
+
+  const learn = computeLearningSummary(learnProgress);
 
   const weakMcqAreas = dashboard.areas
     .filter((a) => a.answered > 0 && a.accuracy < 60)
@@ -781,66 +845,58 @@ export function AnalyticsView({
 
   return (
     <div className="space-y-6">
-      {/* Score History Charts */}
+      <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4">
+        <h3 className="font-heading text-lg font-bold text-[#1C1917]">
+          Overall Readiness Snapshot
+        </h3>
+        <ReadinessDonutGrid
+          learnPct={learn.pct}
+          learnSub={`${learn.completedCount}/${learn.totalLessons} lessons`}
+          mcqAccuracy={dashboard.summary.overallAccuracy}
+          mcqSub={`${dashboard.summary.totalAnswered} MCQs`}
+          mockAvg={mockHistory?.summary.averageScore ?? 0}
+          mockSub={`${mockHistory?.summary.totalAttempts ?? 0} mocks`}
+          partBAvg={partBHistory?.summary.latestEstimatedScore ?? 0}
+          partBSub={`${partBHistory?.summary.totalAttempts ?? 0} prompts`}
+        />
+      </section>
+
+      {/* Score History SVG Trend Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm">
+          <SvgScoreTrendChart
+            title="Part A Mock Score Trend"
+            points={partASeries}
+            strokeColor="#EA580C"
+            emptyHint="Complete Part A CBT mock tests to visualize your score trend over time."
+          />
+        </section>
+
+        <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm">
+          <SvgScoreTrendChart
+            title="Part B Practice Estimate Trend"
+            points={partBSeries}
+            strokeColor="#0D9488"
+            unit="/100"
+            emptyHint="Submit AI-evaluated Part B prompts to track your C1–C5 estimate trend."
+          />
+        </section>
+      </div>
+
+      {/* 10 Computing Core Courses + C1-C5 Rubric Visual Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4">
-          <h3 className="font-heading text-lg font-bold text-[#1C1917] flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-[#EA580C]" />
-            <span>Part A Mock Score Trend</span>
+          <h3 className="font-heading text-lg font-bold text-[#1C1917]">
+            Computing Core: Lessons vs MCQ Accuracy
           </h3>
-          {partASeries.length === 0 ? (
-            <p className="text-xs sm:text-sm text-stone-500">
-              Complete Part A CBT mock tests to visualize your score trend over time.
-            </p>
-          ) : (
-            <div className="flex items-end gap-2 h-40 pt-4">
-              {partASeries.map((att, idx) => {
-                const pct = att.percentage ?? 0;
-                return (
-                  <div key={att.id} className="flex-1 flex flex-col items-center gap-1 min-w-0">
-                    <span className="font-mono text-[10px] font-bold text-[#1C1917]">{pct}%</span>
-                    <div className="w-full bg-[#F3ECE1] rounded-t-md h-28 flex items-end overflow-hidden">
-                      <div
-                        className="w-full bg-gradient-to-t from-[#EA580C] to-[#0D9488] rounded-t-md"
-                        style={{ height: `${Math.max(6, pct)}%` }}
-                      />
-                    </div>
-                    <span className="font-mono text-[10px] text-stone-500">#{idx + 1}</span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <CoreCoursesVisualChart dashboard={dashboard} learnProgress={learnProgress} />
         </section>
 
         <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4">
-          <h3 className="font-heading text-lg font-bold text-[#1C1917] flex items-center gap-2">
-            <PenTool className="h-4 w-4 text-[#0D9488]" />
-            <span>Part B Practice Estimate Trend</span>
+          <h3 className="font-heading text-lg font-bold text-[#1C1917]">
+            Part B Prompt Writing (C1–C5 Criteria)
           </h3>
-          {partBSeries.length === 0 ? (
-            <p className="text-xs sm:text-sm text-stone-500">
-              No AI-evaluated Part B attempts yet. When an AI provider is active and prompts are evaluated, your trend will appear here.
-            </p>
-          ) : (
-            <div className="flex items-end gap-2 h-40 pt-4">
-              {partBSeries.map((att, idx) => {
-                const pct = att.estimatedScore ?? 0;
-                return (
-                  <div key={att.id} className="flex-1 flex flex-col items-center gap-1 min-w-0">
-                    <span className="font-mono text-[10px] font-bold text-[#1C1917]">{pct}</span>
-                    <div className="w-full bg-[#F3ECE1] rounded-t-md h-28 flex items-end overflow-hidden">
-                      <div
-                        className="w-full bg-[#0D9488] rounded-t-md"
-                        style={{ height: `${Math.max(6, pct)}%` }}
-                      />
-                    </div>
-                    <span className="font-mono text-[10px] text-stone-500">#{idx + 1}</span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <PartBRubricVisual partBHistory={partBHistory} />
         </section>
       </div>
 
