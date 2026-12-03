@@ -63,7 +63,7 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <Link href="/prompt-practice" className="hover:text-white transition-colors">
-                    Part B Prompt Studio
+                    Prompt Writing
                   </Link>
                 </li>
                 <li>

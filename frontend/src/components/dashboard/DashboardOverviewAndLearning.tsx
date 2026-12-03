@@ -214,7 +214,7 @@ export function OverviewView({
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition-colors"
           >
             <PenTool className="h-4 w-4" />
-            <span>Practice Part B</span>
+            <span>Prompt Writing</span>
           </Link>
         </div>
       </section>
@@ -402,7 +402,7 @@ export function OverviewView({
         <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 space-y-3 shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="font-heading text-base font-bold text-[#1C1917]">
-              Part B Prompt Writing Summary
+              Prompt Writing Summary
             </h3>
             <button
               type="button"
@@ -731,7 +731,7 @@ export function PartBView({
       <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <h2 className="font-heading text-xl font-bold text-[#1C1917]">
-            Part B Prompt Writing Practice (C1–C5)
+            Prompt Writing Practice (C1–C5)
           </h2>
           <p className="text-xs sm:text-sm text-stone-600">
             AI scores are practice estimates only, not official HEC results.
@@ -741,7 +741,7 @@ export function PartBView({
           href="/prompt-practice"
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-5 py-3 text-xs font-bold text-white hover:bg-[#C2410C] shrink-0"
         >
-          <span>Start Part B Practice</span>
+          <span>Start Prompt Writing</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </section>
@@ -916,7 +916,7 @@ export function AnalyticsView({
 
         <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm">
           <SvgScoreTrendChart
-            title="Part B Practice Estimate Trend"
+            title="Prompt Writing Estimate Trend"
             points={partBSeries}
             strokeColor="#0D9488"
             unit="/100"

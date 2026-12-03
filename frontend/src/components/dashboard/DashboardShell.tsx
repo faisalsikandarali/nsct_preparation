@@ -45,7 +45,7 @@ export const DASHBOARD_NAV_ITEMS: {
   { id: 'overview', label: 'Overview', shortLabel: 'Overview', icon: LayoutDashboard },
   { id: 'learning', label: 'My Learning', shortLabel: 'Learning', icon: BookOpen },
   { id: 'mock-tests', label: 'Part A Mock Tests', shortLabel: 'Mocks', icon: ClipboardCheck },
-  { id: 'part-b', label: 'Part B Practice', shortLabel: 'Part B', icon: PenTool },
+  { id: 'part-b', label: 'Prompt Writing', shortLabel: 'Prompts', icon: PenTool },
   { id: 'planner', label: 'Study Planner', shortLabel: 'Planner', icon: CalendarCheck2 },
   { id: 'analytics', label: 'Performance Analytics', shortLabel: 'Analytics', icon: BarChart3 },
   { id: 'bookmarks', label: 'Bookmarks', shortLabel: 'Saved', icon: Bookmark },
