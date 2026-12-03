@@ -14,6 +14,7 @@ import {
   PartBAttemptRecord,
   PublicUser,
   SitePageDoc,
+  StudyPlannerRecord,
   UserRecord,
   buildDefaultPrivacyPage,
   buildDefaultSeedBlogs,
@@ -29,6 +30,7 @@ interface LocalDatabase {
   learningProgressByUser?: Record<string, LearningProgressRecord>;
   mockAttemptsByUser?: Record<string, MockExamAttemptRecord[]>;
   partBAttemptsByUser?: Record<string, PartBAttemptRecord[]>;
+  studyPlannerByUser?: Record<string, StudyPlannerRecord>;
   leaderboard: LeaderboardEntry[];
   categories: SubjectArea[];
   mcqs: MCQItem[];
@@ -609,5 +611,23 @@ export const localStore = {
     Object.assign(target, patch);
     saveLocalDb();
     return target;
+  },
+  getStudyPlanner(userId: string): StudyPlannerRecord {
+    const existing = loadLocalDb().studyPlannerByUser?.[userId];
+    if (existing) return existing;
+    return {
+      dailyGoalMinutes: 60,
+      weeklyLessonTarget: 5,
+      weeklyMockTarget: 2,
+      tasks: [],
+      updatedAt: new Date(0).toISOString(),
+    };
+  },
+  upsertStudyPlanner(userId: string, record: StudyPlannerRecord): StudyPlannerRecord {
+    const db = loadLocalDb();
+    if (!db.studyPlannerByUser) db.studyPlannerByUser = {};
+    db.studyPlannerByUser[userId] = record;
+    saveLocalDb();
+    return record;
   },
 };

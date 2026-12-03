@@ -28,6 +28,8 @@ import {
   PolicySection,
   PublicUser,
   SitePageDoc,
+  StudyPlannerRecord,
+  StudyPlannerTask,
   UserRecord,
   toPublicUser,
 } from '../models/userStore';
@@ -1329,4 +1331,58 @@ export async function finalizePartBAttempt(
   const info = result as { affectedRows?: number };
   if ((info.affectedRows ?? 0) === 0) return null;
   return getPartBAttemptById(id);
+}
+
+export async function getStudyPlannerByUserId(
+  userId: string
+): Promise<StudyPlannerRecord> {
+  if (!useMysql()) return localStore.getStudyPlanner(userId);
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    'SELECT * FROM user_study_planner WHERE user_id = ? LIMIT 1',
+    [userId]
+  );
+  if (!rows[0]) {
+    return {
+      dailyGoalMinutes: 60,
+      weeklyLessonTarget: 5,
+      weeklyMockTarget: 2,
+      tasks: [],
+      updatedAt: new Date(0).toISOString(),
+    };
+  }
+  const r = rows[0];
+  return {
+    dailyGoalMinutes: Number(r.daily_goal_minutes) || 60,
+    weeklyLessonTarget: Number(r.weekly_lesson_target) || 5,
+    weeklyMockTarget: Number(r.weekly_mock_target) || 2,
+    tasks: safeJsonParse<StudyPlannerTask[]>(r.tasks_json, []),
+    updatedAt: new Date(r.updated_at).toISOString(),
+  };
+}
+
+export async function upsertStudyPlannerByUserId(
+  userId: string,
+  record: StudyPlannerRecord
+): Promise<StudyPlannerRecord> {
+  if (!useMysql()) return localStore.upsertStudyPlanner(userId, record);
+  const updatedAt = new Date(record.updatedAt || Date.now());
+  await getPool().execute(
+    `INSERT INTO user_study_planner (user_id, daily_goal_minutes, weekly_lesson_target, weekly_mock_target, tasks_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       daily_goal_minutes = VALUES(daily_goal_minutes),
+       weekly_lesson_target = VALUES(weekly_lesson_target),
+       weekly_mock_target = VALUES(weekly_mock_target),
+       tasks_json = VALUES(tasks_json),
+       updated_at = VALUES(updated_at)`,
+    [
+      userId,
+      record.dailyGoalMinutes,
+      record.weeklyLessonTarget,
+      record.weeklyMockTarget,
+      JSON.stringify(record.tasks),
+      updatedAt,
+    ]
+  );
+  return { ...record, updatedAt: updatedAt.toISOString() };
 }

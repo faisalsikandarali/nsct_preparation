@@ -33,6 +33,7 @@ import {
   findUserByEmail,
   getLearningProgressByUserId,
   getSitePageBySlug,
+  getStudyPlannerByUserId,
   getUserAreaProgressMap,
   getUserSeenMcqIds,
   insertAd,
@@ -58,6 +59,7 @@ import {
   upsertLearningProgressByUserId,
   upsertRankingRecord,
   upsertSitePage,
+  upsertStudyPlannerByUserId,
 } from '../repositories/nsctRepository';
 import {
   AUTH_COOKIE_NAME,
@@ -726,6 +728,74 @@ export async function saveLearningProgress(req: Request, res: Response): Promise
   });
 
   res.json({ progress: saved });
+}
+
+const VALID_PLANNER_CATEGORIES = new Set(['learning', 'mock', 'part-b', 'revision']);
+
+export async function getStudyPlanner(req: Request, res: Response): Promise<void> {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  const planner = await getStudyPlannerByUserId(req.authUser.id);
+  res.json({ planner });
+}
+
+export async function saveStudyPlanner(req: Request, res: Response): Promise<void> {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+
+  const body = (req.body ?? {}) as {
+    dailyGoalMinutes?: unknown;
+    weeklyLessonTarget?: unknown;
+    weeklyMockTarget?: unknown;
+    tasks?: unknown;
+  };
+
+  const dailyGoalMinutes = Math.min(480, Math.max(15, Math.round(Number(body.dailyGoalMinutes) || 60)));
+  const weeklyLessonTarget = Math.min(30, Math.max(1, Math.round(Number(body.weeklyLessonTarget) || 5)));
+  const weeklyMockTarget = Math.min(14, Math.max(1, Math.round(Number(body.weeklyMockTarget) || 2)));
+
+  const rawTasks = Array.isArray(body.tasks) ? body.tasks : [];
+  const tasks = rawTasks
+    .slice(0, 60)
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null;
+      const t = item as Record<string, unknown>;
+      const title = typeof t.title === 'string' ? t.title.trim().slice(0, 140) : '';
+      if (!title) return null;
+      const category =
+        typeof t.category === 'string' && VALID_PLANNER_CATEGORIES.has(t.category)
+          ? (t.category as 'learning' | 'mock' | 'part-b' | 'revision')
+          : 'learning';
+      const dueDate =
+        typeof t.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.dueDate)
+          ? t.dueDate
+          : new Date().toISOString().slice(0, 10);
+      return {
+        id:
+          typeof t.id === 'string' && t.id.trim()
+            ? t.id.trim().slice(0, 48)
+            : `task-${crypto.randomUUID().slice(0, 8)}`,
+        title,
+        category,
+        dueDate,
+        completed: Boolean(t.completed),
+      };
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null);
+
+  const saved = await upsertStudyPlannerByUserId(req.authUser.id, {
+    dailyGoalMinutes,
+    weeklyLessonTarget,
+    weeklyMockTarget,
+    tasks,
+    updatedAt: new Date().toISOString(),
+  });
+
+  res.json({ planner: saved });
 }
 
 // ==========================================

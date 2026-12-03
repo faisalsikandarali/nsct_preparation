@@ -421,3 +421,19 @@ export interface PartBHistoryResponse {
   };
   attempts: PartBAttempt[];
 }
+
+export interface StudyPlannerTask {
+  id: string;
+  title: string;
+  category: 'learning' | 'mock' | 'part-b' | 'revision';
+  dueDate: string;
+  completed: boolean;
+}
+
+export interface StudyPlannerData {
+  dailyGoalMinutes: number;
+  weeklyLessonTarget: number;
+  weeklyMockTarget: number;
+  tasks: StudyPlannerTask[];
+  updatedAt: string;
+}

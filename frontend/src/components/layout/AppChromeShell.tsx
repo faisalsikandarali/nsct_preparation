@@ -10,9 +10,10 @@ import { AdsterraIframeBanner } from '@/components/ads/AdsterraUnit';
 export function AppChromeShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith('/admin');
+  const isDashboardRoute = pathname?.startsWith('/dashboard');
   const isHomePage = pathname === '/';
 
-  if (isAdminRoute) {
+  if (isAdminRoute || isDashboardRoute) {
     return <div className="min-h-screen flex flex-col bg-[#FAF6F0]">{children}</div>;
   }
 

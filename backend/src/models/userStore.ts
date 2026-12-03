@@ -221,6 +221,22 @@ export interface PartBAttemptRecord {
   feedback?: PartBAIFeedback;
 }
 
+export interface StudyPlannerTask {
+  id: string;
+  title: string;
+  category: 'learning' | 'mock' | 'part-b' | 'revision';
+  dueDate: string; // YYYY-MM-DD
+  completed: boolean;
+}
+
+export interface StudyPlannerRecord {
+  dailyGoalMinutes: number;
+  weeklyLessonTarget: number;
+  weeklyMockTarget: number;
+  tasks: StudyPlannerTask[];
+  updatedAt: string;
+}
+
 export function buildDefaultSeedBlogs(): BlogPost[] {
   const now = new Date().toISOString();
   return [

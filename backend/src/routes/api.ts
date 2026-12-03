@@ -23,10 +23,12 @@ import {
   getQuestions,
   getRankings,
   getSiteData,
+  getStudyPlanner,
   getSyllabus,
   login,
   logout,
   saveLearningProgress,
+  saveStudyPlanner,
   signup,
   submitAttempt,
   submitContact,
@@ -86,6 +88,8 @@ router.get('/v1/auth/me', asyncHandler(authenticate), asyncHandler(getMe));
 // Protected student/user routes (authentication + per-user isolation)
 router.post('/v1/attempts', asyncHandler(authenticate), asyncHandler(submitAttempt));
 router.get('/v1/dashboard', asyncHandler(authenticate), asyncHandler(getDashboard));
+router.get('/v1/dashboard/planner', asyncHandler(authenticate), asyncHandler(getStudyPlanner));
+router.put('/v1/dashboard/planner', asyncHandler(authenticate), asyncHandler(saveStudyPlanner));
 router.get('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(getLearningProgress));
 router.put('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(saveLearningProgress));
 

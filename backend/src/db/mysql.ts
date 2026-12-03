@@ -228,6 +228,15 @@ const DDL_STATEMENTS = [
     INDEX idx_part_b_user_started (user_id, started_at DESC),
     CONSTRAINT fk_part_b_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS user_study_planner (
+    user_id VARCHAR(64) PRIMARY KEY,
+    daily_goal_minutes INT NOT NULL DEFAULT 60,
+    weekly_lesson_target INT NOT NULL DEFAULT 5,
+    weekly_mock_target INT NOT NULL DEFAULT 2,
+    tasks_json JSON NOT NULL,
+    updated_at DATETIME(3) NOT NULL,
+    CONSTRAINT fk_planner_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`,
 ];
 
 async function seedIfEmpty(activePool: Pool): Promise<void> {

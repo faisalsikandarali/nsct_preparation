@@ -17,6 +17,7 @@ import {
   PartBHistoryResponse,
   PartBScenario,
   PolicySection,
+  StudyPlannerData,
   RankingsResponse,
   SitePageDoc,
   SubjectArea,
@@ -669,4 +670,17 @@ export async function fetchPartBAttemptDetail(id: string): Promise<{
   scenario: PartBScenario | null;
 }> {
   return requestJson(`/v1/part-b/attempts/${encodeURIComponent(id)}`);
+}
+
+export async function fetchStudyPlanner(): Promise<{ planner: StudyPlannerData }> {
+  return requestJson('/v1/dashboard/planner');
+}
+
+export async function saveStudyPlanner(
+  payload: Omit<StudyPlannerData, 'updatedAt'>
+): Promise<{ planner: StudyPlannerData }> {
+  return requestJson('/v1/dashboard/planner', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
 }
