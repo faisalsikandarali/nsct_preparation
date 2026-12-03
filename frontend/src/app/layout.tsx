@@ -36,8 +36,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'nsctpreparation — HEC NSCT 2027 Preparation, MCQs, CBT Mocks & Prompt Studio',
-    template: '%s | nsctpreparation — HEC NSCT 2027 Pakistan',
+    default: 'NSCT Preparation — Free HEC NSCT 2027 Mock Tests, Syllabus & Prompt Studio',
+    template: '%s | NSCT Preparation — HEC NSCT 2027',
   },
   description:
     'Free HEC NSCT 2027 preparation platform for Pakistani computing students. Master all 10 Computing Core & 30 Domain Core courses, practice Part A CBT MCQs (50–70 Qs), train Part B Prompt Writing (C1–C5), and compete on Pakistan Top 10 rankings.',
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     locale: 'en_PK',
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: 'nsctpreparation — HEC NSCT 2027 Preparation, CBT Mocks & Prompt Studio',
+    title: 'NSCT Preparation — Free HEC NSCT 2027 Mock Tests, Syllabus & Prompt Studio',
     description:
       'Prepare for the HEC National Skill Competency Test (NSCT 2027) in Pakistan with 10 Computing Core courses, 10 BS Domain Core tracks, Part A CBT mocks, Part B Prompt Writing Studio, and Top 10 rankings.',
     images: [
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'nsctpreparation — HEC NSCT 2027 Preparation, CBT Mocks & Prompt Studio',
+    title: 'NSCT Preparation — Free HEC NSCT 2027 Mock Tests, Syllabus & Prompt Studio',
     description:
       'Free HEC NSCT 2027 MCQs, Part A CBT mock tests, Part B Prompt Writing Studio, and Top 10 rankings for Pakistani computing students.',
     images: ['/opengraph-image'],
@@ -96,8 +96,8 @@ const STRUCTURED_DATA = {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: SITE_NAME,
-      alternateName: ['NSCT Preparation', 'HEC NSCT 2027 Preparation Pakistan'],
+      name: 'NSCT Preparation',
+      alternateName: ['nsctpreparation', 'nsctpreparation.com', 'HEC NSCT 2027 Preparation Pakistan'],
       description:
         'HEC National Skill Competency Test (NSCT 2027) preparation platform for Pakistani university computing students.',
       inLanguage: 'en-PK',
