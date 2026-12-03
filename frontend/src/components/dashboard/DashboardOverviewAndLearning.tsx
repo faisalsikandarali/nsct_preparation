@@ -466,7 +466,7 @@ export function LearningView({
         </Link>
       </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {LEARNING_COURSES.map((course) => {
           const done = course.lessons.filter((l) =>
             learnProgress.completedLessons.includes(makeLessonKey(course.id, l.slug))
@@ -589,7 +589,7 @@ export function MockTestsView({
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {[
           { label: 'Total Attempts', val: String(mockHistory?.summary.totalAttempts ?? 0) },
           {
@@ -616,9 +616,9 @@ export function MockTestsView({
                 : '—',
           },
         ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-[#E7E0D6] bg-white p-4 shadow-sm">
-            <p className="font-mono text-xl font-bold text-[#1C1917]">{s.val}</p>
-            <p className="text-[11px] text-stone-500">{s.label}</p>
+          <div key={s.label} className="h-full flex flex-col justify-between rounded-[18px] border border-[#E7E0D6] bg-white p-5 shadow-sm space-y-1.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-stone-500">{s.label}</p>
+            <p className="font-mono text-2xl sm:text-3xl font-bold text-[#1C1917]">{s.val}</p>
           </div>
         ))}
       </div>
@@ -746,7 +746,7 @@ export function PartBView({
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {[
           { label: 'Submitted Prompts', val: String(partBHistory?.summary.totalAttempts ?? 0) },
           { label: 'Drafts', val: String(partBHistory?.summary.draftCount ?? 0) },
@@ -767,9 +767,9 @@ export function PartBView({
                 : '—',
           },
         ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-[#E7E0D6] bg-white p-4 shadow-sm">
-            <p className="font-mono text-xl font-bold text-[#1C1917]">{s.val}</p>
-            <p className="text-[11px] text-stone-500">{s.label}</p>
+          <div key={s.label} className="h-full flex flex-col justify-between rounded-[18px] border border-[#E7E0D6] bg-white p-5 shadow-sm space-y-1.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-stone-500">{s.label}</p>
+            <p className="font-mono text-2xl sm:text-3xl font-bold text-[#1C1917]">{s.val}</p>
           </div>
         ))}
       </div>
@@ -935,7 +935,7 @@ export function AnalyticsView({
         <h3 className="font-heading text-lg font-bold text-[#1C1917]">
           Subject-Wise MCQ Mastery (Real Attempt Data)
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {dashboard.areas.map((area) => (
             <div key={area.id} className="space-y-1">
               <div className="flex justify-between text-xs font-semibold text-[#1C1917]">

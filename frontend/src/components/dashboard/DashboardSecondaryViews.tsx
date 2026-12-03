@@ -131,7 +131,7 @@ export function StudyPlannerView({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
           <label className="block space-y-1">
             <span className="text-xs font-bold text-stone-600">Daily Goal (minutes)</span>
             <input
@@ -336,7 +336,7 @@ export function BookmarksView({
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {bookmarkedItems.map(({ key, course, lesson }) => (
             <div
               key={key}
@@ -399,7 +399,7 @@ export function AchievementsView({
           Loading achievements...
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {badges.map((b) => {
             const pct =
               b.progressTarget > 0
