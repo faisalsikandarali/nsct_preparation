@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, BookOpen, CheckCircle2, Layers, PlayCircle } from 'lucide-react';
 import { SUBJECT_AREAS } from '@/lib/nsct-data';
-import { SITE_URL, buildPageMetadata } from '@/lib/seo';
+import { SITE_NAME, SITE_URL, buildPageMetadata } from '@/lib/seo';
 
 export function generateStaticParams() {
   return SUBJECT_AREAS.map((area) => ({ area: area.id }));
@@ -17,15 +17,15 @@ export function generateMetadata({
   const area = SUBJECT_AREAS.find((a) => a.id === params.area || a.slug === params.area);
   if (!area) {
     return buildPageMetadata({
-      title: 'Subject Area MCQs — HEC NSCT Preparation',
-      description: 'Practice subject-wise HEC NSCT MCQs online in Pakistan.',
+      title: 'Subject Area MCQs | HEC NSCT 2027 Practice',
+      description: 'Practice subject-wise HEC NSCT 2027 MCQs online in Pakistan.',
       path: `/practice/${params.area}`,
     });
   }
 
   return buildPageMetadata({
-    title: `${area.name} MCQs Online Test & Preparation (${area.weight}% Weight)`,
-    description: `Practice free ${area.name} MCQs online for HEC NSCT & CS exams in Pakistan. Covers ${area.topicCount} official topics (${area.topics.slice(0, 4).join(', ')}...) with instant answers and explanations.`,
+    title: `${area.name} MCQs | HEC NSCT 2027 Online Test`,
+    description: `Practice free ${area.name} MCQs online for HEC NSCT 2027 in Pakistan. Covers ${area.topicCount} official topics (${area.topics.slice(0, 4).join(', ')}...) with instant answers and explanations.`,
     path: `/practice/${area.id}`,
     keywords: [
       `${area.name} MCQs`,
@@ -52,6 +52,7 @@ export default function CategoryPracticeSeoPage({
     '@graph': [
       {
         '@type': 'BreadcrumbList',
+        name: `${area.name} MCQs Breadcrumb`,
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
           { '@type': 'ListItem', position: 2, name: 'Practice', item: `${SITE_URL}/practice` },
@@ -65,7 +66,13 @@ export default function CategoryPracticeSeoPage({
       },
       {
         '@type': 'Quiz',
-        name: `${area.name} MCQs — HEC NSCT Online Practice`,
+        name: `${area.name} MCQs | HEC NSCT 2027 Online Practice`,
+        isAccessibleForFree: true,
+        provider: {
+          '@type': 'EducationalOrganization',
+          name: SITE_NAME,
+          url: SITE_URL,
+        },
         about: {
           '@type': 'Thing',
           name: area.name,
@@ -73,7 +80,7 @@ export default function CategoryPracticeSeoPage({
         educationalAlignment: {
           '@type': 'AlignmentObject',
           alignmentType: 'assesses',
-          targetName: `HEC NSCT ${area.name} (${area.weight}% paper weight)`,
+          targetName: `HEC NSCT 2027 ${area.name}`,
         },
       },
     ],
