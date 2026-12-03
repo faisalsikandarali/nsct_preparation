@@ -28,6 +28,16 @@ export const HOME_FAQS = [
     answer:
       'HEC NSCT 2027 ki registration 100% free hai aur universities ke designated NSCT focal persons ke zariye hoti hai. Apne department ke focal person se enrollment verify karwayein aur roll number slip / CBT center details (112+ cities, 165+ Virtual University CBT centers) ke liye official portal nsct.hec.gov.pk check karein. 7th aur 8th semester ke eligible computing students January 2027 main sitting aur improvement sitting mein appear ho sakte hain.',
   },
+  {
+    question: 'Is NSCT 2027 mandatory, what are passing marks, and where to get NSCT past papers PDF?',
+    answer:
+      'Yes, HEC NSCT 2027 is mandatory for 7th and 8th semester students across 10 BS computing programmes. Rather than a single pass/fail cutoff, HEC issues percentile & competency score bands (plus C1–C5 100-mark grading in Part B Prompt Writing). Because official CBT papers are not publicly leaked, you can practice official-pattern NSCT sample papers, topic-wise MCQs with answers, and Part A/Part B mocks free on nsctpreparation.com.',
+  },
+  {
+    question: 'What is the best 6-Week NSCT 2027 Preparation Roadmap?',
+    answer:
+      'Follow a 6-Week NSCT 2027 Preparation Roadmap on nsctpreparation.com: Weeks 1–2 cover Programming Fundamentals, OOP & Data Structures; Weeks 3–4 cover Database Systems, Operating Systems, Computer Networks & Information Security; Week 5 covers AI, Analysis of Algorithms, Software Engineering & your 3 BS Domain Core courses; Week 6 focuses on full 2-hour Part A CBT mock tests (/mock-test) and 30-minute Part B Prompt Writing drills (/prompt-practice).',
+  },
 ];
 
 export function HomeFaqSection() {
