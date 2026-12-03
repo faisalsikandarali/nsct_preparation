@@ -14,6 +14,7 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react';
+import { OFFICIAL_HEC_2027_PDF_URL } from '@/lib/nsct-2027-data';
 import { cn } from '@/lib/cn';
 
 interface TestCenterCity {
@@ -63,18 +64,18 @@ const FAQ_SCHEMA = {
   mainEntity: [
     {
       '@type': 'Question',
-      name: 'What is the HEC National Skill Competency Test (NSCT)?',
+      name: 'What is the HEC National Skill Competency Test (NSCT 2027)?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'NSCT is a free, nationwide Computer-Based Test (100 MCQs in 120 minutes) launched by HEC Pakistan with MoITT, PSEB, P@SHA, and NCEAC to benchmark 7th and 8th semester computing graduates.',
+        text: 'NSCT 2027 is a mandatory, nationwide 2-hour 30-minute Computer-Based Test (Part A: ~50–70 MCQs in 2 hours across Computing Core & BS Domain Core; Part B: 30-minute Prompt-Writing Task) launched by HEC Pakistan with MoITT, PSEB, P@SHA, and NCEAC for 7th and 8th semester computing students.',
       },
     },
     {
       '@type': 'Question',
-      name: 'Who is eligible for HEC NSCT and what is the fee?',
+      name: 'Who is eligible for HEC NSCT 2027 and when is it held?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Students enrolled in the 7th or 8th semester of BS CS, BS SE, BS IT, AI, Data Science, and allied computing programs at HEC-recognized Pakistani universities are eligible. The test is 100% free of charge.',
+        text: 'All 7th and 8th semester students across 10 BS computing programmes (CS, SE, AI, DS, CY, BI, ISY, MG, IT, CE) at HEC-recognized universities must take the test. It is held twice a year: a mandatory January sitting and a second sitting later in the year to improve scores.',
       },
     },
     {
@@ -82,7 +83,7 @@ const FAQ_SCHEMA = {
       name: 'Where are HEC NSCT test centers located in Pakistan?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'HEC and Virtual University of Pakistan conduct NSCT across 100+ cities and 165+ computer-based test centers nationwide, including Islamabad, Lahore, Karachi, Peshawar, Quetta, Faisalabad, Multan, and Hyderabad.',
+        text: 'HEC and Virtual University of Pakistan conduct NSCT across 112+ cities and 165+ computer-based test centers nationwide (serving 33,000+ students in 2026 and 100,000+ expected under mandatory NSCT 2027).',
       },
     },
   ],
@@ -116,37 +117,36 @@ export default function WhyNsctPage() {
       <header className="rounded-[24px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] p-8 sm:p-12 text-[#FAF6F0] shadow-elevated space-y-6">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-[#EA580C] px-3.5 py-1 text-xs font-bold text-white">
-            Official HEC Pakistan Initiative
+            Upcoming HEC NSCT 2027 · Mandatory
           </span>
           <span className="rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-xs font-semibold text-teal-300">
-            100% Free · CBT · 100+ Cities
+            2 Sittings/Year · 2h 30m CBT · 112+ Cities
           </span>
         </div>
 
         <h1 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] max-w-4xl">
-          Why HEC NSCT? Complete Guide, Eligibility, Benefits &amp; Test Centers
+          Why HEC NSCT 2027? Eligibility, Sittings, Benefits &amp; Test Centers
         </h1>
         <p className="text-base sm:text-lg text-stone-300 max-w-3xl leading-relaxed">
-          The <strong className="text-white">National Skill Competency Test (NSCT)</strong> is
-          introduced by the <strong className="text-white">Higher Education Commission (HEC)</strong>{' '}
-          with MoITT, PSEB, P@SHA, and NCEAC to benchmark final-year Computing students across Pakistan.
+          The <strong className="text-white">National Skill Competency Test (NSCT)</strong> is now{' '}
+          <strong className="text-white">mandatory</strong> for every 7th and 8th semester BS computing student across Pakistan (100,000+ candidates expected annually), benchmarking industry readiness and Seoul Accord Graduate Attributes before graduation.
         </p>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <Link
-            href="/practice"
+            href="/learn"
             className="inline-flex items-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
           >
-            <span>Start Free NSCT Practice</span>
+            <span>Open NSCT 2027 Learning Center</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
           <a
-            href="https://nsct.hec.gov.pk"
+            href={OFFICIAL_HEC_2027_PDF_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-[#FAF6F0] hover:border-orange-300 transition-colors"
           >
-            <span>Official HEC NSCT Portal</span>
+            <span>Official HEC 2027 PDF</span>
             <ExternalLink className="h-4 w-4" />
           </a>
         </div>
@@ -157,27 +157,27 @@ export default function WhyNsctPage() {
         {[
           {
             icon: Calendar,
-            label: 'Schedule & Mode',
-            value: '100 MCQs · 120 Mins',
-            note: 'Computer-Based Test (CBT), typically scheduled in Jan/annual cycles.',
+            label: 'Sittings & Format',
+            value: '2h 30m · 2 Sittings',
+            note: 'Part A (2h, ~50–70 MCQs) + Part B (30m Prompt Writing). Jan main + 2nd sitting.',
           },
           {
             icon: GraduationCap,
-            label: 'Who is Eligible?',
+            label: 'Mandatory Scope',
             value: '7th & 8th Semester',
-            note: 'BS CS, SE, IT, AI, Data Science & Cyber Security students.',
+            note: '10 BS programmes: CS, SE, AI, DS, CY, BI, ISY, MG, IT, CE (100,000+ expected).',
           },
           {
             icon: ShieldCheck,
-            label: 'Registration Fee',
-            value: 'PKR 0 (Free)',
-            note: 'Zero fee via university focal person & nsct.hec.gov.pk.',
+            label: 'Paper Split',
+            value: '75% Core + 25% BS',
+            note: '10 Computing Core courses (75%) + 3 BS Domain Core courses (25%) + Part B.',
           },
           {
             icon: MapPin,
             label: 'Test Centers',
-            value: '100+ Cities · 165+ Labs',
-            note: 'Conducted nationwide with Virtual University & partner HEIs.',
+            value: '112+ Cities · 165+ Labs',
+            note: '33,000+ tested in 2026 across 165 centers nationwide via VU & HEIs.',
           },
         ].map((card) => (
           <div
@@ -205,10 +205,10 @@ export default function WhyNsctPage() {
           </div>
           <ul className="space-y-3 text-sm text-[#1C1917]">
             {[
-              'Standardized National Benchmark recognized by PSEB, P@SHA, and Pakistani tech employers.',
-              'Helps graduates from every university prove real coding, DSA, DBMS, and OS fundamentals.',
-              'Completely free (PKR 0) official competency verification before entering the job market.',
-              'Highlights weak areas across 149 official computing topics before technical interviews.',
+              'Nationally recognized industry-readiness skills profile shareable with Pakistani & global tech employers.',
+              'Measures attainment of Seoul Accord Graduate Attributes (GA2–GA5) and 10 industry competencies for accreditation.',
+              'Assesses real-world problem solving, including reviewing AI-generated code/queries and Part B prompt writing.',
+              'Two equated sittings per year: January main sitting plus a second sitting to improve your score.',
             ].map((item) => (
               <li key={item} className="flex items-start gap-2.5">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0D9488] mt-0.5" />
@@ -227,10 +227,10 @@ export default function WhyNsctPage() {
           </div>
           <ul className="space-y-3 text-sm text-[#1C1917]">
             {[
-              'Mandatory requirement for eligible 7th & 8th semester computing students at participating HEC universities.',
-              'Skipping a scheduled attempt may delay university clearance or require appearing in the next cycle.',
-              'You miss out on an official HEC/PSEB/P@SHA verified skill score that strengthens CVs.',
-              'No instant fallback if your university ties competency endorsement to NSCT participation.',
+              'Mandatory for every 7th & 8th semester student in BS computing programmes so results are ready before 8th-semester graduation.',
+              'Missing the January main sitting leaves you reliant on the second sitting before graduation.',
+              'University-wise & bottom-20% institutional performance reports mean universities enforce strict participation.',
+              'You miss out on a verified HEC/NCEAC competency profile & GA attainment record for employers.',
             ].map((item) => (
               <li key={item} className="flex items-start gap-2.5">
                 <AlertTriangle className="h-4 w-4 shrink-0 text-[#EA580C] mt-0.5" />

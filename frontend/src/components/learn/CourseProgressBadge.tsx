@@ -28,14 +28,14 @@ export function CourseProgressBar({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-[11px] font-mono">
-        <span className="text-slate-500">
+        <span className="text-stone-500">
           {completedCount}/{total} lessons completed
         </span>
-        <span className="font-bold text-blue-600">{pct}%</span>
+        <span className="font-bold text-[#EA580C]">{pct}%</span>
       </div>
-      <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+      <div className="h-1.5 w-full rounded-full bg-[#F3ECE1] overflow-hidden">
         <div
-          className="h-full rounded-full bg-blue-600 transition-all duration-300"
+          className="h-full rounded-full bg-gradient-to-r from-[#EA580C] to-[#0D9488] transition-all duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>

@@ -58,8 +58,8 @@ export function LessonProgressControls({
         className={cn(
           'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold border transition-colors',
           completed
-            ? 'bg-emerald-600 text-white border-emerald-600'
-            : 'bg-white text-[#0F172A] border-slate-200 hover:border-blue-600 hover:text-blue-600'
+            ? 'bg-[#0D9488] text-white border-[#0D9488]'
+            : 'bg-white text-[#1C1917] border-[#E7E0D6] hover:border-[#EA580C] hover:text-[#EA580C]'
         )}
       >
         <CheckCircle2 className="h-3.5 w-3.5" />
@@ -72,8 +72,8 @@ export function LessonProgressControls({
         className={cn(
           'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold border transition-colors',
           bookmarked
-            ? 'bg-blue-600 text-white border-blue-600'
-            : 'bg-white text-[#0F172A] border-slate-200 hover:border-blue-600 hover:text-blue-600'
+            ? 'bg-[#EA580C] text-white border-[#EA580C]'
+            : 'bg-white text-[#1C1917] border-[#E7E0D6] hover:border-[#EA580C] hover:text-[#EA580C]'
         )}
       >
         <Bookmark className={cn('h-3.5 w-3.5', bookmarked && 'fill-current')} />
@@ -110,17 +110,17 @@ export function LessonStatusPill({
   return (
     <div className="flex items-center gap-1.5 shrink-0">
       {bookmarked && (
-        <span className="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+        <span className="inline-flex items-center rounded-full bg-[#FFEDD5] border border-orange-200 px-2 py-0.5 text-[10px] font-bold text-[#9A3412]">
           Saved
         </span>
       )}
       {status === 'completed' && (
-        <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+        <span className="inline-flex items-center rounded-full bg-[#CCFBF1] border border-teal-200 px-2.5 py-0.5 text-[11px] font-bold text-[#115E59]">
           Done
         </span>
       )}
       {status === 'in_progress' && (
-        <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
+        <span className="inline-flex items-center rounded-full bg-[#FAF6F0] border border-[#E7E0D6] px-2.5 py-0.5 text-[11px] font-bold text-stone-700">
           In Progress
         </span>
       )}

@@ -82,24 +82,24 @@ export default function LearningCoursePage({
       />
 
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500">
-        <Link href="/" className="hover:text-blue-600">Home</Link>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-stone-500">
+        <Link href="/" className="hover:text-[#EA580C]">Home</Link>
         <ChevronRight className="h-3.5 w-3.5" />
-        <Link href="/learn" className="hover:text-blue-600">Learning Center</Link>
+        <Link href="/learn" className="hover:text-[#EA580C]">Learning Center</Link>
         <ChevronRight className="h-3.5 w-3.5" />
-        <span className="font-bold text-[#0F172A]">{course.name}</span>
+        <span className="font-bold text-[#1C1917]">{course.name}</span>
       </nav>
 
       {/* Course Hero */}
-      <section className="rounded-[22px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#1E3A8A] p-6 sm:p-9 text-white shadow-elevated space-y-5">
+      <section className="rounded-[22px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] p-6 sm:p-9 text-[#FAF6F0] shadow-elevated space-y-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-blue-500/25 border border-blue-400/30 px-3 py-1 font-mono text-xs font-bold text-blue-200">
+          <span className="rounded-full bg-[#EA580C] px-3 py-1 font-mono text-xs font-bold text-white">
             Computing Core #{course.number}
           </span>
-          <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-slate-200">
+          <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-teal-300">
             {course.sectionWeightPct}% Section I · {course.partAWeightPct}% Part A
           </span>
-          <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-slate-200">
+          <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-stone-200">
             Cr Hr {course.creditHours}
           </span>
         </div>
@@ -107,7 +107,7 @@ export default function LearningCoursePage({
         <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight">
           {course.name}
         </h1>
-        <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+        <p className="text-sm sm:text-base text-stone-300 leading-relaxed max-w-3xl">
           {course.overview}
         </p>
 
@@ -115,7 +115,7 @@ export default function LearningCoursePage({
           {course.lessons[0] && (
             <Link
               href={`/learn/${course.id}/${course.lessons[0].slug}`}
-              className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-blue-500 transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-[#EA580C] px-6 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
             >
               <BookOpen className="h-4 w-4" />
               <span>Start Lesson 1</span>
@@ -134,7 +134,7 @@ export default function LearningCoursePage({
       </section>
 
       {/* Course Progress */}
-      <section className="rounded-[18px] border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="rounded-[18px] border border-[#E7E0D6] bg-white p-5 shadow-sm">
         <CourseProgressBar
           courseId={course.id}
           lessonSlugs={course.lessons.map((l) => l.slug)}
@@ -142,19 +142,19 @@ export default function LearningCoursePage({
       </section>
 
       {/* Official HEC Outline */}
-      <section className="rounded-[20px] border border-slate-200 bg-white p-6 space-y-2.5 shadow-sm">
-        <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+      <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-6 space-y-2.5 shadow-sm">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#EA580C]">
           Official HEC 2027 Course Outline (Appendix A)
         </p>
-        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{course.outline}</p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">{course.outline}</p>
+        <p className="text-xs text-stone-500">
           <strong>Pre-requisites:</strong> {course.prerequisites}
         </p>
       </section>
 
       {/* Topic-Wise Lessons */}
       <section className="space-y-4">
-        <h2 className="font-heading text-2xl font-bold text-[#0F172A]">
+        <h2 className="font-heading text-2xl font-bold text-[#1C1917]">
           Available Lessons ({course.lessons.length})
         </h2>
         <div className="space-y-3">
@@ -162,25 +162,25 @@ export default function LearningCoursePage({
             <Link
               key={lesson.slug}
               href={`/learn/${course.id}/${lesson.slug}`}
-              className="rounded-[18px] border border-slate-200 bg-white p-5 shadow-sm hover:border-blue-500 hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="rounded-[18px] border border-[#E7E0D6] bg-white p-5 shadow-sm hover:border-[#EA580C] hover:shadow-elevated transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-blue-600">
+                  <span className="font-mono text-xs font-bold text-[#EA580C]">
                     Lesson {idx + 1}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                  <span className="inline-flex items-center gap-1 text-xs text-stone-400">
                     <Clock className="h-3 w-3" />
                     {lesson.estimatedMinutes} min
                   </span>
                   <LessonStatusPill courseId={course.id} topicSlug={lesson.slug} />
                 </div>
-                <h3 className="font-heading text-lg font-bold text-[#0F172A]">
+                <h3 className="font-heading text-lg font-bold text-[#1C1917]">
                   {lesson.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600">{lesson.summary}</p>
+                <p className="text-xs sm:text-sm text-stone-600">{lesson.summary}</p>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 shrink-0">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#EA580C] shrink-0">
                 <span>Read Lesson</span>
                 <ArrowRight className="h-4 w-4" />
               </span>
@@ -191,21 +191,21 @@ export default function LearningCoursePage({
 
       {/* Planned Topics (Honest Disclosure — No Empty Stub Pages) */}
       {course.plannedTopics.length > 0 && (
-        <section className="rounded-[20px] border border-slate-200 bg-slate-50 p-6 space-y-3">
+        <section className="rounded-[20px] border border-[#E7E0D6] bg-[#FAF6F0] p-6 space-y-3">
           <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-slate-500" />
-            <h2 className="font-heading text-lg font-bold text-[#0F172A]">
+            <Layers className="h-4 w-4 text-stone-500" />
+            <h2 className="font-heading text-lg font-bold text-[#1C1917]">
               Additional Outline Topics (Coming Soon)
             </h2>
           </div>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-stone-600">
             These remaining topics from the official HEC outline are queued for upcoming content drops so every published lesson stays complete and exam-accurate:
           </p>
           <ul className="grid gap-2 sm:grid-cols-2">
             {course.plannedTopics.map((topic) => (
               <li
                 key={topic}
-                className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-600"
+                className="rounded-xl border border-[#E7E0D6] bg-white px-3.5 py-2.5 text-xs font-medium text-stone-600"
               >
                 {topic}
               </li>

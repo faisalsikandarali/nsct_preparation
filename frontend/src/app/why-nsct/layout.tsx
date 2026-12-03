@@ -2,16 +2,15 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Why HEC NSCT? Eligibility, Schedule & Test Centers',
+  title: 'Why HEC NSCT 2027? Eligibility, Sittings & Test Centers',
   description:
-    'Complete guide to the HEC National Skill Competency Test (NSCT) in Pakistan: what it is, when it is held, who is eligible (7th & 8th semester CS/SE/IT), benefits, drawbacks of skipping, and interactive city-wise test center finder across 100+ Pakistani cities.',
+    'Complete guide to the mandatory HEC NSCT 2027 for 7th & 8th semester computing students: two sittings (January + improvement), 2h 30m Part A + Part B format, 10 eligible BS programmes, benefits, and city-wise test centers across Pakistan.',
   path: '/why-nsct',
   keywords: [
-    'why HEC NSCT',
+    'why HEC NSCT 2027',
+    'HEC NSCT mandatory 7th 8th semester',
     'HEC NSCT test centers Pakistan',
-    'HEC NSCT eligibility 7th 8th semester',
-    'HEC NSCT schedule date 2026',
-    'what happens if I miss HEC NSCT',
+    'HEC NSCT January sitting 2027',
     'nsct.hec.gov.pk test centers',
     'HEC Virtual University CBT centers',
   ],
