@@ -106,7 +106,8 @@ export function requireRole(...allowedRoles: UserRole[]) {
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === 'production' ? 20 : 200,
+  max: process.env.NODE_ENV === 'production' ? 40 : 200,
+  skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many authentication attempts. Please wait 15 minutes and try again.' },

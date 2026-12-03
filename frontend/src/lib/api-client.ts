@@ -224,14 +224,35 @@ export async function fetchQuestions(params?: {
   return segment.questions;
 }
 
+const adsCache = new Map<string, { ts: number; ads: AdItem[] }>();
+const adsInFlight = new Map<string, Promise<AdItem[]>>();
+const ADS_CACHE_TTL_MS = 60_000;
+
 export async function fetchActiveAds(placement?: AdPlacement): Promise<AdItem[]> {
-  try {
-    const suffix = placement ? `?placement=${encodeURIComponent(placement)}` : '';
-    const data = await requestJson<{ ads: AdItem[] }>(`/v1/ads${suffix}`);
-    return data.ads;
-  } catch {
-    return [];
+  const key = placement || '__all__';
+  const cached = adsCache.get(key);
+  if (cached && Date.now() - cached.ts < ADS_CACHE_TTL_MS) {
+    return cached.ads;
   }
+
+  const pending = adsInFlight.get(key);
+  if (pending) return pending;
+
+  const req = (async () => {
+    try {
+      const suffix = placement ? `?placement=${encodeURIComponent(placement)}` : '';
+      const data = await requestJson<{ ads: AdItem[] }>(`/v1/ads${suffix}`);
+      adsCache.set(key, { ts: Date.now(), ads: data.ads });
+      return data.ads;
+    } catch {
+      return cached?.ads ?? [];
+    } finally {
+      adsInFlight.delete(key);
+    }
+  })();
+
+  adsInFlight.set(key, req);
+  return req;
 }
 
 export async function sendContactMessage(payload: {

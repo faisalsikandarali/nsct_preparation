@@ -38,7 +38,7 @@ export function HeaderNavigationBar() {
 
   return (
     <header className="site-header sticky top-0 z-40 w-full backdrop-blur-lg">
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] rounded-lg"
@@ -46,7 +46,7 @@ export function HeaderNavigationBar() {
           <BrandMark />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main Navigation">
+        <nav className="hidden xl:flex items-center gap-0.5 min-w-0" aria-label="Main Navigation">
           {visibleNavLinks.map((item) => {
             const active = pathname === item.href;
             return (
@@ -54,7 +54,7 @@ export function HeaderNavigationBar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-200',
+                  'whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-semibold transition-colors duration-200',
                   active
                     ? 'bg-[#FFEDD5] text-[#C2410C]'
                     : 'text-stone-600 hover:bg-[#F3ECE1] hover:text-[#1C1917]'
@@ -68,7 +68,7 @@ export function HeaderNavigationBar() {
             <Link
               href="/admin"
               className={cn(
-                'whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-200',
+                'whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-semibold transition-colors duration-200',
                 pathname === '/admin'
                   ? 'bg-[#1C1917] text-[#FAF6F0]'
                   : 'text-stone-600 hover:bg-[#F3ECE1] hover:text-[#1C1917]'
@@ -80,7 +80,7 @@ export function HeaderNavigationBar() {
           )}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+        <div className="hidden xl:flex items-center gap-2 shrink-0">
           {loading ? (
             <span className="h-9 w-28 rounded-full bg-stone-200/70 animate-pulse" />
           ) : user ? (
@@ -115,7 +115,7 @@ export function HeaderNavigationBar() {
         <button
           type="button"
           onClick={() => setDrawerOpen((prev) => !prev)}
-          className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E0D6] bg-white text-[#1C1917]"
+          className="xl:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E0D6] bg-white text-[#1C1917]"
           aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={drawerOpen}
         >
@@ -124,7 +124,7 @@ export function HeaderNavigationBar() {
       </div>
 
       {drawerOpen && (
-        <div className="lg:hidden border-t border-[#E7E0D6] bg-white px-5 py-5 space-y-4">
+        <div className="xl:hidden border-t border-[#E7E0D6] bg-white px-5 py-5 space-y-4">
           <nav className="flex flex-col gap-1.5" aria-label="Mobile Navigation">
             {visibleNavLinks.map((item) => {
               const active = pathname === item.href;
