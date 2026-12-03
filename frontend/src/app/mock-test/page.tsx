@@ -330,32 +330,34 @@ function MockTestCbtWorkspace() {
   // ========================
   if (stage === 'setup') {
     return (
-      <div className="mx-auto max-w-6xl px-4 sm:px-8 py-8 sm:py-12 space-y-8">
-        <section className="rounded-[24px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] p-6 sm:p-10 text-[#FAF6F0] shadow-elevated space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-3.5 py-1 text-xs font-bold text-white">
-              <Sparkles className="h-3.5 w-3.5" />
-              NSCT 2027 Part A CBT Simulator
-            </span>
-            <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-teal-300">
-              75% Computing Core · 25% Domain Core · 2 Hours · No Negative Marking
-            </span>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4 sm:py-6 space-y-4">
+        <section className="rounded-[20px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] px-5 py-4 sm:px-7 sm:py-5 text-[#FAF6F0] shadow-elevated flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-3 py-0.5 text-[11px] font-bold text-white">
+                <Sparkles className="h-3 w-3" />
+                NSCT 2027 Part A CBT Simulator
+              </span>
+              <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-teal-300">
+                75% Computing Core · 25% Domain Core · 2 Hours · No Negative Marking
+              </span>
+            </div>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+              Computer-Based Mock Exam (Part A)
+            </h1>
           </div>
-          <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight leading-[1.1]">
-            Computer-Based Mock Exam (Part A)
-          </h1>
-          <p className="text-sm sm:text-base text-stone-300 max-w-3xl leading-relaxed">
-            Select your BS degree programme to load a weighted Part A mock test: 75% from the 10 common Computing Core courses and 25% from your programme&apos;s 3 official Domain Core courses. Practice configurations below are clearly labeled as NSCTPreparation practice tests.
+          <p className="text-xs sm:text-sm text-stone-300 max-w-md leading-snug">
+            Pick your BS programme on the left and configure your practice session on the right — 75% Computing Core + 25% Domain Core.
           </p>
         </section>
 
         {activeResume && (
-          <section className="rounded-[20px] border-2 border-[#EA580C] bg-[#FFEDD5]/60 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#9A3412]">
+          <section className="rounded-[18px] border-2 border-[#EA580C] bg-[#FFEDD5]/60 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#9A3412]">
                 Active Exam In Progress
               </p>
-              <h2 className="font-heading text-lg font-bold text-[#1C1917]">
+              <h2 className="font-heading text-base font-bold text-[#1C1917]">
                 BS {activeResume.programmeName} ({activeResume.programmeCode}) — {activeResume.totalQuestions} MCQs
               </h2>
               <p className="text-xs text-stone-700">
@@ -366,7 +368,7 @@ function MockTestCbtWorkspace() {
             <button
               type="button"
               onClick={() => enterActiveAttempt(activeResume)}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] transition-colors shrink-0"
             >
               <Play className="h-4 w-4" />
               <span>Resume Exam</span>
@@ -375,130 +377,131 @@ function MockTestCbtWorkspace() {
         )}
 
         {errorMsg && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-[#DC2626]">
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-[#DC2626]">
             {errorMsg}
           </div>
         )}
 
-        {/* Step 1: Select BS Programme */}
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1C1917]">
-                1. Select Your BS Programme (Section II — 25%)
-              </h2>
-              <p className="text-xs sm:text-sm text-stone-600">
-                Section II questions are strictly isolated to your selected programme&apos;s 3 HEC Domain Core courses.
-              </p>
+        {/* Left + Right Single-Screen Workspace */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left: Step 1 — Select BS Programme */}
+          <section className="lg:col-span-7 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1C1917]">
+                  1. Select Your BS Programme (Section II — 25%)
+                </h2>
+                <p className="text-xs text-stone-600">
+                  Strictly isolated to your programme&apos;s 3 HEC Domain Core courses.
+                </p>
+              </div>
+              <span className="font-mono text-[11px] font-bold text-[#EA580C]">
+                10 Programmes
+              </span>
             </div>
-            <span className="font-mono text-xs font-bold text-[#EA580C]">
-              10 Programmes Available
-            </span>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {BS_PROGRAMMES_2027.map((prog) => {
-              const active = prog.code === selectedCode;
-              return (
-                <button
-                  key={prog.code}
-                  type="button"
-                  onClick={() => setSelectedCode(prog.code)}
-                  className={cn(
-                    'text-left rounded-[18px] border p-4 transition-all space-y-2.5',
-                    active
-                      ? 'border-[#EA580C] bg-[#FFEDD5]/40 shadow-sm ring-1 ring-[#EA580C]'
-                      : 'border-[#E7E0D6] bg-white hover:border-[#EA580C]/60'
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-heading text-base font-bold text-[#1C1917]">
-                      <GraduationCap className="h-4 w-4 text-[#EA580C]" />
-                      <span>BS {prog.name}</span>
-                    </span>
-                    <span
-                      className={cn(
-                        'rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold',
-                        active
-                          ? 'bg-[#EA580C] text-white'
-                          : 'bg-[#FAF6F0] text-stone-700 border border-[#E7E0D6]'
-                      )}
-                    >
-                      {prog.code}
-                    </span>
-                  </div>
-                  <ul className="space-y-1">
-                    {prog.courses.map((c) => (
-                      <li key={c.name} className="text-xs text-stone-600 flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488] shrink-0" />
-                        <span className="truncate">{c.name}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Step 2: Practice Configuration & Availability */}
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-2 rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 space-y-5 shadow-sm">
-            <h2 className="font-heading text-xl font-bold text-[#1C1917]">
-              2. Exam Practice Configuration
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {PRACTICE_CONFIGS.map((cfg, idx) => {
-                const active = idx === selectedConfigIdx;
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {BS_PROGRAMMES_2027.map((prog) => {
+                const active = prog.code === selectedCode;
                 return (
                   <button
-                    key={cfg.label}
+                    key={prog.code}
                     type="button"
-                    onClick={() => setSelectedConfigIdx(idx)}
+                    onClick={() => setSelectedCode(prog.code)}
                     className={cn(
-                      'text-left rounded-xl border p-3.5 transition-colors',
+                      'text-left rounded-[14px] border p-3 transition-all space-y-1.5',
                       active
-                        ? 'border-[#EA580C] bg-[#FFEDD5]/40'
-                        : 'border-[#E7E0D6] bg-[#FAF6F0]/60 hover:border-stone-400'
+                        ? 'border-[#EA580C] bg-[#FFEDD5]/40 shadow-sm ring-1 ring-[#EA580C]'
+                        : 'border-[#E7E0D6] bg-white hover:border-[#EA580C]/60'
                     )}
                   >
-                    <p className="font-mono text-sm font-bold text-[#1C1917]">{cfg.label}</p>
-                    <p className="text-[11px] font-medium text-stone-600 mt-0.5">{cfg.tag}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-heading text-sm font-bold text-[#1C1917] truncate">
+                        <GraduationCap className="h-3.5 w-3.5 text-[#EA580C] shrink-0" />
+                        <span className="truncate">BS {prog.name}</span>
+                      </span>
+                      <span
+                        className={cn(
+                          'rounded-full px-2 py-0.5 font-mono text-[10px] font-bold shrink-0',
+                          active
+                            ? 'bg-[#EA580C] text-white'
+                            : 'bg-[#FAF6F0] text-stone-700 border border-[#E7E0D6]'
+                        )}
+                      >
+                        {prog.code}
+                      </span>
+                    </div>
+                    <ul className="space-y-0.5">
+                      {prog.courses.map((c) => (
+                        <li key={c.name} className="text-[11px] text-stone-600 flex items-center gap-1.5 leading-tight">
+                          <span className="h-1 w-1 rounded-full bg-[#0D9488] shrink-0" />
+                          <span className="truncate">{c.name}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </button>
                 );
               })}
             </div>
+          </section>
 
-            <div className="space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
-                Difficulty Filter
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {(['All', 'Easy', 'Moderate', 'Difficult'] as const).map((diff) => (
-                  <button
-                    key={diff}
-                    type="button"
-                    onClick={() => setDifficulty(diff)}
-                    className={cn(
-                      'rounded-full px-4 py-1.5 text-xs font-bold border transition-colors',
-                      difficulty === diff
-                        ? 'bg-[#1C1917] text-white border-[#1C1917]'
-                        : 'bg-white text-stone-700 border-[#E7E0D6] hover:border-[#EA580C]'
-                    )}
-                  >
-                    {diff === 'All' ? 'All Difficulties' : diff}
-                  </button>
-                ))}
+          {/* Right: Step 2 — Configuration, Bank Check & Start CTA */}
+          <aside className="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+            <div className="rounded-[18px] border border-[#E7E0D6] bg-white p-4 sm:p-5 space-y-4 shadow-sm">
+              <h2 className="font-heading text-lg font-bold text-[#1C1917]">
+                2. Exam Practice Configuration
+              </h2>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {PRACTICE_CONFIGS.map((cfg, idx) => {
+                  const active = idx === selectedConfigIdx;
+                  return (
+                    <button
+                      key={cfg.label}
+                      type="button"
+                      onClick={() => setSelectedConfigIdx(idx)}
+                      className={cn(
+                        'text-left rounded-xl border p-2.5 transition-colors',
+                        active
+                          ? 'border-[#EA580C] bg-[#FFEDD5]/40'
+                          : 'border-[#E7E0D6] bg-[#FAF6F0]/60 hover:border-stone-400'
+                      )}
+                    >
+                      <p className="font-mono text-xs sm:text-sm font-bold text-[#1C1917]">{cfg.label}</p>
+                      <p className="text-[10px] sm:text-[11px] font-medium text-stone-600 mt-0.5 leading-tight">{cfg.tag}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                  Difficulty Filter
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['All', 'Easy', 'Moderate', 'Difficult'] as const).map((diff) => (
+                    <button
+                      key={diff}
+                      type="button"
+                      onClick={() => setDifficulty(diff)}
+                      className={cn(
+                        'rounded-full px-3 py-1 text-[11px] font-bold border transition-colors',
+                        difficulty === diff
+                          ? 'bg-[#1C1917] text-white border-[#1C1917]'
+                          : 'bg-white text-stone-700 border-[#E7E0D6] hover:border-[#EA580C]'
+                      )}
+                    >
+                      {diff === 'All' ? 'All Difficulties' : diff}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Live Availability & Start Card */}
-          <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 space-y-4 shadow-sm flex flex-col justify-between">
-            <div className="space-y-3">
+            {/* Live Availability & Start Card */}
+            <div className="rounded-[18px] border border-[#E7E0D6] bg-white p-4 sm:p-5 space-y-3.5 shadow-sm">
               <div className="flex items-center justify-between">
-                <h3 className="font-heading text-lg font-bold text-[#1C1917]">
+                <h3 className="font-heading text-base font-bold text-[#1C1917]">
                   Question Bank Check
                 </h3>
                 <span className="font-mono text-xs font-bold text-[#EA580C]">
@@ -510,37 +513,39 @@ function MockTestCbtWorkspace() {
                 <p className="text-xs text-stone-500">Checking mapped MCQs...</p>
               ) : availability ? (
                 <div className="space-y-2.5 text-xs">
-                  <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3 space-y-1">
-                    <div className="flex justify-between font-semibold text-[#1C1917]">
-                      <span>Section I (75% Core)</span>
-                      <span className="font-mono">
-                        {availability.selectedSection1}/{availability.targetSection1}
-                      </span>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-2.5 space-y-0.5">
+                      <div className="flex justify-between font-semibold text-[#1C1917]">
+                        <span>Sec I (75%)</span>
+                        <span className="font-mono">
+                          {availability.selectedSection1}/{availability.targetSection1}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-stone-500">
+                        Bank: {availability.availableSection1} MCQs
+                      </p>
                     </div>
-                    <p className="text-[11px] text-stone-500">
-                      Available in bank: {availability.availableSection1} mapped MCQs
-                    </p>
-                  </div>
 
-                  <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3 space-y-1">
-                    <div className="flex justify-between font-semibold text-[#1C1917]">
-                      <span>Section II (25% {selectedProgramme.code})</span>
-                      <span className="font-mono">
-                        {availability.selectedSection2}/{availability.targetSection2}
-                      </span>
+                    <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-2.5 space-y-0.5">
+                      <div className="flex justify-between font-semibold text-[#1C1917]">
+                        <span>Sec II ({selectedProgramme.code})</span>
+                        <span className="font-mono">
+                          {availability.selectedSection2}/{availability.targetSection2}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-stone-500">
+                        Bank: {availability.availableSection2} MCQs
+                      </p>
                     </div>
-                    <p className="text-[11px] text-stone-500">
-                      Available in bank: {availability.availableSection2} mapped MCQs
-                    </p>
                   </div>
 
                   {availability.insufficientWarning && (
-                    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-[11px] text-amber-900 space-y-1">
+                    <div className="rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-[11px] text-amber-900 space-y-0.5">
                       <p className="font-bold flex items-center gap-1.5">
                         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                         <span>Insufficient Mapped MCQs</span>
                       </p>
-                      <p className="leading-relaxed">{availability.insufficientWarning}</p>
+                      <p className="leading-snug">{availability.insufficientWarning}</p>
                     </div>
                   )}
                 </div>
@@ -549,51 +554,51 @@ function MockTestCbtWorkspace() {
                   Unable to verify live question bank availability.
                 </p>
               )}
-            </div>
 
-            {!user ? (
-              <Link
-                href="/login"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
-              >
-                <Lock className="h-4 w-4" />
-                <span>Sign In to Start CBT</span>
-              </Link>
-            ) : availability && availability.totalSelectable === 0 ? (
-              <button
-                type="button"
-                disabled
-                className="rounded-full bg-stone-200 px-6 py-3 text-sm font-bold text-stone-500 cursor-not-allowed"
-              >
-                No Mapped MCQs Available
-              </button>
-            ) : availability?.insufficientWarning ? (
-              <button
-                type="button"
-                disabled={starting}
-                onClick={() => handleStartExam(true)}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors disabled:opacity-60"
-              >
-                <Play className="h-4 w-4" />
-                <span>
-                  {starting
-                    ? 'Starting CBT...'
-                    : `Start with ${availability.totalSelectable} Available MCQs`}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={starting || !availability}
-                onClick={() => handleStartExam(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors disabled:opacity-60"
-              >
-                <Play className="h-4 w-4" />
-                <span>{starting ? 'Starting CBT...' : 'Start NSCT 2027 CBT'}</span>
-              </button>
-            )}
-          </div>
-        </section>
+              {!user ? (
+                <Link
+                  href="/login"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
+                >
+                  <Lock className="h-4 w-4" />
+                  <span>Sign In to Start CBT</span>
+                </Link>
+              ) : availability && availability.totalSelectable === 0 ? (
+                <button
+                  type="button"
+                  disabled
+                  className="w-full rounded-full bg-stone-200 px-6 py-3 text-sm font-bold text-stone-500 cursor-not-allowed"
+                >
+                  No Mapped MCQs Available
+                </button>
+              ) : availability?.insufficientWarning ? (
+                <button
+                  type="button"
+                  disabled={starting}
+                  onClick={() => handleStartExam(true)}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors disabled:opacity-60"
+                >
+                  <Play className="h-4 w-4" />
+                  <span>
+                    {starting
+                      ? 'Starting CBT...'
+                      : `Start with ${availability.totalSelectable} Available MCQs`}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={starting || !availability}
+                  onClick={() => handleStartExam(false)}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors disabled:opacity-60"
+                >
+                  <Play className="h-4 w-4" />
+                  <span>{starting ? 'Starting CBT...' : 'Start NSCT 2027 CBT'}</span>
+                </button>
+              )}
+            </div>
+          </aside>
+        </div>
       </div>
     );
   }
