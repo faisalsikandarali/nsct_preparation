@@ -1,10 +1,78 @@
 import dns from 'dns/promises';
 import nodemailer from 'nodemailer';
 
+const TYPO_DOMAIN_SUGGESTIONS: Record<string, string> = {
+  'gamil.com': 'gmail.com',
+  'gmial.com': 'gmail.com',
+  'gnail.com': 'gmail.com',
+  'gmal.com': 'gmail.com',
+  'gmail.co': 'gmail.com',
+  'gmail.cm': 'gmail.com',
+  'yaho.com': 'yahoo.com',
+  'yahooo.com': 'yahoo.com',
+  'hotmal.com': 'hotmail.com',
+  'hotmial.com': 'hotmail.com',
+  'outlok.com': 'outlook.com',
+};
+
+const DISPOSABLE_DOMAINS = new Set([
+  'mailinator.com',
+  'tempmail.com',
+  '10minutemail.com',
+  'guerrillamail.com',
+  'yopmail.com',
+  'trashmail.com',
+  'sharklasers.com',
+  'getnada.com',
+  'dispostable.com',
+  'fakeinbox.com',
+  'maildrop.cc',
+]);
+
 export function isSmtpConfigured(): boolean {
   return Boolean(
     process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim()
   );
+}
+
+export async function validateEmailForOtp(
+  email: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const parts = email.split('@');
+  if (parts.length !== 2) {
+    return { ok: false, error: 'Wrong email address format. Please enter a valid email.' };
+  }
+  const local = parts[0].trim();
+  const domain = parts[1].trim().toLowerCase();
+
+  if (!local || local.length < 2 || !domain || !domain.includes('.')) {
+    return { ok: false, error: 'Wrong email address. Please enter a valid email.' };
+  }
+
+  const suggested = TYPO_DOMAIN_SUGGESTIONS[domain];
+  if (suggested) {
+    return {
+      ok: false,
+      error: `Wrong email address (@${domain}). Did you mean ${local}@${suggested}?`,
+    };
+  }
+
+  if (DISPOSABLE_DOMAINS.has(domain)) {
+    return {
+      ok: false,
+      error: 'Temporary or disposable email addresses are not allowed. Please use your real Gmail or university email.',
+    };
+  }
+
+  const hasMx = await verifyEmailDomainHasMx(email);
+  if (!hasMx) {
+    return {
+      ok: false,
+      error: 'Wrong email address — this email domain does not exist or cannot receive emails.',
+    };
+  }
+
+  return { ok: true };
 }
 
 export async function verifyEmailDomainHasMx(email: string): Promise<boolean> {

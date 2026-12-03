@@ -72,7 +72,7 @@ import {
 import {
   isSmtpConfigured,
   sendOtpEmail,
-  verifyEmailDomainHasMx,
+  validateEmailForOtp,
 } from '../services/emailService';
 import {
   AUTH_COOKIE_NAME,
@@ -547,11 +547,9 @@ export async function signup(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  const hasMx = await verifyEmailDomainHasMx(normalizedEmail);
-  if (!hasMx) {
-    res.status(400).json({
-      error: 'This email domain does not appear to accept emails. Please enter a real email address.',
-    });
+  const emailCheck = await validateEmailForOtp(normalizedEmail);
+  if (!emailCheck.ok) {
+    res.status(400).json({ error: emailCheck.error });
     return;
   }
 
