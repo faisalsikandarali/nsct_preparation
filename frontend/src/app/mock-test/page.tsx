@@ -383,24 +383,53 @@ function MockTestCbtWorkspace() {
         )}
 
         {/* Left + Right Single-Screen Workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left: Step 1 — Select BS Programme */}
-          <section className="lg:col-span-7 space-y-3">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left: Step 1 — Big BS Programme Dropdown + Selected Programme Card */}
+          <section className="lg:col-span-7 rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 space-y-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1C1917]">
+                <h2 className="font-heading text-xl font-bold text-[#1C1917]">
                   1. Select Your BS Programme (Section II — 25%)
                 </h2>
-                <p className="text-xs text-stone-600">
-                  Strictly isolated to your programme&apos;s 3 HEC Domain Core courses.
+                <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
+                  Section II questions are strictly isolated to your selected programme&apos;s 3 HEC Domain Core courses.
                 </p>
               </div>
-              <span className="font-mono text-[11px] font-bold text-[#EA580C]">
+              <span className="rounded-full bg-[#FFEDD5] px-3 py-1 font-mono text-xs font-bold text-[#9A3412]">
                 10 Programmes
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* Large Programme Selector Dropdown */}
+            <div className="space-y-2">
+              <label
+                htmlFor="mock-programme-select"
+                className="block text-xs font-bold uppercase tracking-wider text-stone-500"
+              >
+                Choose Your Degree Programme
+              </label>
+              <div className="relative">
+                <GraduationCap className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#EA580C]" />
+                <select
+                  id="mock-programme-select"
+                  value={selectedCode}
+                  onChange={(e) => setSelectedCode(e.target.value)}
+                  className="w-full appearance-none rounded-2xl border-2 border-[#E7E0D6] bg-[#FAF6F0] pl-12 pr-10 py-3.5 font-heading text-base sm:text-lg font-bold text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors cursor-pointer"
+                >
+                  {BS_PROGRAMMES_2027.map((prog) => (
+                    <option key={prog.code} value={prog.code}>
+                      BS {prog.name} ({prog.code}) — 3 Domain Core Courses
+                    </option>
+                  ))}
+                </select>
+                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-500">
+                  ▼
+                </span>
+              </div>
+            </div>
+
+            {/* Quick-Select Programme Pills */}
+            <div className="flex flex-wrap gap-1.5">
               {BS_PROGRAMMES_2027.map((prog) => {
                 const active = prog.code === selectedCode;
                 return (
@@ -409,39 +438,51 @@ function MockTestCbtWorkspace() {
                     type="button"
                     onClick={() => setSelectedCode(prog.code)}
                     className={cn(
-                      'text-left rounded-[14px] border p-3 transition-all space-y-1.5',
+                      'rounded-full px-3 py-1 font-mono text-xs font-bold border transition-colors',
                       active
-                        ? 'border-[#EA580C] bg-[#FFEDD5]/40 shadow-sm ring-1 ring-[#EA580C]'
-                        : 'border-[#E7E0D6] bg-white hover:border-[#EA580C]/60'
+                        ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                        : 'bg-[#FAF6F0] text-stone-700 border-[#E7E0D6] hover:border-[#EA580C]/60'
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-heading text-sm font-bold text-[#1C1917] truncate">
-                        <GraduationCap className="h-3.5 w-3.5 text-[#EA580C] shrink-0" />
-                        <span className="truncate">BS {prog.name}</span>
-                      </span>
-                      <span
-                        className={cn(
-                          'rounded-full px-2 py-0.5 font-mono text-[10px] font-bold shrink-0',
-                          active
-                            ? 'bg-[#EA580C] text-white'
-                            : 'bg-[#FAF6F0] text-stone-700 border border-[#E7E0D6]'
-                        )}
-                      >
-                        {prog.code}
-                      </span>
-                    </div>
-                    <ul className="space-y-0.5">
-                      {prog.courses.map((c) => (
-                        <li key={c.name} className="text-[11px] text-stone-600 flex items-center gap-1.5 leading-tight">
-                          <span className="h-1 w-1 rounded-full bg-[#0D9488] shrink-0" />
-                          <span className="truncate">{c.name}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    {prog.code}
                   </button>
                 );
               })}
+            </div>
+
+            {/* Spacious Selected Programme Preview Card */}
+            <div className="rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0]/75 p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2 border-b border-[#E7E0D6] pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#EA580C] text-white font-mono text-xs font-bold">
+                    {selectedProgramme.code}
+                  </span>
+                  <div>
+                    <p className="font-heading text-base sm:text-lg font-bold text-[#1C1917]">
+                      BS {selectedProgramme.name}
+                    </p>
+                    <p className="text-[11px] text-stone-500">
+                      Section II · 25% of Part A · 3 Official HEC Domain Core Courses
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {selectedProgramme.courses.map((c, idx) => (
+                  <div
+                    key={c.name}
+                    className="rounded-xl border border-[#E7E0D6] bg-white p-3 space-y-1"
+                  >
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0D9488]">
+                      Domain #{idx + 1}
+                    </span>
+                    <p className="text-xs sm:text-sm font-bold text-[#1C1917] leading-snug">
+                      {c.name}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
 
