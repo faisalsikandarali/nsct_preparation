@@ -1,6 +1,7 @@
 import { RowDataPacket } from 'mysql2/promise';
 import { getDbStatus, getPool } from '../db/mysql';
 import { localStore } from './localStore';
+import { enrichMcqWithMapping } from '../models/mcqMapping';
 import {
   AdItem,
   AdPlacement,
@@ -15,6 +16,8 @@ import {
   BlogPost,
   ContactSubmission,
   LeaderboardEntry,
+  LearningLastVisited,
+  LearningProgressRecord,
   PolicySection,
   PublicUser,
   SitePageDoc,
@@ -73,7 +76,7 @@ function mapCategoryRow(row: RowDataPacket): SubjectArea & { liveMcqCount?: numb
 }
 
 function mapMcqRow(row: RowDataPacket): MCQItem {
-  return {
+  return enrichMcqWithMapping({
     id: String(row.id),
     areaId: String(row.area_id),
     areaName: String(row.area_name),
@@ -88,7 +91,15 @@ function mapMcqRow(row: RowDataPacket): MCQItem {
     ],
     correctLabel: row.correct_label as 'A' | 'B' | 'C' | 'D',
     explanation: String(row.explanation),
-  };
+    ...(row.course_id ? { courseId: String(row.course_id) } : {}),
+    ...(row.topic_id ? { topicId: String(row.topic_id) } : {}),
+    ...(row.cognitive_level
+      ? { cognitiveLevel: String(row.cognitive_level) as MCQItem['cognitiveLevel'] }
+      : {}),
+    ...(row.graduate_attribute
+      ? { graduateAttribute: String(row.graduate_attribute) as MCQItem['graduateAttribute'] }
+      : {}),
+  });
 }
 
 function mapAdRow(row: RowDataPacket): AdItem {
@@ -327,6 +338,8 @@ export async function deleteCategoryById(id: string): Promise<boolean> {
 export async function listMcqs(filters?: {
   area?: string;
   difficulty?: string;
+  courseId?: string;
+  topicId?: string;
 }): Promise<MCQItem[]> {
   if (!useMysql()) return localStore.listMcqs(filters);
   const clauses: string[] = [];
@@ -346,7 +359,14 @@ export async function listMcqs(filters?: {
     `SELECT * FROM mcqs ${whereSql} ORDER BY created_at DESC`,
     params
   );
-  return rows.map(mapMcqRow);
+  let items = rows.map(mapMcqRow);
+  if (filters?.courseId && filters.courseId !== 'all') {
+    items = items.filter((q) => q.courseId === filters.courseId);
+  }
+  if (filters?.topicId) {
+    items = items.filter((q) => q.topicId === filters.topicId);
+  }
+  return items;
 }
 
 export async function findMcqsByIds(ids: string[]): Promise<MCQItem[]> {
@@ -369,10 +389,11 @@ export async function insertMcqsBulk(items: MCQItem[]): Promise<void> {
   const conn = await getPool().getConnection();
   try {
     await conn.beginTransaction();
-    for (const q of items) {
+    for (const rawQ of items) {
+      const q = enrichMcqWithMapping(rawQ);
       await conn.execute(
-        `INSERT INTO mcqs (id, area_id, area_name, topic, difficulty, question, option_a, option_b, option_c, option_d, correct_label, explanation, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO mcqs (id, area_id, area_name, topic, difficulty, question, option_a, option_b, option_c, option_d, correct_label, explanation, course_id, topic_id, cognitive_level, graduate_attribute, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           q.id,
           q.areaId,
@@ -386,6 +407,10 @@ export async function insertMcqsBulk(items: MCQItem[]): Promise<void> {
           q.options[3].text,
           q.correctLabel,
           q.explanation,
+          q.courseId ?? null,
+          q.topicId ?? null,
+          q.cognitiveLevel ?? null,
+          q.graduateAttribute ?? null,
           now,
         ]
       );
@@ -909,4 +934,105 @@ export async function upsertSitePage(doc: SitePageDoc): Promise<SitePageDoc> {
     [doc.slug, doc.title, doc.subtitle, JSON.stringify(doc.sections), new Date(doc.updatedAt)]
   );
   return doc;
+}
+
+function parseStringArrayJson(val: unknown): string[] {
+  if (Array.isArray(val)) return val.map(String);
+  if (typeof val === 'string') {
+    try {
+      const parsed = JSON.parse(val);
+      return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+function parseLastVisitedJson(val: unknown): LearningLastVisited | undefined {
+  if (!val) return undefined;
+  const obj =
+    typeof val === 'string'
+      ? (() => {
+          try {
+            return JSON.parse(val);
+          } catch {
+            return null;
+          }
+        })()
+      : val;
+  if (!obj || typeof obj !== 'object') return undefined;
+  const rec = obj as Record<string, unknown>;
+  if (
+    typeof rec.courseId === 'string' &&
+    typeof rec.courseName === 'string' &&
+    typeof rec.topicSlug === 'string' &&
+    typeof rec.topicTitle === 'string'
+  ) {
+    return {
+      courseId: rec.courseId,
+      courseName: rec.courseName,
+      topicSlug: rec.topicSlug,
+      topicTitle: rec.topicTitle,
+      visitedAt:
+        typeof rec.visitedAt === 'string' ? rec.visitedAt : new Date().toISOString(),
+    };
+  }
+  return undefined;
+}
+
+export async function getLearningProgressByUserId(
+  userId: string
+): Promise<LearningProgressRecord> {
+  if (!useMysql()) return localStore.getLearningProgress(userId);
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    'SELECT * FROM user_learning_progress WHERE user_id = ? LIMIT 1',
+    [userId]
+  );
+  if (!rows[0]) {
+    return {
+      completedLessons: [],
+      inProgressLessons: [],
+      bookmarkedLessons: [],
+      updatedAt: new Date(0).toISOString(),
+    };
+  }
+  const r = rows[0];
+  return {
+    completedLessons: parseStringArrayJson(r.completed_lessons_json),
+    inProgressLessons: parseStringArrayJson(r.in_progress_lessons_json),
+    bookmarkedLessons: parseStringArrayJson(r.bookmarked_lessons_json),
+    lastVisited: parseLastVisitedJson(r.last_visited_json),
+    updatedAt: new Date(r.updated_at).toISOString(),
+  };
+}
+
+export async function upsertLearningProgressByUserId(
+  userId: string,
+  record: LearningProgressRecord
+): Promise<LearningProgressRecord> {
+  if (!useMysql()) return localStore.upsertLearningProgress(userId, record);
+  const updatedAt = new Date(record.updatedAt || Date.now());
+  await getPool().execute(
+    `INSERT INTO user_learning_progress (user_id, completed_lessons_json, in_progress_lessons_json, bookmarked_lessons_json, last_visited_json, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       completed_lessons_json = VALUES(completed_lessons_json),
+       in_progress_lessons_json = VALUES(in_progress_lessons_json),
+       bookmarked_lessons_json = VALUES(bookmarked_lessons_json),
+       last_visited_json = VALUES(last_visited_json),
+       updated_at = VALUES(updated_at)`,
+    [
+      userId,
+      JSON.stringify(record.completedLessons),
+      JSON.stringify(record.inProgressLessons),
+      JSON.stringify(record.bookmarkedLessons),
+      record.lastVisited ? JSON.stringify(record.lastVisited) : null,
+      updatedAt,
+    ]
+  );
+  return {
+    ...record,
+    updatedAt: updatedAt.toISOString(),
+  };
 }

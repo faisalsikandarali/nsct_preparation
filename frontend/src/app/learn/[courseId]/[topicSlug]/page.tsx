@@ -296,15 +296,13 @@ export default function LessonDetailPage({
           )}
         </div>
 
-        {course.practiceAreaId && (
-          <Link
-            href={`/practice?area=${course.practiceAreaId}`}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
-          >
-            <span>Practice MCQs</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        )}
+        <Link
+          href={`/practice?area=${encodeURIComponent(course.practiceAreaId || 'all')}&courseId=${encodeURIComponent(course.id)}&topicId=${encodeURIComponent(lesson.slug)}&topicTitle=${encodeURIComponent(lesson.title)}`}
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
+        >
+          <span>Practice Topic MCQs</span>
+          <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
     </div>
   );

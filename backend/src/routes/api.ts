@@ -15,6 +15,7 @@ import {
   getActiveAds,
   getAdminOverview,
   getDashboard,
+  getLearningProgress,
   getMe,
   getPublicBlogBySlug,
   getPublicBlogs,
@@ -25,6 +26,7 @@ import {
   getSyllabus,
   login,
   logout,
+  saveLearningProgress,
   signup,
   submitAttempt,
   submitContact,
@@ -65,6 +67,8 @@ router.get('/v1/auth/me', asyncHandler(authenticate), asyncHandler(getMe));
 // Protected student/user routes (authentication + per-user isolation)
 router.post('/v1/attempts', asyncHandler(authenticate), asyncHandler(submitAttempt));
 router.get('/v1/dashboard', asyncHandler(authenticate), asyncHandler(getDashboard));
+router.get('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(getLearningProgress));
+router.put('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(saveLearningProgress));
 
 // Protected admin-only routes (RBAC)
 router.get('/v1/admin/overview', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminOverview));

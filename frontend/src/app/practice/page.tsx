@@ -42,8 +42,15 @@ interface PracticeDraft {
   secondsElapsed: number;
 }
 
-function getDraftKey(userId: string, mode: string, areaId: string, difficulty: string): string {
-  return `nsctprep_practice_draft_${userId}_${mode}_${areaId}_${difficulty}`;
+function getDraftKey(
+  userId: string,
+  mode: string,
+  areaId: string,
+  difficulty: string,
+  courseId = '',
+  topicId = ''
+): string {
+  return `nsctprep_practice_draft_${userId}_${mode}_${areaId}_${difficulty}_${courseId}_${topicId}`;
 }
 
 function formatClock(totalSeconds: number): string {
@@ -56,6 +63,9 @@ function PracticeWorkspace() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlArea = searchParams.get('area') || 'all';
+  const urlCourseId = searchParams.get('courseId') || '';
+  const urlTopicId = searchParams.get('topicId') || '';
+  const urlTopicTitle = searchParams.get('topicTitle') || '';
   const urlSegment = Math.max(1, Number(searchParams.get('segment')) || 1);
   const urlLimit = Math.min(100, Math.max(1, Number(searchParams.get('limit')) || PRACTICE_SEGMENT_SIZE));
   const { user, loading: authLoading } = useAuth();
@@ -63,6 +73,9 @@ function PracticeWorkspace() {
   const [categories, setCategories] = useState<SubjectArea[]>(SUBJECT_AREAS);
   const [mode, setMode] = useState<'practice' | 'mock'>('practice');
   const [areaId, setAreaId] = useState<string>(urlArea);
+  const [courseIdFilter, setCourseIdFilter] = useState<string>(urlCourseId);
+  const [topicIdFilter, setTopicIdFilter] = useState<string>(urlTopicId);
+  const [topicTitleFilter, setTopicTitleFilter] = useState<string>(urlTopicTitle);
   const [difficulty, setDifficulty] = useState<Difficulty | 'All'>('All');
   const [segmentNumber, setSegmentNumber] = useState<number>(urlSegment);
   const [segmentSize] = useState<number>(urlLimit);
@@ -106,8 +119,11 @@ function PracticeWorkspace() {
 
   useEffect(() => {
     setAreaId(urlArea);
+    setCourseIdFilter(urlCourseId);
+    setTopicIdFilter(urlTopicId);
+    setTopicTitleFilter(urlTopicTitle);
     setSegmentNumber(urlSegment);
-  }, [urlArea, urlSegment]);
+  }, [urlArea, urlCourseId, urlTopicId, urlTopicTitle, urlSegment]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -129,7 +145,9 @@ function PracticeWorkspace() {
 
     if (user && forceFresh && typeof window !== 'undefined') {
       try {
-        localStorage.removeItem(getDraftKey(user.id, nextMode, nextArea, nextDiff));
+        localStorage.removeItem(
+          getDraftKey(user.id, nextMode, nextArea, nextDiff, courseIdFilter, topicIdFilter)
+        );
       } catch {
         // ignore storage errors
       }
@@ -137,7 +155,9 @@ function PracticeWorkspace() {
 
     if (user && !includeSeen && !forceFresh && typeof window !== 'undefined') {
       try {
-        const raw = localStorage.getItem(getDraftKey(user.id, nextMode, nextArea, nextDiff));
+        const raw = localStorage.getItem(
+          getDraftKey(user.id, nextMode, nextArea, nextDiff, courseIdFilter, topicIdFilter)
+        );
         if (raw) {
           const draft = JSON.parse(raw) as PracticeDraft;
           if (Array.isArray(draft.questions) && draft.questions.length > 0) {
@@ -173,6 +193,8 @@ function PracticeWorkspace() {
       const res = await fetchQuestionSegment({
         mode: nextMode,
         area: nextMode === 'mock' ? 'all' : nextArea,
+        ...(nextMode !== 'mock' && courseIdFilter ? { courseId: courseIdFilter } : {}),
+        ...(nextMode !== 'mock' && topicIdFilter ? { topicId: topicIdFilter } : {}),
         difficulty: nextDiff,
         limit: effectiveLimit,
         offset: 0,
@@ -202,7 +224,7 @@ function PracticeWorkspace() {
       loadSession(mode, areaId, difficulty, segmentNumber);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authLoading, user, mode, areaId, difficulty, segmentNumber]);
+  }, [authLoading, user, mode, areaId, difficulty, segmentNumber, courseIdFilter, topicIdFilter]);
 
   useEffect(() => {
     if (!user || loading || submitted || questions.length === 0 || typeof window === 'undefined') {
@@ -222,7 +244,7 @@ function PracticeWorkspace() {
         secondsElapsed,
       };
       localStorage.setItem(
-        getDraftKey(user.id, mode, areaId, difficulty),
+        getDraftKey(user.id, mode, areaId, difficulty, courseIdFilter, topicIdFilter),
         JSON.stringify(draft)
       );
     } catch {
@@ -245,6 +267,8 @@ function PracticeWorkspace() {
     mode,
     areaId,
     difficulty,
+    courseIdFilter,
+    topicIdFilter,
   ]);
 
   useEffect(() => {
@@ -579,6 +603,27 @@ function PracticeWorkspace() {
         )}
     </div>
 
+      {mode === 'practice' && (topicIdFilter || courseIdFilter) && (
+        <div className="rounded-[18px] border border-orange-200 bg-[#FFEDD5]/60 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm text-[#9A3412]">
+            <span className="font-bold">Lesson Topic Filter:</span>{' '}
+            <span>{topicTitleFilter || topicIdFilter || courseIdFilter}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setCourseIdFilter('');
+              setTopicIdFilter('');
+              setTopicTitleFilter('');
+              router.replace(areaId && areaId !== 'all' ? `/practice?area=${encodeURIComponent(areaId)}` : '/practice');
+            }}
+            className="rounded-full bg-white border border-orange-300 px-3.5 py-1.5 text-xs font-bold text-[#9A3412] hover:bg-[#EA580C] hover:text-white transition-colors"
+          >
+            Practice Full Subject Area
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-12 text-center text-sm text-stone-500">
           Loading questions...
@@ -593,7 +638,9 @@ function PracticeWorkspace() {
           <p className="text-sm text-stone-600">
             {allCompleted
               ? 'You have already attempted every MCQ currently uploaded for this filter. New MCQs added by Admin will appear here automatically.'
-              : 'Try switching difficulty to "All Difficulties" or picking another subject area.'}
+              : topicIdFilter
+                ? 'No MCQs in the question bank are mapped to this specific lesson topic yet. You can practice all MCQs in this subject area instead.'
+                : 'Try switching difficulty to "All Difficulties" or picking another subject area.'}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             {allCompleted ? (

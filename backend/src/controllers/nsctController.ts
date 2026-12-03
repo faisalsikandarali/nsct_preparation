@@ -31,6 +31,7 @@ import {
   findCategoryByIdOrSlug,
   findMcqsByIds,
   findUserByEmail,
+  getLearningProgressByUserId,
   getSitePageBySlug,
   getUserAreaProgressMap,
   getUserSeenMcqIds,
@@ -54,6 +55,7 @@ import {
   updateUserLoginFailure,
   updateUserPasswordById,
   updateUserRoleById,
+  upsertLearningProgressByUserId,
   upsertRankingRecord,
   upsertSitePage,
 } from '../repositories/nsctRepository';
@@ -170,12 +172,14 @@ function shuffleArray<T>(items: T[]): T[] {
 export async function getQuestions(req: Request, res: Response): Promise<void> {
   const area = typeof req.query.area === 'string' ? req.query.area.trim() : '';
   const difficulty = typeof req.query.difficulty === 'string' ? req.query.difficulty.trim() : '';
+  const courseId = typeof req.query.courseId === 'string' ? req.query.courseId.trim() : '';
+  const topicId = typeof req.query.topicId === 'string' ? req.query.topicId.trim() : '';
   const mode = typeof req.query.mode === 'string' ? req.query.mode.trim() : 'practice';
   const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
   const includeSeen = req.query.includeSeen === 'true';
 
   const [pool, categories, seenIds, userProgress] = await Promise.all([
-    listMcqs({ area, difficulty }),
+    listMcqs({ area, difficulty, courseId, topicId }),
     listCategories(false),
     req.authUser && !includeSeen ? getUserSeenMcqIds(req.authUser.id) : Promise.resolve(new Set<string>()),
     req.authUser
@@ -638,6 +642,90 @@ export function getMe(req: Request, res: Response): void {
     return;
   }
   res.json({ user: req.authUser });
+}
+
+function sanitizeLessonKeys(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  const seen = new Set<string>();
+  for (const item of input) {
+    if (typeof item !== 'string') continue;
+    const trimmed = item.trim();
+    if (!trimmed || trimmed.length > 160) continue;
+    seen.add(trimmed);
+    if (seen.size >= 500) break;
+  }
+  return Array.from(seen);
+}
+
+export async function getLearningProgress(req: Request, res: Response): Promise<void> {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  const progress = await getLearningProgressByUserId(req.authUser.id);
+  res.json({ progress });
+}
+
+export async function saveLearningProgress(req: Request, res: Response): Promise<void> {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+
+  const body = (req.body ?? {}) as {
+    completedLessons?: unknown;
+    inProgressLessons?: unknown;
+    bookmarkedLessons?: unknown;
+    lastVisited?: unknown;
+  };
+
+  const completedLessons = sanitizeLessonKeys(body.completedLessons);
+  const completedSet = new Set(completedLessons);
+  const inProgressLessons = sanitizeLessonKeys(body.inProgressLessons).filter(
+    (k) => !completedSet.has(k)
+  );
+  const bookmarkedLessons = sanitizeLessonKeys(body.bookmarkedLessons);
+
+  let lastVisited:
+    | {
+        courseId: string;
+        courseName: string;
+        topicSlug: string;
+        topicTitle: string;
+        visitedAt: string;
+      }
+    | undefined;
+
+  if (body.lastVisited && typeof body.lastVisited === 'object' && !Array.isArray(body.lastVisited)) {
+    const lv = body.lastVisited as Record<string, unknown>;
+    if (
+      typeof lv.courseId === 'string' &&
+      typeof lv.courseName === 'string' &&
+      typeof lv.topicSlug === 'string' &&
+      typeof lv.topicTitle === 'string'
+    ) {
+      lastVisited = {
+        courseId: lv.courseId.trim().slice(0, 100),
+        courseName: lv.courseName.trim().slice(0, 140),
+        topicSlug: lv.topicSlug.trim().slice(0, 120),
+        topicTitle: lv.topicTitle.trim().slice(0, 180),
+        visitedAt:
+          typeof lv.visitedAt === 'string' && !Number.isNaN(Date.parse(lv.visitedAt))
+            ? lv.visitedAt
+            : new Date().toISOString(),
+      };
+    }
+  }
+
+  const saved = await upsertLearningProgressByUserId(req.authUser.id, {
+    completedLessons,
+    inProgressLessons,
+    bookmarkedLessons,
+    ...(lastVisited ? { lastVisited } : {}),
+    updatedAt: new Date().toISOString(),
+  });
+
+  res.json({ progress: saved });
 }
 
 // ==========================================

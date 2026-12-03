@@ -96,6 +96,22 @@ export interface SitePageDoc {
   updatedAt: string;
 }
 
+export interface LearningLastVisited {
+  courseId: string;
+  courseName: string;
+  topicSlug: string;
+  topicTitle: string;
+  visitedAt: string;
+}
+
+export interface LearningProgressRecord {
+  completedLessons: string[];
+  inProgressLessons: string[];
+  bookmarkedLessons: string[];
+  lastVisited?: LearningLastVisited;
+  updatedAt: string;
+}
+
 export function buildDefaultSeedBlogs(): BlogPost[] {
   const now = new Date().toISOString();
   return [

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { enrichMcqWithMapping } from '../models/mcqMapping';
 import { AdItem, MCQItem, SAMPLE_MCQS, SUBJECT_AREAS, SubjectArea } from '../models/nsctData';
 import {
   AreaStats,
@@ -7,6 +8,7 @@ import {
   BlogPost,
   ContactSubmission,
   LeaderboardEntry,
+  LearningProgressRecord,
   PublicUser,
   SitePageDoc,
   UserRecord,
@@ -21,6 +23,7 @@ interface LocalDatabase {
   attemptsByUser: Record<string, AttemptRecord[]>;
   areaProgressByUser: Record<string, Record<string, AreaStats>>;
   seenMcqIdsByUser?: Record<string, string[]>;
+  learningProgressByUser?: Record<string, LearningProgressRecord>;
   leaderboard: LeaderboardEntry[];
   categories: SubjectArea[];
   mcqs: MCQItem[];
@@ -220,8 +223,13 @@ export const localStore = {
     saveLocalDb();
     return true;
   },
-  listMcqs(filters?: { area?: string; difficulty?: string }): MCQItem[] {
-    let list = [...loadLocalDb().mcqs];
+  listMcqs(filters?: {
+    area?: string;
+    difficulty?: string;
+    courseId?: string;
+    topicId?: string;
+  }): MCQItem[] {
+    let list = loadLocalDb().mcqs.map(enrichMcqWithMapping);
     if (filters?.area && filters.area !== 'all') {
       list = list.filter((q) => q.areaId === filters.area);
     }
@@ -229,6 +237,12 @@ export const localStore = {
       list = list.filter(
         (q) => q.difficulty.toLowerCase() === filters.difficulty!.toLowerCase()
       );
+    }
+    if (filters?.courseId && filters.courseId !== 'all') {
+      list = list.filter((q) => q.courseId === filters.courseId);
+    }
+    if (filters?.topicId) {
+      list = list.filter((q) => q.topicId === filters.topicId);
     }
     return list;
   },
@@ -457,5 +471,27 @@ export const localStore = {
     db.sitePages = { ...(db.sitePages ?? {}), [doc.slug]: doc };
     saveLocalDb();
     return doc;
+  },
+  getLearningProgress(userId: string): LearningProgressRecord {
+    const existing = loadLocalDb().learningProgressByUser?.[userId];
+    if (existing) return existing;
+    return {
+      completedLessons: [],
+      inProgressLessons: [],
+      bookmarkedLessons: [],
+      updatedAt: new Date(0).toISOString(),
+    };
+  },
+  upsertLearningProgress(
+    userId: string,
+    record: LearningProgressRecord
+  ): LearningProgressRecord {
+    const db = loadLocalDb();
+    if (!db.learningProgressByUser) {
+      db.learningProgressByUser = {};
+    }
+    db.learningProgressByUser[userId] = record;
+    saveLocalDb();
+    return record;
   },
 };

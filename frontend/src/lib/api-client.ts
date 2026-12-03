@@ -143,6 +143,8 @@ export interface QuestionSegmentResponse {
 
 export async function fetchQuestionSegment(params?: {
   area?: string;
+  courseId?: string;
+  topicId?: string;
   difficulty?: Difficulty | 'All';
   mode?: 'practice' | 'mock';
   limit?: number;
@@ -154,6 +156,8 @@ export async function fetchQuestionSegment(params?: {
   try {
     const qs = new URLSearchParams();
     if (params?.area) qs.set('area', params.area);
+    if (params?.courseId) qs.set('courseId', params.courseId);
+    if (params?.topicId) qs.set('topicId', params.topicId);
     if (params?.difficulty) qs.set('difficulty', params.difficulty);
     if (params?.mode) qs.set('mode', params.mode);
     if (params?.includeSeen) qs.set('includeSeen', 'true');
@@ -505,6 +509,33 @@ export async function adminSaveSitePage(
   payload: { title: string; subtitle: string; sections: PolicySection[] }
 ): Promise<{ ok: boolean; page: SitePageDoc }> {
   return requestJson(`/v1/admin/pages/${encodeURIComponent(slug)}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface LearnProgressPayload {
+  completedLessons: string[];
+  inProgressLessons: string[];
+  bookmarkedLessons: string[];
+  lastVisited?: {
+    courseId: string;
+    courseName: string;
+    topicSlug: string;
+    topicTitle: string;
+    visitedAt: string;
+  };
+  updatedAt?: string;
+}
+
+export async function fetchLearningProgress(): Promise<{ progress: LearnProgressPayload }> {
+  return requestJson('/v1/learn/progress');
+}
+
+export async function saveLearningProgress(
+  payload: LearnProgressPayload
+): Promise<{ progress: LearnProgressPayload }> {
+  return requestJson('/v1/learn/progress', {
     method: 'PUT',
     body: JSON.stringify(payload),
   });

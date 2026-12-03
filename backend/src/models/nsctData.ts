@@ -25,6 +25,10 @@ export interface MCQItem {
   }[];
   correctLabel: 'A' | 'B' | 'C' | 'D';
   explanation: string;
+  courseId?: string;
+  topicId?: string;
+  cognitiveLevel?: 'Understand' | 'Apply' | 'Analyze' | 'Evaluate';
+  graduateAttribute?: 'GA2' | 'GA3' | 'GA4' | 'GA5';
 }
 
 export const SUBJECT_AREAS: SubjectArea[] = [

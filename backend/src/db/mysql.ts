@@ -1,4 +1,5 @@
 import mysql, { Pool } from 'mysql2/promise';
+import { enrichMcqWithMapping } from '../models/mcqMapping';
 import { SAMPLE_MCQS, SUBJECT_AREAS } from '../models/nsctData';
 import { buildDefaultPrivacyPage, buildDefaultSeedBlogs } from '../models/userStore';
 import { hashPassword } from '../utils/security';
@@ -76,7 +77,12 @@ const DDL_STATEMENTS = [
     option_d TEXT NOT NULL,
     correct_label ENUM('A', 'B', 'C', 'D') NOT NULL,
     explanation TEXT NOT NULL,
+    course_id VARCHAR(80) NULL,
+    topic_id VARCHAR(120) NULL,
+    cognitive_level VARCHAR(24) NULL,
+    graduate_attribute VARCHAR(16) NULL,
     created_at DATETIME(3) NOT NULL,
+    INDEX idx_mcqs_course_topic (course_id, topic_id),
     CONSTRAINT fk_mcqs_category FOREIGN KEY (area_id) REFERENCES categories(id) ON DELETE CASCADE
   ) ENGINE=InnoDB`,
   `CREATE TABLE IF NOT EXISTS attempts (
@@ -171,6 +177,15 @@ const DDL_STATEMENTS = [
     sections_json JSON NOT NULL,
     updated_at DATETIME(3) NOT NULL
   ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS user_learning_progress (
+    user_id VARCHAR(64) PRIMARY KEY,
+    completed_lessons_json JSON NOT NULL,
+    in_progress_lessons_json JSON NOT NULL,
+    bookmarked_lessons_json JSON NOT NULL,
+    last_visited_json JSON NULL,
+    updated_at DATETIME(3) NOT NULL,
+    CONSTRAINT fk_learn_progress_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`,
 ];
 
 async function seedIfEmpty(activePool: Pool): Promise<void> {
@@ -202,10 +217,11 @@ async function seedIfEmpty(activePool: Pool): Promise<void> {
   );
   if (Number(mcqCount.cnt) === 0) {
     const now = new Date();
-    for (const q of SAMPLE_MCQS) {
+    for (const rawQ of SAMPLE_MCQS) {
+      const q = enrichMcqWithMapping(rawQ);
       await activePool.execute(
-        `INSERT INTO mcqs (id, area_id, area_name, topic, difficulty, question, option_a, option_b, option_c, option_d, correct_label, explanation, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO mcqs (id, area_id, area_name, topic, difficulty, question, option_a, option_b, option_c, option_d, correct_label, explanation, course_id, topic_id, cognitive_level, graduate_attribute, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           q.id,
           q.areaId,
@@ -219,6 +235,10 @@ async function seedIfEmpty(activePool: Pool): Promise<void> {
           q.options[3].text,
           q.correctLabel,
           q.explanation,
+          q.courseId ?? null,
+          q.topicId ?? null,
+          q.cognitiveLevel ?? null,
+          q.graduateAttribute ?? null,
           now,
         ]
       );
@@ -319,6 +339,27 @@ async function seedIfEmpty(activePool: Pool): Promise<void> {
   }
 }
 
+async function ensureMcqPhase2Columns(activePool: Pool, databaseName: string): Promise<void> {
+  const columnsToAdd: Array<{ name: string; definition: string }> = [
+    { name: 'course_id', definition: 'VARCHAR(80) NULL' },
+    { name: 'topic_id', definition: 'VARCHAR(120) NULL' },
+    { name: 'cognitive_level', definition: 'VARCHAR(24) NULL' },
+    { name: 'graduate_attribute', definition: 'VARCHAR(16) NULL' },
+  ];
+
+  for (const col of columnsToAdd) {
+    const [existing] = await activePool.query<mysql.RowDataPacket[]>(
+      `SELECT COUNT(*) AS cnt
+       FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'mcqs' AND COLUMN_NAME = ?`,
+      [databaseName, col.name]
+    );
+    if (Number(existing[0]?.cnt || 0) === 0) {
+      await activePool.query(`ALTER TABLE mcqs ADD COLUMN ${col.name} ${col.definition}`);
+    }
+  }
+}
+
 export async function initDatabase(): Promise<void> {
   const cfg = getMysqlConfig();
   try {
@@ -346,6 +387,7 @@ export async function initDatabase(): Promise<void> {
     for (const ddl of DDL_STATEMENTS) {
       await activePool.query(ddl);
     }
+    await ensureMcqPhase2Columns(activePool, cfg.database);
     await seedIfEmpty(activePool);
 
     dbConnected = true;

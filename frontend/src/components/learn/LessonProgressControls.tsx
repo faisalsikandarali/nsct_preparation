@@ -4,9 +4,11 @@ import React, { useEffect, useState } from 'react';
 import { Bookmark, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import {
+  LEARN_PROGRESS_EVENT,
   makeLessonKey,
   readLearnProgress,
   recordLessonVisit,
+  syncLearnProgressFromServer,
   toggleLessonBookmark,
   toggleLessonCompleted,
 } from '@/lib/learn-progress';
@@ -30,14 +32,25 @@ export function LessonProgressControls({
   const key = makeLessonKey(courseId, topicSlug);
 
   useEffect(() => {
-    const updated = recordLessonVisit(user?.id, {
-      courseId,
-      courseName,
-      topicSlug,
-      topicTitle,
-    });
-    setCompleted(updated.completedLessons.includes(key));
-    setBookmarked(updated.bookmarkedLessons.includes(key));
+    let active = true;
+    const syncAndRecord = async () => {
+      if (user?.id) {
+        await syncLearnProgressFromServer(user.id);
+      }
+      if (!active) return;
+      const updated = recordLessonVisit(user?.id, {
+        courseId,
+        courseName,
+        topicSlug,
+        topicTitle,
+      });
+      setCompleted(updated.completedLessons.includes(key));
+      setBookmarked(updated.bookmarkedLessons.includes(key));
+    };
+    syncAndRecord();
+    return () => {
+      active = false;
+    };
   }, [user?.id, courseId, courseName, topicSlug, topicTitle, key]);
 
   const handleToggleComplete = () => {
@@ -95,16 +108,24 @@ export function LessonStatusPill({
   const [bookmarked, setBookmarked] = useState(false);
 
   useEffect(() => {
-    const state = readLearnProgress(user?.id);
-    const key = makeLessonKey(courseId, topicSlug);
-    setBookmarked(state.bookmarkedLessons.includes(key));
-    if (state.completedLessons.includes(key)) {
-      setStatus('completed');
-    } else if (state.inProgressLessons.includes(key)) {
-      setStatus('in_progress');
-    } else {
-      setStatus('none');
+    const updateFromState = () => {
+      const state = readLearnProgress(user?.id);
+      const key = makeLessonKey(courseId, topicSlug);
+      setBookmarked(state.bookmarkedLessons.includes(key));
+      if (state.completedLessons.includes(key)) {
+        setStatus('completed');
+      } else if (state.inProgressLessons.includes(key)) {
+        setStatus('in_progress');
+      } else {
+        setStatus('none');
+      }
+    };
+    updateFromState();
+    if (user?.id) {
+      syncLearnProgressFromServer(user.id).then(updateFromState);
     }
+    window.addEventListener(LEARN_PROGRESS_EVENT, updateFromState);
+    return () => window.removeEventListener(LEARN_PROGRESS_EVENT, updateFromState);
   }, [user?.id, courseId, topicSlug]);
 
   return (

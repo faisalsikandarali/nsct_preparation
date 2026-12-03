@@ -2,7 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { makeLessonKey, readLearnProgress } from '@/lib/learn-progress';
+import {
+  LEARN_PROGRESS_EVENT,
+  makeLessonKey,
+  readLearnProgress,
+  syncLearnProgressFromServer,
+} from '@/lib/learn-progress';
 
 export function CourseProgressBar({
   courseId,
@@ -15,11 +20,19 @@ export function CourseProgressBar({
   const [completedCount, setCompletedCount] = useState(0);
 
   useEffect(() => {
-    const state = readLearnProgress(user?.id);
-    const done = lessonSlugs.filter((slug) =>
-      state.completedLessons.includes(makeLessonKey(courseId, slug))
-    ).length;
-    setCompletedCount(done);
+    const updateFromState = () => {
+      const state = readLearnProgress(user?.id);
+      const done = lessonSlugs.filter((slug) =>
+        state.completedLessons.includes(makeLessonKey(courseId, slug))
+      ).length;
+      setCompletedCount(done);
+    };
+    updateFromState();
+    if (user?.id) {
+      syncLearnProgressFromServer(user.id).then(updateFromState);
+    }
+    window.addEventListener(LEARN_PROGRESS_EVENT, updateFromState);
+    return () => window.removeEventListener(LEARN_PROGRESS_EVENT, updateFromState);
   }, [user?.id, courseId, lessonSlugs]);
 
   const total = lessonSlugs.length;

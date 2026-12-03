@@ -16,7 +16,12 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { fetchDashboard } from '@/lib/api-client';
 import { BS_PROGRAMMES_2027 } from '@/lib/nsct-2027-data';
 import { LEARNING_COURSES } from '@/lib/learn-curriculum';
-import { LearnProgressState, readLearnProgress } from '@/lib/learn-progress';
+import {
+  LEARN_PROGRESS_EVENT,
+  LearnProgressState,
+  readLearnProgress,
+  syncLearnProgressFromServer,
+} from '@/lib/learn-progress';
 import { CourseProgressBar } from '@/components/learn/CourseProgressBadge';
 import { DashboardData } from '@/types/nsct';
 
@@ -32,6 +37,12 @@ export default function LearnHubPage() {
 
   useEffect(() => {
     setProgress(readLearnProgress(user?.id));
+    if (user?.id) {
+      syncLearnProgressFromServer(user.id).then((merged) => setProgress(merged));
+    }
+    const onUpdated = () => setProgress(readLearnProgress(user?.id));
+    window.addEventListener(LEARN_PROGRESS_EVENT, onUpdated);
+    return () => window.removeEventListener(LEARN_PROGRESS_EVENT, onUpdated);
   }, [user?.id]);
 
   useEffect(() => {
