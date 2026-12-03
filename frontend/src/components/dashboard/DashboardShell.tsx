@@ -95,11 +95,11 @@ export function DashboardShell({
   };
 
   return (
-    <div className="min-h-screen flex bg-[#FAF6F0] text-[#1C1917] overflow-x-hidden">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex bg-[#FAF6F0] text-[#1C1917] overflow-x-hidden">
       {/* Desktop Left Sidebar */}
       <aside
         className={cn(
-          'hidden lg:flex flex-col border-r border-[#E7E0D6] bg-white shrink-0 transition-all duration-200 sticky top-0 h-screen',
+          'hidden lg:flex flex-col border-r border-[#E7E0D6] bg-white shrink-0 transition-all duration-200 h-screen',
           collapsed ? 'w-[76px]' : 'w-64'
         )}
       >
@@ -177,7 +177,7 @@ export function DashboardShell({
       </aside>
 
       {/* Main Column */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col lg:h-screen lg:overflow-y-auto">
         {/* Top Header (Desktop + Mobile) */}
         <header className="sticky top-0 z-30 h-[64px] sm:h-[72px] border-b border-[#E7E0D6] bg-white/95 backdrop-blur px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

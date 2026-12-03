@@ -337,9 +337,9 @@ export default function AdminDashboardPage() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#FAF6F0]">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex bg-[#FAF6F0]">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block lg:w-72 shrink-0 sticky top-0 h-screen">
+      <aside className="hidden lg:block lg:w-72 shrink-0 h-screen">
         {sidebarContent}
       </aside>
 
@@ -357,7 +357,7 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Main Workspace */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col lg:h-screen lg:overflow-y-auto">
         {/* Compact Admin Top Utility Bar (No Public Navbar) */}
         <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-[#E7E0D6] bg-white/95 backdrop-blur-md px-5 py-3.5 sm:px-8">
           <div className="flex items-center gap-3 min-w-0">
