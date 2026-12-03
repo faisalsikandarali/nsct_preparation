@@ -8,6 +8,7 @@ import {
   BookOpen,
   CheckCircle2,
   GraduationCap,
+  Lock,
   PlayCircle,
   Search,
   Sparkles,
@@ -245,15 +246,19 @@ export default function LearnHubPage() {
 
               <div className="pt-3 border-t border-[#F3ECE1] flex flex-wrap items-center justify-between gap-2">
                 <Link
-                  href={`/learn/${course.id}`}
+                  href={user ? `/learn/${course.id}` : '/login'}
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#1C1917] px-4 py-2 text-xs font-bold text-white hover:bg-[#EA580C] transition-colors"
                 >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>Open Course ({course.lessons.length} Lessons)</span>
+                  {user ? <BookOpen className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+                  <span>
+                    {user
+                      ? `Open Course (${course.lessons.length} Lessons)`
+                      : `Sign In to Open (${course.lessons.length} Lessons)`}
+                  </span>
                 </Link>
                 {course.practiceAreaId && (
                   <Link
-                    href={`/practice?area=${course.practiceAreaId}`}
+                    href={user ? `/practice?area=${course.practiceAreaId}` : '/login'}
                     className="inline-flex items-center gap-1 text-xs font-bold text-[#EA580C] hover:underline"
                   >
                     <span>Practice MCQs</span>
@@ -286,7 +291,7 @@ export default function LearnHubPage() {
           {filteredProgrammes.map((prog) => (
             <Link
               key={prog.code}
-              href={`/learn/programmes/${prog.code.toLowerCase()}`}
+              href={user ? `/learn/programmes/${prog.code.toLowerCase()}` : '/login'}
               className="rounded-[18px] border border-[#E7E0D6] bg-white p-5 shadow-sm hover:border-[#0D9488] hover:shadow-elevated transition-all flex flex-col justify-between gap-4"
             >
               <div className="space-y-2.5">
@@ -313,8 +318,8 @@ export default function LearnHubPage() {
               </div>
 
               <div className="pt-2 border-t border-[#F3ECE1] flex items-center justify-between text-xs font-bold text-[#0D9488]">
-                <span>View Domain Curriculum</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span>{user ? 'View Domain Curriculum' : 'Sign In for Domain Curriculum'}</span>
+                {user ? <ArrowRight className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
               </div>
             </Link>
           ))}
