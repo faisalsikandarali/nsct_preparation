@@ -16,7 +16,6 @@ const NAV_LINKS = [
   { href: '/mock-test', label: 'Mock Test' },
   { href: '/prompt-practice', label: 'Part B' },
   { href: '/rankings', label: 'Rankings' },
-  { href: '/dashboard', label: 'Dashboard' },
   { href: '/exam-guide', label: 'Exam Guide' },
 ];
 
@@ -25,10 +24,7 @@ export function HeaderNavigationBar() {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const visibleNavLinks = NAV_LINKS.filter((item) => {
-    if (user?.role === 'admin' && item.href === '/dashboard') return false;
-    return true;
-  });
+  const visibleNavLinks = NAV_LINKS;
 
   const handleLogout = async () => {
     await logout();
