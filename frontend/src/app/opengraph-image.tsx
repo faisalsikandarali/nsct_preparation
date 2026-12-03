@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const dynamic = 'force-dynamic';
-export const alt = 'nsctpreparation — HEC NSCT Preparation, MCQs, Weighted Mocks & Syllabus Pakistan';
+export const alt = 'NSCT Preparation | National Skill Competency Test 2027';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -39,7 +39,7 @@ export default function OpenGraphImage() {
                 width: 72,
                 height: 72,
                 borderRadius: 20,
-                background: '#EA580C',
+                background: 'linear-gradient(135deg, #EA580C 0%, #1C1917 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
