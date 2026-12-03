@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { CalendarClock } from 'lucide-react';
 
 // Official HEC NSCT 2027 January Main Sitting (Est. Jan 23, 2027 09:00 PKT / UTC+5)
-const TARGET_TIMESTAMP_MS = Date.parse('2027-01-23T09:00:00+05:00');
+const TARGET_ISO = '2027-01-23T09:00:00+05:00';
+const TARGET_TIMESTAMP_MS = Date.parse(TARGET_ISO);
 
 interface TimeRemaining {
   days: number;
@@ -44,41 +45,44 @@ export function NsctCountdownTimer() {
 
   const units = [
     { label: 'Days', value: remaining ? String(remaining.days) : '--' },
-    { label: 'Hours', value: remaining ? pad2(remaining.hours) : '--' },
-    { label: 'Mins', value: remaining ? pad2(remaining.minutes) : '--' },
-    { label: 'Secs', value: remaining ? pad2(remaining.seconds) : '--' },
+    { label: 'Hrs', value: remaining ? pad2(remaining.hours) : '--' },
+    { label: 'Min', value: remaining ? pad2(remaining.minutes) : '--' },
+    { label: 'Sec', value: remaining ? pad2(remaining.seconds) : '--' },
   ];
 
   return (
-    <div
-      className="max-w-lg rounded-2xl border border-[#E7E0D6] bg-white/95 p-3 sm:p-3.5 shadow-sm"
+    <aside
+      className="w-full rounded-[20px] border border-[#292524] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] px-4 py-3.5 text-[#FAF6F0] shadow-elevated transition-all"
       aria-label="Countdown to HEC NSCT 2027 January Main Sitting"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-        <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#1C1917]">
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold tracking-wide text-[#FAF6F0]">
           <CalendarClock className="h-3.5 w-3.5 text-[#EA580C] shrink-0" />
-          <span>NSCT 2027 Main Sitting Countdown</span>
+          <span>HEC NSCT 2027 Countdown</span>
         </div>
-        <span className="rounded-full bg-[#FFEDD5] px-2.5 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-[#9A3412]">
-          {remaining?.expired ? 'Sitting Window Active' : 'Est. Jan 23, 2027 · PKT'}
-        </span>
+        <time
+          dateTime={TARGET_ISO}
+          className="rounded-full bg-white/10 border border-white/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-teal-300"
+        >
+          {remaining?.expired ? 'Sitting Active' : 'Est. Jan 23, 2027'}
+        </time>
       </div>
 
       <div className="grid grid-cols-4 gap-2">
         {units.map((unit) => (
           <div
             key={unit.label}
-            className="rounded-xl border border-[#E7E0D6] bg-[#FAF6F0] px-2 py-2 text-center"
+            className="rounded-xl border border-white/10 bg-white/[0.06] px-1.5 py-2 text-center backdrop-blur-xs"
           >
-            <p className="font-mono text-lg sm:text-2xl font-bold tracking-tight text-[#1C1917] tabular-nums leading-none">
+            <p className="font-mono text-lg sm:text-xl font-bold tracking-tight text-white tabular-nums leading-none">
               {unit.value}
             </p>
-            <p className="mt-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-stone-300">
               {unit.label}
             </p>
           </div>
         ))}
       </div>
-    </div>
+    </aside>
   );
 }

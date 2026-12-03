@@ -120,9 +120,7 @@ export function HeroBannerValueProposition() {
               </motion.div>
             </div>
 
-            <NsctCountdownTimer />
-
-            <div className="grid grid-cols-3 gap-4 pt-4 max-w-lg border-t border-[#E7E0D6]">
+            <div className="grid grid-cols-3 gap-4 pt-5 max-w-lg border-t border-[#E7E0D6]">
               <div>
                 <p className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1917]">
                   2h 30m
@@ -144,8 +142,10 @@ export function HeroBannerValueProposition() {
             </div>
           </div>
 
-          {/* Right Live Interactive Sample MCQ Widget */}
-          <div className="lg:col-span-5">
+          {/* Right Column: Live NSCT 2027 Countdown + Interactive Sample MCQ Widget */}
+          <div className="lg:col-span-5 space-y-4">
+            <NsctCountdownTimer />
+
             <div
               key={currentMcq.id}
               className="rounded-[20px] border border-[#E7E0D6] bg-white p-6 sm:p-7 shadow-elevated anim-sx-swap"
