@@ -37,6 +37,16 @@ import {
   updateCategory,
   upsertAdminSitePage,
 } from '../controllers/nsctController';
+import {
+  getActiveMockExam,
+  getMockAttemptByIdController,
+  getMockExamAvailability,
+  getMyMockAttempts,
+  getQuestionBankAudit,
+  saveMockAttemptProgressController,
+  startMockExam,
+  submitMockAttemptController,
+} from '../controllers/mockExamController';
 import { authenticate, authLimiter, optionalAuthenticate, requireRole } from '../middleware/auth';
 
 const asyncHandler =
@@ -69,6 +79,16 @@ router.post('/v1/attempts', asyncHandler(authenticate), asyncHandler(submitAttem
 router.get('/v1/dashboard', asyncHandler(authenticate), asyncHandler(getDashboard));
 router.get('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(getLearningProgress));
 router.put('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(saveLearningProgress));
+
+// NSCT 2027 Part A CBT Mock Exam Engine
+router.get('/v1/mock-exam/availability', asyncHandler(getMockExamAvailability));
+router.get('/v1/mock-exam/audit', asyncHandler(getQuestionBankAudit));
+router.post('/v1/mock-exam/start', asyncHandler(authenticate), asyncHandler(startMockExam));
+router.get('/v1/mock-exam/active', asyncHandler(authenticate), asyncHandler(getActiveMockExam));
+router.get('/v1/mock-exam/attempts', asyncHandler(authenticate), asyncHandler(getMyMockAttempts));
+router.get('/v1/mock-exam/attempts/:id', asyncHandler(authenticate), asyncHandler(getMockAttemptByIdController));
+router.patch('/v1/mock-exam/attempts/:id', asyncHandler(authenticate), asyncHandler(saveMockAttemptProgressController));
+router.post('/v1/mock-exam/attempts/:id/submit', asyncHandler(authenticate), asyncHandler(submitMockAttemptController));
 
 // Protected admin-only routes (RBAC)
 router.get('/v1/admin/overview', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminOverview));

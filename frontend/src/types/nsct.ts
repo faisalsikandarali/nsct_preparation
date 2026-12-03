@@ -190,3 +190,161 @@ export interface AdminOverviewData {
     createdAt: string;
   }[];
 }
+
+export interface MockExamPublicQuestion {
+  id: string;
+  section: 'section1' | 'section2';
+  areaId: string;
+  courseId: string;
+  courseName: string;
+  topic: string;
+  topicId?: string;
+  difficulty: Difficulty;
+  cognitiveLevel?: MCQItem['cognitiveLevel'];
+  graduateAttribute?: MCQItem['graduateAttribute'];
+  question: string;
+  options: MCQOption[];
+}
+
+export interface MockExamActiveAttempt {
+  id: string;
+  programmeCode: string;
+  programmeName: string;
+  configLabel: string;
+  targetQuestions: number;
+  durationSeconds: number;
+  startedAt: string;
+  expiresAt: string;
+  status: 'in_progress' | 'submitted' | 'expired';
+  questions: MockExamPublicQuestion[];
+  answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
+  markedForReview: string[];
+  totalQuestions: number;
+}
+
+export interface MockSectionBreakdown {
+  section: 'section1' | 'section2';
+  label: string;
+  total: number;
+  attempted: number;
+  correct: number;
+  incorrect: number;
+  percentage: number;
+}
+
+export interface MockCourseBreakdown {
+  courseId: string;
+  courseName: string;
+  section: 'section1' | 'section2';
+  total: number;
+  attempted: number;
+  correct: number;
+  percentage: number;
+}
+
+export interface MockTopicBreakdown {
+  topic: string;
+  topicId?: string;
+  courseId: string;
+  courseName: string;
+  total: number;
+  correct: number;
+  percentage: number;
+}
+
+export interface MockQuestionResult {
+  id: string;
+  section: 'section1' | 'section2';
+  courseId: string;
+  courseName: string;
+  topic: string;
+  topicId?: string;
+  difficulty: string;
+  question: string;
+  options: MCQOption[];
+  selectedLabel: 'A' | 'B' | 'C' | 'D' | null;
+  correctLabel: 'A' | 'B' | 'C' | 'D';
+  isCorrect: boolean;
+  explanation: string;
+}
+
+export interface MockResultAnalysis {
+  disclaimer: string;
+  totalQuestions: number;
+  attemptedCount: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  percentageScore: number;
+  timeTakenSeconds: number;
+  section1: MockSectionBreakdown;
+  section2: MockSectionBreakdown;
+  courseBreakdown: MockCourseBreakdown[];
+  topicBreakdown: MockTopicBreakdown[];
+  weakAreas: MockCourseBreakdown[];
+  questionResults: MockQuestionResult[];
+}
+
+export interface MockAttemptResult {
+  id: string;
+  programmeCode: string;
+  programmeName: string;
+  configLabel: string;
+  status: 'in_progress' | 'submitted' | 'expired';
+  startedAt: string;
+  submittedAt: string | null;
+  score: number | null;
+  totalQuestions: number;
+  percentage: number | null;
+  analysis?: MockResultAnalysis;
+}
+
+export interface MockExamAvailability {
+  programme: {
+    code: string;
+    name: string;
+    appendix: string;
+    courses: { id?: string; name: string }[];
+  };
+  requestedCount: number;
+  targetSection1: number;
+  targetSection2: number;
+  availableSection1: number;
+  availableSection2: number;
+  selectedSection1: number;
+  selectedSection2: number;
+  totalSelectable: number;
+  insufficientWarning: string | null;
+}
+
+export interface MockHistoryResponse {
+  summary: {
+    totalAttempts: number;
+    bestScore: number | null;
+    latestScore: number | null;
+    averageScore: number | null;
+    improvement: number | null;
+    weakCourses: {
+      courseId: string;
+      courseName: string;
+      total: number;
+      correct: number;
+      percentage: number;
+    }[];
+  };
+  attempts: {
+    id: string;
+    programmeCode: string;
+    programmeName: string;
+    configLabel: string;
+    status: string;
+    startedAt: string;
+    submittedAt: string | null;
+    score: number | null;
+    totalQuestions: number;
+    percentage: number | null;
+    timeTakenSeconds: number;
+    section1Percentage: number;
+    section2Percentage: number;
+  }[];
+}

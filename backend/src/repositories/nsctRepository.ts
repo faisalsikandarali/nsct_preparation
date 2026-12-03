@@ -1,6 +1,7 @@
 import { RowDataPacket } from 'mysql2/promise';
 import { getDbStatus, getPool } from '../db/mysql';
 import { localStore } from './localStore';
+import { SnapshotQuestion } from '../models/nsct2027';
 import { enrichMcqWithMapping } from '../models/mcqMapping';
 import {
   AdItem,
@@ -18,6 +19,9 @@ import {
   LeaderboardEntry,
   LearningLastVisited,
   LearningProgressRecord,
+  MockAttemptStatus,
+  MockExamAttemptRecord,
+  MockResultAnalysis,
   PolicySection,
   PublicUser,
   SitePageDoc,
@@ -1035,4 +1039,158 @@ export async function upsertLearningProgressByUserId(
     ...record,
     updatedAt: updatedAt.toISOString(),
   };
+}
+
+function safeJsonParse<T>(val: unknown, fallback: T): T {
+  if (val === null || val === undefined) return fallback;
+  if (typeof val === 'string') {
+    try {
+      return JSON.parse(val) as T;
+    } catch {
+      return fallback;
+    }
+  }
+  return val as T;
+}
+
+function mapMockAttemptRow(row: RowDataPacket): MockExamAttemptRecord {
+  const status = String(row.status) as MockAttemptStatus;
+  return {
+    id: String(row.id),
+    userId: String(row.user_id),
+    programmeCode: String(row.programme_code),
+    programmeName: String(row.programme_name),
+    configLabel: String(row.config_label),
+    targetQuestions: Number(row.target_questions),
+    durationSeconds: Number(row.duration_seconds),
+    startedAt: new Date(row.started_at).toISOString(),
+    expiresAt: new Date(row.expires_at).toISOString(),
+    submittedAt: row.submitted_at ? new Date(row.submitted_at).toISOString() : null,
+    status,
+    questions: safeJsonParse<SnapshotQuestion[]>(row.snapshot_json, []),
+    answers: safeJsonParse<Record<string, 'A' | 'B' | 'C' | 'D'>>(row.answers_json, {}),
+    markedForReview: safeJsonParse<string[]>(row.marked_review_json, []),
+    score: row.score !== null ? Number(row.score) : null,
+    totalQuestions: Number(row.total_questions),
+    percentage: row.percentage !== null ? Number(row.percentage) : null,
+    analysis: row.analysis_json
+      ? safeJsonParse<MockResultAnalysis | undefined>(row.analysis_json, undefined)
+      : undefined,
+  };
+}
+
+export async function createMockAttempt(
+  record: MockExamAttemptRecord
+): Promise<MockExamAttemptRecord> {
+  if (!useMysql()) return localStore.createMockAttempt(record);
+  await getPool().execute(
+    `INSERT INTO mock_attempts (
+      id, user_id, programme_code, programme_name, config_label,
+      target_questions, duration_seconds, started_at, expires_at, submitted_at,
+      status, snapshot_json, answers_json, marked_review_json,
+      score, total_questions, percentage, analysis_json
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      record.id,
+      record.userId,
+      record.programmeCode,
+      record.programmeName,
+      record.configLabel,
+      record.targetQuestions,
+      record.durationSeconds,
+      new Date(record.startedAt),
+      new Date(record.expiresAt),
+      record.submittedAt ? new Date(record.submittedAt) : null,
+      record.status,
+      JSON.stringify(record.questions),
+      JSON.stringify(record.answers),
+      JSON.stringify(record.markedForReview),
+      record.score,
+      record.totalQuestions,
+      record.percentage,
+      record.analysis ? JSON.stringify(record.analysis) : null,
+    ]
+  );
+  return record;
+}
+
+export async function listMockAttemptsByUser(
+  userId: string
+): Promise<MockExamAttemptRecord[]> {
+  if (!useMysql()) return localStore.listMockAttemptsByUser(userId);
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    'SELECT * FROM mock_attempts WHERE user_id = ? ORDER BY started_at DESC LIMIT 50',
+    [userId]
+  );
+  return rows.map(mapMockAttemptRow);
+}
+
+export async function getMockAttemptById(
+  id: string
+): Promise<MockExamAttemptRecord | null> {
+  if (!useMysql()) return localStore.getMockAttemptById(id);
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    'SELECT * FROM mock_attempts WHERE id = ? LIMIT 1',
+    [id]
+  );
+  if (!rows[0]) return null;
+  return mapMockAttemptRow(rows[0]);
+}
+
+export async function updateMockAttemptProgress(
+  id: string,
+  userId: string,
+  answers: Record<string, 'A' | 'B' | 'C' | 'D'>,
+  markedForReview: string[]
+): Promise<MockExamAttemptRecord | null> {
+  if (!useMysql()) {
+    return localStore.updateMockAttemptProgress(id, userId, answers, markedForReview);
+  }
+  const [result] = await getPool().execute(
+    `UPDATE mock_attempts
+     SET answers_json = ?, marked_review_json = ?
+     WHERE id = ? AND user_id = ? AND status = 'in_progress'`,
+    [JSON.stringify(answers), JSON.stringify(markedForReview), id, userId]
+  );
+  const info = result as { affectedRows?: number };
+  if ((info.affectedRows ?? 0) === 0) return null;
+  return getMockAttemptById(id);
+}
+
+export async function finalizeMockAttempt(
+  id: string,
+  userId: string,
+  patch: {
+    status: 'submitted' | 'expired';
+    submittedAt: string;
+    answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
+    markedForReview: string[];
+    score: number;
+    percentage: number;
+    analysis: MockResultAnalysis;
+  }
+): Promise<MockExamAttemptRecord | null> {
+  if (!useMysql()) {
+    return localStore.finalizeMockAttempt(id, userId, patch);
+  }
+  const [result] = await getPool().execute(
+    `UPDATE mock_attempts
+     SET status = ?, submitted_at = ?, answers_json = ?, marked_review_json = ?,
+         score = ?, percentage = ?, analysis_json = ?
+     WHERE id = ? AND user_id = ? AND status = 'in_progress'`,
+    [
+      patch.status,
+      new Date(patch.submittedAt),
+      JSON.stringify(patch.answers),
+      JSON.stringify(patch.markedForReview),
+      patch.score,
+      patch.percentage,
+      JSON.stringify(patch.analysis),
+      id,
+      userId,
+    ]
+  );
+  const info = result as { affectedRows?: number };
+  if ((info.affectedRows ?? 0) === 0) return null;
+  return getMockAttemptById(id);
 }

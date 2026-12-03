@@ -1,3 +1,4 @@
+import { SnapshotQuestion } from './nsct2027';
 import { UserRole } from '../utils/security';
 
 export interface UserRecord {
@@ -110,6 +111,92 @@ export interface LearningProgressRecord {
   bookmarkedLessons: string[];
   lastVisited?: LearningLastVisited;
   updatedAt: string;
+}
+
+export type MockAttemptStatus = 'in_progress' | 'submitted' | 'expired';
+
+export interface MockSectionBreakdown {
+  section: 'section1' | 'section2';
+  label: string;
+  total: number;
+  attempted: number;
+  correct: number;
+  incorrect: number;
+  percentage: number;
+}
+
+export interface MockCourseBreakdown {
+  courseId: string;
+  courseName: string;
+  section: 'section1' | 'section2';
+  total: number;
+  attempted: number;
+  correct: number;
+  percentage: number;
+}
+
+export interface MockTopicBreakdown {
+  topic: string;
+  topicId?: string;
+  courseId: string;
+  courseName: string;
+  total: number;
+  correct: number;
+  percentage: number;
+}
+
+export interface MockQuestionResult {
+  id: string;
+  section: 'section1' | 'section2';
+  courseId: string;
+  courseName: string;
+  topic: string;
+  topicId?: string;
+  difficulty: string;
+  question: string;
+  options: { label: 'A' | 'B' | 'C' | 'D'; text: string }[];
+  selectedLabel: 'A' | 'B' | 'C' | 'D' | null;
+  correctLabel: 'A' | 'B' | 'C' | 'D';
+  isCorrect: boolean;
+  explanation: string;
+}
+
+export interface MockResultAnalysis {
+  disclaimer: string;
+  totalQuestions: number;
+  attemptedCount: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  percentageScore: number;
+  timeTakenSeconds: number;
+  section1: MockSectionBreakdown;
+  section2: MockSectionBreakdown;
+  courseBreakdown: MockCourseBreakdown[];
+  topicBreakdown: MockTopicBreakdown[];
+  weakAreas: MockCourseBreakdown[];
+  questionResults: MockQuestionResult[];
+}
+
+export interface MockExamAttemptRecord {
+  id: string;
+  userId: string;
+  programmeCode: string;
+  programmeName: string;
+  configLabel: string;
+  targetQuestions: number;
+  durationSeconds: number;
+  startedAt: string;
+  expiresAt: string;
+  submittedAt: string | null;
+  status: MockAttemptStatus;
+  questions: SnapshotQuestion[];
+  answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
+  markedForReview: string[];
+  score: number | null;
+  totalQuestions: number;
+  percentage: number | null;
+  analysis?: MockResultAnalysis;
 }
 
 export function buildDefaultSeedBlogs(): BlogPost[] {

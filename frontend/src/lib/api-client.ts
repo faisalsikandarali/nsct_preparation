@@ -8,6 +8,10 @@ import {
   DashboardData,
   Difficulty,
   MCQItem,
+  MockAttemptResult,
+  MockExamActiveAttempt,
+  MockExamAvailability,
+  MockHistoryResponse,
   PolicySection,
   RankingsResponse,
   SitePageDoc,
@@ -538,5 +542,75 @@ export async function saveLearningProgress(
   return requestJson('/v1/learn/progress', {
     method: 'PUT',
     body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchMockExamAvailability(params: {
+  programme: string;
+  count: number;
+  difficulty?: Difficulty | 'All';
+}): Promise<MockExamAvailability> {
+  const qs = new URLSearchParams({
+    programme: params.programme,
+    count: String(params.count),
+    difficulty: params.difficulty || 'All',
+  });
+  return requestJson(`/v1/mock-exam/availability?${qs.toString()}`);
+}
+
+export async function startMockExamSession(payload: {
+  programmeCode: string;
+  questionCount: number;
+  durationMinutes?: number;
+  difficulty?: Difficulty | 'All';
+  allowPartial?: boolean;
+}): Promise<{ attempt: MockExamActiveAttempt; warning: string | null }> {
+  return requestJson('/v1/mock-exam/start', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchActiveMockExamSession(): Promise<{
+  activeAttempt: MockExamActiveAttempt | null;
+  autoExpiredAttemptId?: string;
+}> {
+  return requestJson('/v1/mock-exam/active');
+}
+
+export async function fetchMyMockHistory(): Promise<MockHistoryResponse> {
+  return requestJson('/v1/mock-exam/attempts');
+}
+
+export async function fetchMockAttemptDetail(id: string): Promise<{
+  attempt: MockExamActiveAttempt | MockAttemptResult;
+}> {
+  return requestJson(`/v1/mock-exam/attempts/${encodeURIComponent(id)}`);
+}
+
+export async function saveMockAttemptProgress(
+  id: string,
+  payload: {
+    answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
+    markedForReview: string[];
+  }
+): Promise<{ ok: boolean; savedAt: string }> {
+  return requestJson(`/v1/mock-exam/attempts/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function submitMockExamAttempt(
+  id: string,
+  payload?: {
+    answers?: Record<string, 'A' | 'B' | 'C' | 'D'>;
+    markedForReview?: string[];
+    timedOut?: boolean;
+  }
+): Promise<{ alreadySubmitted: boolean; attempt: MockAttemptResult }> {
+  return requestJson(`/v1/mock-exam/attempts/${encodeURIComponent(id)}/submit`, {
+    method: 'POST',
+    body: JSON.stringify(payload ?? {}),
   });
 }

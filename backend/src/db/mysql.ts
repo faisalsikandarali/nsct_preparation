@@ -186,6 +186,28 @@ const DDL_STATEMENTS = [
     updated_at DATETIME(3) NOT NULL,
     CONSTRAINT fk_learn_progress_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS mock_attempts (
+    id VARCHAR(64) PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    programme_code VARCHAR(16) NOT NULL,
+    programme_name VARCHAR(120) NOT NULL,
+    config_label VARCHAR(120) NOT NULL,
+    target_questions INT NOT NULL,
+    duration_seconds INT NOT NULL,
+    started_at DATETIME(3) NOT NULL,
+    expires_at DATETIME(3) NOT NULL,
+    submitted_at DATETIME(3) NULL,
+    status ENUM('in_progress', 'submitted', 'expired') NOT NULL DEFAULT 'in_progress',
+    snapshot_json JSON NOT NULL,
+    answers_json JSON NOT NULL,
+    marked_review_json JSON NOT NULL,
+    score INT NULL,
+    total_questions INT NOT NULL,
+    percentage INT NULL,
+    analysis_json JSON NULL,
+    INDEX idx_mock_attempts_user_started (user_id, started_at DESC),
+    CONSTRAINT fk_mock_attempts_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`,
 ];
 
 async function seedIfEmpty(activePool: Pool): Promise<void> {

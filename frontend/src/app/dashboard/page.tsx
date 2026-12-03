@@ -4,14 +4,15 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Target, Flame, Layers, Award, Lock, PlayCircle, Mail, Send, CheckCircle2 } from 'lucide-react';
-import { ApiError, fetchDashboard, sendContactMessage } from '@/lib/api-client';
+import { ApiError, fetchDashboard, fetchMyMockHistory, sendContactMessage } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { DashboardData } from '@/types/nsct';
+import { DashboardData, MockHistoryResponse } from '@/types/nsct';
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
+  const [mockHistory, setMockHistory] = useState<MockHistoryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [supportTopic, setSupportTopic] = useState('Password Reset / Change');
@@ -34,9 +35,14 @@ export default function DashboardPage() {
     let active = true;
     setLoading(true);
     setError(null);
-    fetchDashboard()
-      .then((res) => {
-        if (active) setData(res);
+    Promise.all([
+      fetchDashboard(),
+      fetchMyMockHistory().catch(() => null),
+    ])
+      .then(([dashRes, mockRes]) => {
+        if (!active) return;
+        setData(dashRes);
+        setMockHistory(mockRes);
       })
       .catch((err) => {
         if (!active) return;
@@ -294,6 +300,133 @@ export default function DashboardPage() {
             );
           })}
         </div>
+      </div>
+
+      {/* NSCT 2027 CBT Mock Test History */}
+      <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-6 sm:p-8 space-y-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-2xl font-bold text-[#1C1917]">
+              NSCT 2027 Part A Mock History
+            </h2>
+            <p className="text-xs text-stone-500 mt-0.5">
+              Practice scores from your programme-specific CBT simulations (not official HEC results).
+            </p>
+          </div>
+          <Link
+            href="/mock-test"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-bold text-white hover:bg-[#C2410C] transition-colors"
+          >
+            <span>New CBT Mock</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
+            <p className="font-mono text-xl font-bold text-[#1C1917]">
+              {mockHistory?.summary.totalAttempts ?? 0}
+            </p>
+            <p className="text-[11px] text-stone-500">Total Mock Attempts</p>
+          </div>
+          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
+            <p className="font-mono text-xl font-bold text-[#0D9488]">
+              {mockHistory?.summary.bestScore !== null && mockHistory?.summary.bestScore !== undefined
+                ? `${mockHistory.summary.bestScore}%`
+                : '—'}
+            </p>
+            <p className="text-[11px] text-stone-500">Best Score</p>
+          </div>
+          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
+            <p className="font-mono text-xl font-bold text-[#EA580C]">
+              {mockHistory?.summary.latestScore !== null && mockHistory?.summary.latestScore !== undefined
+                ? `${mockHistory.summary.latestScore}%`
+                : '—'}
+            </p>
+            <p className="text-[11px] text-stone-500">Latest Score</p>
+          </div>
+          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
+            <p className="font-mono text-xl font-bold text-[#1C1917]">
+              {mockHistory?.summary.averageScore !== null && mockHistory?.summary.averageScore !== undefined
+                ? `${mockHistory.summary.averageScore}%`
+                : '—'}
+            </p>
+            <p className="text-[11px] text-stone-500">Average Score</p>
+          </div>
+          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5 col-span-2 sm:col-span-1">
+            <p className="font-mono text-xl font-bold text-[#1C1917]">
+              {mockHistory?.summary.improvement !== null && mockHistory?.summary.improvement !== undefined
+                ? `${mockHistory.summary.improvement >= 0 ? '+' : ''}${mockHistory.summary.improvement}%`
+                : '—'}
+            </p>
+            <p className="text-[11px] text-stone-500">Improvement</p>
+          </div>
+        </div>
+
+        {mockHistory && mockHistory.summary.weakCourses.length > 0 && (
+          <div className="rounded-xl border border-orange-200 bg-[#FFEDD5]/50 p-4 space-y-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#9A3412]">
+              Weak Courses (&lt; 60% across mocks)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {mockHistory.summary.weakCourses.map((wc) => (
+                <Link
+                  key={wc.courseId}
+                  href={`/learn/${wc.courseId}`}
+                  className="rounded-full bg-white border border-orange-200 px-3 py-1 text-xs font-semibold text-[#1C1917] hover:border-[#EA580C]"
+                >
+                  {wc.courseName} ({wc.percentage}%)
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!mockHistory || mockHistory.attempts.length === 0 ? (
+          <p className="text-sm text-stone-500">
+            No NSCT 2027 Part A CBT mock attempts recorded yet. Start a programme-specific mock test to track your Section I &amp; Section II progress.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E7E0D6] text-xs uppercase tracking-wider text-stone-400">
+                  <th className="py-3 pr-4">Programme</th>
+                  <th className="py-3 pr-4">Score</th>
+                  <th className="py-3 pr-4">Sec I / Sec II</th>
+                  <th className="py-3 pr-4">Status</th>
+                  <th className="py-3">Analysis</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F3ECE1]">
+                {mockHistory.attempts.slice(0, 8).map((att) => (
+                  <tr key={att.id}>
+                    <td className="py-3.5 pr-4 font-semibold text-[#1C1917]">
+                      BS {att.programmeName} ({att.programmeCode})
+                    </td>
+                    <td className="py-3.5 pr-4 font-mono font-bold text-[#1C1917]">
+                      {att.score ?? 0}/{att.totalQuestions} ({att.percentage ?? 0}%)
+                    </td>
+                    <td className="py-3.5 pr-4 font-mono text-xs text-stone-600">
+                      {att.section1Percentage}% · {att.section2Percentage}%
+                    </td>
+                    <td className="py-3.5 pr-4 capitalize text-xs text-stone-600">
+                      {att.status}
+                    </td>
+                    <td className="py-3.5">
+                      <Link
+                        href={`/mock-test?attemptId=${encodeURIComponent(att.id)}`}
+                        className="text-xs font-bold text-[#EA580C] hover:underline"
+                      >
+                        View Report →
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Recent Attempts Table */}

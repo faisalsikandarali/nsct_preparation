@@ -9,6 +9,8 @@ import {
   ContactSubmission,
   LeaderboardEntry,
   LearningProgressRecord,
+  MockExamAttemptRecord,
+  MockResultAnalysis,
   PublicUser,
   SitePageDoc,
   UserRecord,
@@ -24,6 +26,7 @@ interface LocalDatabase {
   areaProgressByUser: Record<string, Record<string, AreaStats>>;
   seenMcqIdsByUser?: Record<string, string[]>;
   learningProgressByUser?: Record<string, LearningProgressRecord>;
+  mockAttemptsByUser?: Record<string, MockExamAttemptRecord[]>;
   leaderboard: LeaderboardEntry[];
   categories: SubjectArea[];
   mcqs: MCQItem[];
@@ -493,5 +496,66 @@ export const localStore = {
     db.learningProgressByUser[userId] = record;
     saveLocalDb();
     return record;
+  },
+  createMockAttempt(record: MockExamAttemptRecord): MockExamAttemptRecord {
+    const db = loadLocalDb();
+    if (!db.mockAttemptsByUser) db.mockAttemptsByUser = {};
+    const list = db.mockAttemptsByUser[record.userId] ?? [];
+    db.mockAttemptsByUser[record.userId] = [record, ...list].slice(0, 50);
+    saveLocalDb();
+    return record;
+  },
+  listMockAttemptsByUser(userId: string): MockExamAttemptRecord[] {
+    return [...(loadLocalDb().mockAttemptsByUser?.[userId] ?? [])];
+  },
+  getMockAttemptById(id: string): MockExamAttemptRecord | null {
+    const byUser = loadLocalDb().mockAttemptsByUser ?? {};
+    for (const list of Object.values(byUser)) {
+      const found = list.find((a) => a.id === id);
+      if (found) return found;
+    }
+    return null;
+  },
+  updateMockAttemptProgress(
+    id: string,
+    userId: string,
+    answers: Record<string, 'A' | 'B' | 'C' | 'D'>,
+    markedForReview: string[]
+  ): MockExamAttemptRecord | null {
+    const db = loadLocalDb();
+    const list = db.mockAttemptsByUser?.[userId] ?? [];
+    const target = list.find((a) => a.id === id);
+    if (!target || target.status !== 'in_progress') return null;
+    target.answers = answers;
+    target.markedForReview = markedForReview;
+    saveLocalDb();
+    return target;
+  },
+  finalizeMockAttempt(
+    id: string,
+    userId: string,
+    patch: {
+      status: 'submitted' | 'expired';
+      submittedAt: string;
+      answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
+      markedForReview: string[];
+      score: number;
+      percentage: number;
+      analysis: MockResultAnalysis;
+    }
+  ): MockExamAttemptRecord | null {
+    const db = loadLocalDb();
+    const list = db.mockAttemptsByUser?.[userId] ?? [];
+    const target = list.find((a) => a.id === id);
+    if (!target) return null;
+    target.status = patch.status;
+    target.submittedAt = patch.submittedAt;
+    target.answers = patch.answers;
+    target.markedForReview = patch.markedForReview;
+    target.score = patch.score;
+    target.percentage = patch.percentage;
+    target.analysis = patch.analysis;
+    saveLocalDb();
+    return target;
   },
 };
