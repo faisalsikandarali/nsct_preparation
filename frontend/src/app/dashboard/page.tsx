@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import {
   ApiError,
@@ -51,11 +51,34 @@ const DEFAULT_PLANNER: StudyPlannerData = {
   updatedAt: new Date(0).toISOString(),
 };
 
-export default function DashboardPage() {
+const VALID_TABS = new Set<DashboardTab>([
+  'overview',
+  'learning',
+  'mock-tests',
+  'part-b',
+  'planner',
+  'analytics',
+  'bookmarks',
+  'achievements',
+  'leaderboard',
+  'profile',
+]);
+
+function DashboardContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get('tab') as DashboardTab | null;
   const { user, loading: authLoading, logout } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
+  const [activeTab, setActiveTab] = useState<DashboardTab>(
+    tabParam && VALID_TABS.has(tabParam) ? tabParam : 'overview'
+  );
+
+  useEffect(() => {
+    if (tabParam && VALID_TABS.has(tabParam)) {
+      setActiveTab(tabParam);
+    }
+  }, [tabParam]);
   const [data, setData] = useState<DashboardData | null>(null);
   const [mockHistory, setMockHistory] = useState<MockHistoryResponse | null>(null);
   const [activeMock, setActiveMock] = useState<MockExamActiveAttempt | null>(null);
@@ -271,5 +294,19 @@ export default function DashboardPage() {
         <ProfileSettingsView user={user} onLogout={handleLogout} />
       )}
     </DashboardShell>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#FAF6F0] p-4 sm:p-8 max-w-6xl mx-auto">
+          <div className="h-44 rounded-[22px] bg-stone-200/70 animate-pulse" />
+        </div>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
   );
 }
