@@ -42,6 +42,11 @@ export function SiteFooter() {
               </p>
               <ul className="space-y-2.5 text-sm text-stone-300">
                 <li>
+                  <Link href="/learn" className="hover:text-white transition-colors">
+                    Learning Center
+                  </Link>
+                </li>
+                <li>
                   <Link href="/syllabus" className="hover:text-white transition-colors">
                     Syllabus
                   </Link>

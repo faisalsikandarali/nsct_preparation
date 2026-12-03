@@ -35,6 +35,10 @@ export interface MCQItem {
   options: MCQOption[];
   correctLabel: 'A' | 'B' | 'C' | 'D';
   explanation: string;
+  courseId?: string;
+  topicId?: string;
+  cognitiveLevel?: 'Understand' | 'Apply' | 'Analyze' | 'Evaluate';
+  graduateAttribute?: 'GA2' | 'GA3' | 'GA4' | 'GA5';
 }
 
 export interface AdItem {

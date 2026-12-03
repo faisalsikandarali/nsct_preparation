@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/seo';
 import { SUBJECT_AREAS } from '@/lib/nsct-data';
+import { BS_PROGRAMMES_2027 } from '@/lib/nsct-2027-data';
+import { LEARNING_COURSES, getAllLessonParams } from '@/lib/learn-curriculum';
 
 const DEFAULT_BLOG_SLUGS = [
   'what-is-hec-nsct-test-why-important-pakistan',
@@ -36,6 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${SITE_URL}/learn`, lastModified: now, changeFrequency: 'weekly', priority: 0.96 },
     { url: `${SITE_URL}/why-nsct`, lastModified: now, changeFrequency: 'weekly', priority: 0.95 },
     { url: `${SITE_URL}/practice`, lastModified: now, changeFrequency: 'daily', priority: 0.95 },
     { url: `${SITE_URL}/mock-test`, lastModified: now, changeFrequency: 'daily', priority: 0.96 },
@@ -61,5 +64,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...blogRoutes];
+  const learnCourseRoutes: MetadataRoute.Sitemap = LEARNING_COURSES.map((c) => ({
+    url: `${SITE_URL}/learn/${c.id}`,
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.9,
+  }));
+
+  const learnLessonRoutes: MetadataRoute.Sitemap = getAllLessonParams().map((p) => ({
+    url: `${SITE_URL}/learn/${p.courseId}/${p.topicSlug}`,
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
+
+  const learnProgrammeRoutes: MetadataRoute.Sitemap = BS_PROGRAMMES_2027.map((p) => ({
+    url: `${SITE_URL}/learn/programmes/${p.code.toLowerCase()}`,
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
+
+  return [
+    ...staticRoutes,
+    ...learnCourseRoutes,
+    ...learnLessonRoutes,
+    ...learnProgrammeRoutes,
+    ...categoryRoutes,
+    ...blogRoutes,
+  ];
 }

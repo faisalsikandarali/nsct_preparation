@@ -1,0 +1,218 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowRight, BookOpen, ChevronRight, Clock, Layers } from 'lucide-react';
+import { LEARNING_COURSES, getLearningCourseById } from '@/lib/learn-curriculum';
+import { SITE_NAME, SITE_URL, buildPageMetadata } from '@/lib/seo';
+import { CourseProgressBar } from '@/components/learn/CourseProgressBadge';
+import { LessonStatusPill } from '@/components/learn/LessonProgressControls';
+
+export function generateStaticParams() {
+  return LEARNING_COURSES.map((c) => ({ courseId: c.id }));
+}
+
+export function generateMetadata({
+  params,
+}: {
+  params: { courseId: string };
+}): Metadata {
+  const course = getLearningCourseById(params.courseId);
+  if (!course) {
+    return buildPageMetadata({
+      title: 'NSCT 2027 Course',
+      description: 'HEC NSCT 2027 Computing Core course lessons and practice.',
+      path: `/learn/${params.courseId}`,
+    });
+  }
+
+  return buildPageMetadata({
+    title: `${course.name} — NSCT 2027 Course & Lessons`,
+    description: `Learn ${course.name} for HEC NSCT 2027 (${course.sectionWeightPct}% of Section I / ${course.partAWeightPct}% of Part A). Includes official outline, beginner-friendly lessons, code examples, and practice MCQs.`,
+    path: `/learn/${course.id}`,
+    keywords: [
+      `${course.name} NSCT 2027`,
+      `learn ${course.name}`,
+      `${course.name} MCQs Pakistan`,
+      ...course.lessons.map((l) => l.title),
+    ],
+  });
+}
+
+export default function LearningCoursePage({
+  params,
+}: {
+  params: { courseId: string };
+}) {
+  const course = getLearningCourseById(params.courseId);
+  if (!course) {
+    notFound();
+  }
+
+  const courseUrl = `${SITE_URL}/learn/${course.id}`;
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Learning Center', item: `${SITE_URL}/learn` },
+          { '@type': 'ListItem', position: 3, name: course.name, item: courseUrl },
+        ],
+      },
+      {
+        '@type': 'Course',
+        name: `${course.name} (HEC NSCT 2027 Computing Core)`,
+        description: course.overview,
+        provider: {
+          '@type': 'EducationalOrganization',
+          name: SITE_NAME,
+          url: SITE_URL,
+        },
+        url: courseUrl,
+      },
+    ],
+  };
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 sm:px-8 py-8 sm:py-12 space-y-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500">
+        <Link href="/" className="hover:text-blue-600">Home</Link>
+        <ChevronRight className="h-3.5 w-3.5" />
+        <Link href="/learn" className="hover:text-blue-600">Learning Center</Link>
+        <ChevronRight className="h-3.5 w-3.5" />
+        <span className="font-bold text-[#0F172A]">{course.name}</span>
+      </nav>
+
+      {/* Course Hero */}
+      <section className="rounded-[22px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#1E3A8A] p-6 sm:p-9 text-white shadow-elevated space-y-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-blue-500/25 border border-blue-400/30 px-3 py-1 font-mono text-xs font-bold text-blue-200">
+            Computing Core #{course.number}
+          </span>
+          <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-slate-200">
+            {course.sectionWeightPct}% Section I · {course.partAWeightPct}% Part A
+          </span>
+          <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-slate-200">
+            Cr Hr {course.creditHours}
+          </span>
+        </div>
+
+        <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight">
+          {course.name}
+        </h1>
+        <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+          {course.overview}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          {course.lessons[0] && (
+            <Link
+              href={`/learn/${course.id}/${course.lessons[0].slug}`}
+              className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-blue-500 transition-colors"
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>Start Lesson 1</span>
+            </Link>
+          )}
+          {course.practiceAreaId && (
+            <Link
+              href={`/practice?area=${course.practiceAreaId}`}
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition-colors"
+            >
+              <span>Practice {course.practiceAreaLabel || 'MCQs'}</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
+        </div>
+      </section>
+
+      {/* Course Progress */}
+      <section className="rounded-[18px] border border-slate-200 bg-white p-5 shadow-sm">
+        <CourseProgressBar
+          courseId={course.id}
+          lessonSlugs={course.lessons.map((l) => l.slug)}
+        />
+      </section>
+
+      {/* Official HEC Outline */}
+      <section className="rounded-[20px] border border-slate-200 bg-white p-6 space-y-2.5 shadow-sm">
+        <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+          Official HEC 2027 Course Outline (Appendix A)
+        </p>
+        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{course.outline}</p>
+        <p className="text-xs text-slate-500">
+          <strong>Pre-requisites:</strong> {course.prerequisites}
+        </p>
+      </section>
+
+      {/* Topic-Wise Lessons */}
+      <section className="space-y-4">
+        <h2 className="font-heading text-2xl font-bold text-[#0F172A]">
+          Available Lessons ({course.lessons.length})
+        </h2>
+        <div className="space-y-3">
+          {course.lessons.map((lesson, idx) => (
+            <Link
+              key={lesson.slug}
+              href={`/learn/${course.id}/${lesson.slug}`}
+              className="rounded-[18px] border border-slate-200 bg-white p-5 shadow-sm hover:border-blue-500 hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-blue-600">
+                    Lesson {idx + 1}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                    <Clock className="h-3 w-3" />
+                    {lesson.estimatedMinutes} min
+                  </span>
+                  <LessonStatusPill courseId={course.id} topicSlug={lesson.slug} />
+                </div>
+                <h3 className="font-heading text-lg font-bold text-[#0F172A]">
+                  {lesson.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600">{lesson.summary}</p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 shrink-0">
+                <span>Read Lesson</span>
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Planned Topics (Honest Disclosure — No Empty Stub Pages) */}
+      {course.plannedTopics.length > 0 && (
+        <section className="rounded-[20px] border border-slate-200 bg-slate-50 p-6 space-y-3">
+          <div className="flex items-center gap-2">
+            <Layers className="h-4 w-4 text-slate-500" />
+            <h2 className="font-heading text-lg font-bold text-[#0F172A]">
+              Additional Outline Topics (Coming Soon)
+            </h2>
+          </div>
+          <p className="text-xs text-slate-600">
+            These remaining topics from the official HEC outline are queued for upcoming content drops so every published lesson stays complete and exam-accurate:
+          </p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {course.plannedTopics.map((topic) => (
+              <li
+                key={topic}
+                className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-600"
+              >
+                {topic}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

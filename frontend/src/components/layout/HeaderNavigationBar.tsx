@@ -9,6 +9,7 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { cn } from '@/lib/cn';
 
 const NAV_LINKS = [
+  { href: '/learn', label: 'Learn' },
   { href: '/why-nsct', label: 'Why NSCT' },
   { href: '/syllabus', label: 'Syllabus' },
   { href: '/practice', label: 'Practice' },
