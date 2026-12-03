@@ -1,10 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Mail, RefreshCw } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Clock, Mail, RefreshCw } from 'lucide-react';
 import { authResendOtp, authVerifyOtp } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
+
+const OTP_TTL_SECONDS = 120;
+
+function formatMmSs(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 export function EmailOtpVerifyCard({
   email,
@@ -19,6 +28,7 @@ export function EmailOtpVerifyCard({
   const { setSession } = useAuth();
 
   const [otp, setOtp] = useState('');
+  const [secondsLeft, setSecondsLeft] = useState(OTP_TTL_SECONDS);
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,9 +36,23 @@ export function EmailOtpVerifyCard({
     initialMessage || `A 6-digit verification code has been sent to ${email}.`
   );
 
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const timer = window.setTimeout(() => {
+      setSecondsLeft((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [secondsLeft]);
+
+  const isExpired = secondsLeft <= 0;
+
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (isExpired) {
+      setError('OTP code has expired after 2 minutes. Please click Resend OTP Code.');
+      return;
+    }
     const cleanOtp = otp.replace(/\D/g, '').slice(0, 6);
     if (cleanOtp.length !== 6) {
       setError('Please enter the 6-digit OTP code from your email.');
@@ -54,7 +78,9 @@ export function EmailOtpVerifyCard({
     setResending(true);
     try {
       const res = await authResendOtp({ email });
-      setInfo(res.message || `A new 6-digit code has been sent to ${email}.`);
+      setSecondsLeft(OTP_TTL_SECONDS);
+      setOtp('');
+      setInfo(res.message || `A new 6-digit code has been sent to ${email} (valid for 2 minutes).`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to resend OTP.');
     } finally {
@@ -65,21 +91,44 @@ export function EmailOtpVerifyCard({
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-bold text-[#9A3412]">
-          <Mail className="h-3.5 w-3.5" /> Email Verification Required
-        </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-bold text-[#9A3412]">
+            <Mail className="h-3.5 w-3.5" /> Email Verification Required
+          </span>
+
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-bold tabular-nums border ${
+              isExpired
+                ? 'border-red-200 bg-red-50 text-[#DC2626]'
+                : secondsLeft <= 30
+                ? 'border-amber-300 bg-amber-50 text-amber-800'
+                : 'border-teal-200 bg-[#CCFBF1]/70 text-[#115E59]'
+            }`}
+          >
+            <Clock className="h-3.5 w-3.5" />
+            {isExpired ? 'Expired (00:00)' : `Expires in ${formatMmSs(secondsLeft)}`}
+          </span>
+        </div>
+
         <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1917]">
           Enter 6-Digit OTP Code
         </h2>
         <p className="text-sm text-stone-600">
-          We sent a verification code to <strong className="text-[#1C1917]">{email}</strong>. Check your inbox (and spam folder).
+          We sent a 2-minute verification code to <strong className="text-[#1C1917]">{email}</strong>. Check your inbox (and spam folder).
         </p>
       </div>
 
-      {info && (
+      {info && !isExpired && (
         <div className="flex items-start gap-2 rounded-xl border border-teal-200 bg-[#CCFBF1]/60 px-3.5 py-2.5 text-xs text-[#115E59]">
           <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{info}</span>
+        </div>
+      )}
+
+      {isExpired && (
+        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-[#DC2626]">
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>Your 2-minute OTP code has expired. Click <strong>Resend OTP Code</strong> below to get a new code.</span>
         </div>
       )}
 
@@ -105,20 +154,21 @@ export function EmailOtpVerifyCard({
             autoComplete="one-time-code"
             maxLength={6}
             required
+            disabled={isExpired}
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
             placeholder="000000"
-            className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] px-4 py-3.5 text-center font-mono text-2xl font-bold tracking-[0.4em] text-[#1C1917] placeholder:text-stone-300 focus:border-[#EA580C] focus:bg-white focus:outline-none"
+            className="w-full rounded-[12px] border border-[#E7E0D6] bg-[#FAF6F0] px-4 py-3.5 text-center font-mono text-2xl font-bold tracking-[0.4em] text-[#1C1917] placeholder:text-stone-300 focus:border-[#EA580C] focus:bg-white focus:outline-none disabled:opacity-50"
           />
         </div>
 
         <button
           type="submit"
-          disabled={verifying}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3.5 text-sm font-bold text-white shadow-terracottaGlow hover:bg-[#C2410C] transition-colors disabled:opacity-60"
+          disabled={verifying || isExpired}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3.5 text-sm font-bold text-white shadow-terracottaGlow hover:bg-[#C2410C] transition-colors disabled:opacity-50"
         >
-          <span>{verifying ? 'Verifying Code...' : 'Verify Email & Open Dashboard'}</span>
-          <ArrowRight className="h-4 w-4" />
+          <span>{verifying ? 'Verifying Code...' : isExpired ? 'OTP Expired — Resend Below' : 'Verify Email & Open Dashboard'}</span>
+          {!isExpired && <ArrowRight className="h-4 w-4" />}
         </button>
       </form>
 

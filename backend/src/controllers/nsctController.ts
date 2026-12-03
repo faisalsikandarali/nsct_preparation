@@ -587,7 +587,7 @@ export async function signup(req: Request, res: Response): Promise<void> {
   if (existing) {
     if (existing.isVerified === false) {
       const otp = crypto.randomInt(100000, 1000000).toString();
-      const otpExpiresAt = Date.now() + 10 * 60 * 1000;
+      const otpExpiresAt = Date.now() + 2 * 60 * 1000;
       await updateUserOtpById(existing.id, otp, otpExpiresAt);
       try {
         await sendOtpEmail({ to: normalizedEmail, name: existing.name, otp });
@@ -601,7 +601,8 @@ export async function signup(req: Request, res: Response): Promise<void> {
         ok: true,
         needsVerification: true,
         email: normalizedEmail,
-        message: 'A fresh 6-digit verification code has been sent to your email.',
+        otpExpiresInSeconds: 120,
+        message: 'A fresh 6-digit verification code has been sent to your email (valid for 2 minutes).',
       });
       return;
     }
@@ -610,7 +611,7 @@ export async function signup(req: Request, res: Response): Promise<void> {
   }
 
   const otp = crypto.randomInt(100000, 1000000).toString();
-  const otpExpiresAt = Date.now() + 10 * 60 * 1000;
+  const otpExpiresAt = Date.now() + 2 * 60 * 1000;
 
   try {
     await sendOtpEmail({ to: normalizedEmail, name: name.trim().slice(0, 80), otp });
@@ -641,7 +642,8 @@ export async function signup(req: Request, res: Response): Promise<void> {
     ok: true,
     needsVerification: true,
     email: normalizedEmail,
-    message: 'A 6-digit verification code has been sent to your email.',
+    otpExpiresInSeconds: 120,
+    message: 'A 6-digit verification code has been sent to your email (valid for 2 minutes).',
   });
 }
 
@@ -715,7 +717,7 @@ export async function resendEmailOtp(req: Request, res: Response): Promise<void>
   }
 
   const otp = crypto.randomInt(100000, 1000000).toString();
-  const otpExpiresAt = Date.now() + 10 * 60 * 1000;
+  const otpExpiresAt = Date.now() + 2 * 60 * 1000;
   await updateUserOtpById(user.id, otp, otpExpiresAt);
 
   try {
@@ -727,7 +729,8 @@ export async function resendEmailOtp(req: Request, res: Response): Promise<void>
 
   res.json({
     ok: true,
-    message: 'A new 6-digit verification code has been sent to your email.',
+    otpExpiresInSeconds: 120,
+    message: 'A new 6-digit verification code has been sent to your email (valid for 2 minutes).',
   });
 }
 

@@ -132,7 +132,7 @@ export async function sendOtpEmail({
     from: fromAddress,
     to,
     subject: `${otp} is your NSCT Preparation verification code`,
-    text: `Assalam-o-Alaikum ${safeName},\n\nYour 6-digit verification code for NSCT Preparation (nsctpreparation.com) is:\n\n${otp}\n\nThis code will expire in 10 minutes. If you did not request this, please ignore this email.\n\n— NSCT Preparation Team`,
+    text: `Assalam-o-Alaikum ${safeName},\n\nYour 6-digit verification code for NSCT Preparation (nsctpreparation.com) is:\n\n${otp}\n\nThis code will expire in 2 minutes. If you did not request this, please ignore this email.\n\n— NSCT Preparation Team`,
     html: `
       <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 520px; margin: 0 auto; background: #FAF6F0; padding: 28px; border-radius: 16px; border: 1px solid #E7E0D6;">
         <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #EA580C;">NSCT Preparation · Email Verification</p>
@@ -145,7 +145,7 @@ export async function sendOtpEmail({
           ${otp}
         </div>
         <p style="margin: 0; font-size: 12px; color: #57534E;">
-          This code expires in <strong>10 minutes</strong>. Never share this code with anyone.
+          This code expires in <strong>2 minutes</strong>. Never share this code with anyone.
         </p>
       </div>
     `,
