@@ -57,8 +57,8 @@ export function HeroBannerValueProposition() {
         className="pointer-events-none absolute bottom-12 left-[-10%] h-[320px] w-[320px] rounded-full bg-[#0D9488]/10 blur-[100px]"
       />
 
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-8 pb-10 lg:pt-14 lg:pb-16 relative">
-        <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-center">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-6 pb-8 sm:pt-8 sm:pb-10 lg:py-10 relative">
+        <div className="grid gap-7 lg:gap-10 lg:grid-cols-12 lg:items-center">
           {/* Left Hero Copy & Primary CTA */}
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-orange-200 bg-[#FFEDD5] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#9A3412]">
@@ -143,14 +143,14 @@ export function HeroBannerValueProposition() {
           </div>
 
           {/* Right Column: Live NSCT 2027 Countdown + Interactive Sample MCQ Widget */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-3">
             <NsctCountdownTimer />
 
             <div
               key={currentMcq.id}
-              className="rounded-[20px] border border-[#E7E0D6] bg-white p-6 sm:p-7 shadow-elevated anim-sx-swap"
+              className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 shadow-elevated anim-sx-swap"
             >
-              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#F3ECE1]">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#F3ECE1]">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-bold text-[#9A3412]">
                   <Sparkles className="h-3.5 w-3.5 text-[#EA580C]" />
                   {currentMcq.areaName}
@@ -160,11 +160,11 @@ export function HeroBannerValueProposition() {
                 </span>
               </div>
 
-              <p className="mt-5 font-heading text-xl font-bold leading-snug tracking-[-0.02em] text-[#1C1917]">
+              <p className="mt-3.5 font-heading text-lg sm:text-xl font-bold leading-snug tracking-[-0.02em] text-[#1C1917]">
                 {currentMcq.question}
               </p>
 
-              <div className="mt-5 space-y-2.5">
+              <div className="mt-3.5 space-y-2">
                 {currentMcq.options.map((opt) => {
                   const chosen = selectedLabel === opt.label;
                   const correctOption = opt.label === currentMcq.correctLabel;
@@ -189,7 +189,7 @@ export function HeroBannerValueProposition() {
                       onClick={() => handleSelectOption(opt.label)}
                       disabled={isAnswered}
                       className={cn(
-                        'w-full flex items-center justify-between gap-3 rounded-[12px] border px-4 py-3 text-left text-sm sm:text-base transition-all duration-200',
+                        'w-full flex items-center justify-between gap-3 rounded-[12px] border px-3.5 py-2.5 text-left text-sm transition-all duration-200',
                         buttonStyle
                       )}
                     >
