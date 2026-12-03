@@ -16,13 +16,22 @@ export function getClientIp(req: Request): string {
 
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 1500,
+  max: 3000,
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => getClientIp(req),
   skip: (req) =>
     req.path.startsWith('/v1/auth') ||
-    (req.method === 'GET' && req.path === '/v1/ads'),
+    (req.method === 'GET' &&
+      (req.path === '/v1/ads' ||
+        req.path === '/v1/syllabus' ||
+        req.path.startsWith('/v1/dashboard') ||
+        req.path.startsWith('/v1/learn') ||
+        req.path.startsWith('/v1/mock-exam') ||
+        req.path.startsWith('/v1/part-b') ||
+        req.path.startsWith('/v1/rankings') ||
+        req.path.startsWith('/v1/blogs') ||
+        req.path.startsWith('/v1/pages'))),
   message: { error: 'Too many requests, please try again shortly.' },
 });
 
