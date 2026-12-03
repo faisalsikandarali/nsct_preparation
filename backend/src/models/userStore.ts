@@ -13,6 +13,7 @@ export interface UserRecord {
   isVerified?: boolean;
   otpCode?: string | null;
   otpExpiresAt?: number | null;
+  otpSendCount?: number;
   failedLoginAttempts: number;
   lockedUntil: number | null;
   createdAt: string;

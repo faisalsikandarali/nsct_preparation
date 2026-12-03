@@ -49,6 +49,7 @@ export default function SignupPage() {
   const [googleOnboarding, setGoogleOnboarding] = useState(false);
   const [pendingOtpEmail, setPendingOtpEmail] = useState<string | null>(null);
   const [pendingOtpMsg, setPendingOtpMsg] = useState<string | null>(null);
+  const [pendingOtpSendCount, setPendingOtpSendCount] = useState<number>(1);
 
   useEffect(() => {
     if (!authLoading && user && !googleOnboarding) {
@@ -102,6 +103,7 @@ export default function SignupPage() {
       if (res.needsVerification) {
         setPendingOtpEmail(res.email || email.trim().toLowerCase());
         setPendingOtpMsg(res.message || null);
+        setPendingOtpSendCount(res.otpSendCount ?? 1);
         return;
       }
       if (res.token && res.user) {
@@ -155,6 +157,7 @@ export default function SignupPage() {
               <EmailOtpVerifyCard
                 email={pendingOtpEmail}
                 initialMessage={pendingOtpMsg}
+                initialSendCount={pendingOtpSendCount}
                 onBack={() => {
                   setPendingOtpEmail(null);
                   setPendingOtpMsg(null);

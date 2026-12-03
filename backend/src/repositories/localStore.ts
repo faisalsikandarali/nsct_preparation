@@ -164,12 +164,20 @@ export const localStore = {
       saveLocalDb();
     }
   },
-  updateUserOtp(id: string, otpCode: string | null, otpExpiresAt: number | null): void {
+  updateUserOtp(
+    id: string,
+    otpCode: string | null,
+    otpExpiresAt: number | null,
+    otpSendCount?: number
+  ): void {
     const db = loadLocalDb();
     const u = db.users.find((item) => item.id === id);
     if (u) {
       u.otpCode = otpCode;
       u.otpExpiresAt = otpExpiresAt;
+      if (typeof otpSendCount === 'number') {
+        u.otpSendCount = otpSendCount;
+      }
       saveLocalDb();
     }
   },

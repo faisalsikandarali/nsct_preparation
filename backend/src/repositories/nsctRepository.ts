@@ -64,6 +64,7 @@ function mapUserRow(row: RowDataPacket): UserRecord {
     isVerified: row.is_verified === undefined ? true : Boolean(Number(row.is_verified)),
     otpCode: row.otp_code ? String(row.otp_code) : null,
     otpExpiresAt: row.otp_expires_at !== null && row.otp_expires_at !== undefined ? Number(row.otp_expires_at) : null,
+    otpSendCount: Number(row.otp_send_count) || 0,
     failedLoginAttempts: Number(row.failed_login_attempts) || 0,
     lockedUntil: row.locked_until !== null ? Number(row.locked_until) : null,
     createdAt: new Date(row.created_at).toISOString(),
@@ -191,8 +192,8 @@ export async function findUserByEmail(email: string): Promise<UserRecord | null>
 export async function createUser(user: UserRecord): Promise<PublicUser> {
   if (!useMysql()) return localStore.createUser(user);
   await getPool().execute(
-    `INSERT INTO users (id, name, email, semester, university, role, password_hash, is_verified, otp_code, otp_expires_at, failed_login_attempts, locked_until, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO users (id, name, email, semester, university, role, password_hash, is_verified, otp_code, otp_expires_at, otp_send_count, failed_login_attempts, locked_until, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       user.id,
       user.name,
@@ -204,6 +205,7 @@ export async function createUser(user: UserRecord): Promise<PublicUser> {
       user.isVerified === false ? 0 : 1,
       user.otpCode ?? null,
       user.otpExpiresAt ?? null,
+      user.otpSendCount ?? 0,
       user.failedLoginAttempts,
       user.lockedUntil,
       new Date(user.createdAt),
@@ -230,10 +232,18 @@ export async function updateUserLoginFailure(
 export async function updateUserOtpById(
   userId: string,
   otpCode: string | null,
-  otpExpiresAt: number | null
+  otpExpiresAt: number | null,
+  otpSendCount?: number
 ): Promise<void> {
   if (!useMysql()) {
-    localStore.updateUserOtp(userId, otpCode, otpExpiresAt);
+    localStore.updateUserOtp(userId, otpCode, otpExpiresAt, otpSendCount);
+    return;
+  }
+  if (typeof otpSendCount === 'number') {
+    await getPool().execute(
+      'UPDATE users SET otp_code = ?, otp_expires_at = ?, otp_send_count = ? WHERE id = ?',
+      [otpCode, otpExpiresAt, otpSendCount, userId]
+    );
     return;
   }
   await getPool().execute(

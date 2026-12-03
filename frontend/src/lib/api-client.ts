@@ -300,6 +300,9 @@ export async function authSignup(payload: {
   ok?: boolean;
   needsVerification?: boolean;
   email?: string;
+  otpExpiresInSeconds?: number;
+  otpSendCount?: number;
+  maxOtpSends?: number;
   message?: string;
 }> {
   return requestJson('/v1/auth/signup', {
@@ -320,7 +323,13 @@ export async function authVerifyOtp(payload: {
 
 export async function authResendOtp(payload: {
   email: string;
-}): Promise<{ ok: boolean; message: string }> {
+}): Promise<{
+  ok: boolean;
+  otpExpiresInSeconds?: number;
+  otpSendCount?: number;
+  maxOtpSends?: number;
+  message: string;
+}> {
   return requestJson('/v1/auth/resend-otp', {
     method: 'POST',
     body: JSON.stringify(payload),

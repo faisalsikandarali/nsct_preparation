@@ -52,6 +52,7 @@ const DDL_STATEMENTS = [
     is_verified TINYINT(1) NOT NULL DEFAULT 1,
     otp_code VARCHAR(16) NULL,
     otp_expires_at BIGINT NULL,
+    otp_send_count INT NOT NULL DEFAULT 0,
     failed_login_attempts INT NOT NULL DEFAULT 0,
     locked_until BIGINT NULL,
     created_at DATETIME(3) NOT NULL
@@ -429,6 +430,7 @@ async function ensureUserOtpColumns(
     { name: 'is_verified', definition: 'TINYINT(1) NOT NULL DEFAULT 1' },
     { name: 'otp_code', definition: 'VARCHAR(16) NULL' },
     { name: 'otp_expires_at', definition: 'BIGINT NULL' },
+    { name: 'otp_send_count', definition: 'INT NOT NULL DEFAULT 0' },
   ];
 
   for (const col of columnsToAdd) {

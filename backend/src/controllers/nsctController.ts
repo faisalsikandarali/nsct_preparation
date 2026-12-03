@@ -586,9 +586,19 @@ export async function signup(req: Request, res: Response): Promise<void> {
   const existing = await findUserByEmail(normalizedEmail);
   if (existing) {
     if (existing.isVerified === false) {
+      const sentCount = existing.otpSendCount ?? 0;
+      if (sentCount >= 2) {
+        res.status(429).json({
+          error:
+            'Maximum 2 OTP codes can be sent per email address. Please enter the code sent to your inbox/spam or use Continue with Google.',
+          maxOtpReached: true,
+        });
+        return;
+      }
+      const nextSentCount = sentCount + 1;
       const otp = crypto.randomInt(100000, 1000000).toString();
       const otpExpiresAt = Date.now() + 2 * 60 * 1000;
-      await updateUserOtpById(existing.id, otp, otpExpiresAt);
+      await updateUserOtpById(existing.id, otp, otpExpiresAt, nextSentCount);
       try {
         await sendOtpEmail({ to: normalizedEmail, name: existing.name, otp });
       } catch {
@@ -602,7 +612,9 @@ export async function signup(req: Request, res: Response): Promise<void> {
         needsVerification: true,
         email: normalizedEmail,
         otpExpiresInSeconds: 120,
-        message: 'A fresh 6-digit verification code has been sent to your email (valid for 2 minutes).',
+        otpSendCount: nextSentCount,
+        maxOtpSends: 2,
+        message: `Verification code ${nextSentCount} of 2 sent to your email (valid for 2 minutes).`,
       });
       return;
     }
@@ -633,6 +645,7 @@ export async function signup(req: Request, res: Response): Promise<void> {
     isVerified: false,
     otpCode: otp,
     otpExpiresAt,
+    otpSendCount: 1,
     failedLoginAttempts: 0,
     lockedUntil: null,
     createdAt: new Date().toISOString(),
@@ -643,7 +656,9 @@ export async function signup(req: Request, res: Response): Promise<void> {
     needsVerification: true,
     email: normalizedEmail,
     otpExpiresInSeconds: 120,
-    message: 'A 6-digit verification code has been sent to your email (valid for 2 minutes).',
+    otpSendCount: 1,
+    maxOtpSends: 2,
+    message: 'Verification code 1 of 2 sent to your email (valid for 2 minutes).',
   });
 }
 
@@ -716,9 +731,20 @@ export async function resendEmailOtp(req: Request, res: Response): Promise<void>
     return;
   }
 
+  const sentCount = user.otpSendCount ?? 0;
+  if (sentCount >= 2) {
+    res.status(429).json({
+      error:
+        'Maximum 2 OTP codes can be sent per email address. Please check your inbox/spam or use Continue with Google.',
+      maxOtpReached: true,
+    });
+    return;
+  }
+
+  const nextSentCount = sentCount + 1;
   const otp = crypto.randomInt(100000, 1000000).toString();
   const otpExpiresAt = Date.now() + 2 * 60 * 1000;
-  await updateUserOtpById(user.id, otp, otpExpiresAt);
+  await updateUserOtpById(user.id, otp, otpExpiresAt, nextSentCount);
 
   try {
     await sendOtpEmail({ to: normalizedEmail, name: user.name, otp });
@@ -730,7 +756,9 @@ export async function resendEmailOtp(req: Request, res: Response): Promise<void>
   res.json({
     ok: true,
     otpExpiresInSeconds: 120,
-    message: 'A new 6-digit verification code has been sent to your email (valid for 2 minutes).',
+    otpSendCount: nextSentCount,
+    maxOtpSends: 2,
+    message: `Final verification code (${nextSentCount} of 2) sent to your email (valid for 2 minutes).`,
   });
 }
 
