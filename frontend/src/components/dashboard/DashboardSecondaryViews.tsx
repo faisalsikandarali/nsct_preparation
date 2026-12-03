@@ -311,8 +311,8 @@ export function BookmarksView({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-2">
+    <div className="space-y-6">
+      <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-heading text-xl font-bold text-[#1C1917] flex items-center gap-2">
           <Bookmark className="h-5 w-5 text-[#EA580C]" />
           <span>Bookmarked Lessons ({bookmarkedItems.length})</span>
@@ -320,7 +320,7 @@ export function BookmarksView({
         <Link href="/learn" className="text-xs font-bold text-[#EA580C] hover:underline">
           Browse Lessons →
         </Link>
-      </div>
+      </section>
 
       {bookmarkedItems.length === 0 ? (
         <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-8 text-center space-y-3 shadow-sm">
@@ -383,8 +383,8 @@ export function AchievementsView({
   const totalCount = achievementsData?.totalCount ?? badges.length;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-6">
+      <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-heading text-xl font-bold text-[#1C1917] flex items-center gap-2">
           <Award className="h-5 w-5 text-[#EA580C]" />
           <span>
@@ -392,7 +392,7 @@ export function AchievementsView({
           </span>
         </h2>
         <span className="font-mono text-xs text-stone-500">Synced with live database</span>
-      </div>
+      </section>
 
       {badges.length === 0 ? (
         <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-8 text-center text-sm text-stone-500">
@@ -409,7 +409,7 @@ export function AchievementsView({
               <div
                 key={b.id}
                 className={cn(
-                  'rounded-[18px] border p-5 space-y-3 shadow-sm',
+                  'h-full flex flex-col justify-between rounded-[18px] border p-5 space-y-3 shadow-sm',
                   b.unlocked
                     ? 'border-teal-200 bg-white'
                     : 'border-[#E7E0D6] bg-[#FAF6F0]/70'
@@ -477,8 +477,8 @@ export function LeaderboardView() {
   }, []);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-6">
+      <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-xl font-bold text-[#1C1917] flex items-center gap-2">
             <Trophy className="h-5 w-5 text-[#EA580C]" />
@@ -491,7 +491,7 @@ export function LeaderboardView() {
         <Link href="/rankings" className="text-xs font-bold text-[#EA580C] hover:underline">
           Full Rankings Page →
         </Link>
-      </div>
+      </section>
 
       {loading ? (
         <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-8 text-center text-sm text-stone-500">
