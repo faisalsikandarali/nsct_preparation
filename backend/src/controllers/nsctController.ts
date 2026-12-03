@@ -2048,3 +2048,91 @@ export async function upsertAdminSitePage(req: Request, res: Response): Promise<
   const saved = await upsertSitePage(doc);
   res.json({ ok: true, page: saved });
 }
+
+export interface HomePosterDoc {
+  enabled: boolean;
+  imageUrl: string;
+  title: string;
+  targetUrl: string;
+  updatedAt: string;
+}
+
+const DEFAULT_HOME_POSTER: HomePosterDoc = {
+  enabled: true,
+  imageUrl: '/nsct-poster.png',
+  title: 'NSCT 2027 Preparation Platform',
+  targetUrl: '/learn',
+  updatedAt: new Date(0).toISOString(),
+};
+
+function parsePosterFromPage(page: SitePageDoc | null): HomePosterDoc {
+  if (!page || !Array.isArray(page.sections) || page.sections.length === 0) {
+    return DEFAULT_HOME_POSTER;
+  }
+  try {
+    const parsed = JSON.parse(page.sections[0].body) as Partial<HomePosterDoc>;
+    return {
+      enabled: typeof parsed.enabled === 'boolean' ? parsed.enabled : true,
+      imageUrl:
+        typeof parsed.imageUrl === 'string' && parsed.imageUrl.trim()
+          ? parsed.imageUrl.trim()
+          : DEFAULT_HOME_POSTER.imageUrl,
+      title:
+        typeof parsed.title === 'string' && parsed.title.trim()
+          ? parsed.title.trim()
+          : page.title || DEFAULT_HOME_POSTER.title,
+      targetUrl: typeof parsed.targetUrl === 'string' ? parsed.targetUrl.trim() : '/learn',
+      updatedAt: page.updatedAt || new Date().toISOString(),
+    };
+  } catch {
+    return DEFAULT_HOME_POSTER;
+  }
+}
+
+export async function getPublicHomePoster(_req: Request, res: Response): Promise<void> {
+  const page = await getSitePageBySlug('home-poster');
+  const poster = parsePosterFromPage(page);
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ poster });
+}
+
+export async function updateAdminHomePoster(req: Request, res: Response): Promise<void> {
+  const body = (req.body ?? {}) as Partial<HomePosterDoc>;
+  const enabled = body.enabled !== false;
+  const imageUrl = typeof body.imageUrl === 'string' ? body.imageUrl.trim() : '';
+  const title =
+    typeof body.title === 'string' && body.title.trim()
+      ? body.title.trim().slice(0, 140)
+      : DEFAULT_HOME_POSTER.title;
+  const targetUrl = typeof body.targetUrl === 'string' ? body.targetUrl.trim().slice(0, 240) : '';
+
+  const validImage =
+    imageUrl.startsWith('/') ||
+    /^https?:\/\//i.test(imageUrl) ||
+    /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(imageUrl);
+
+  if (!validImage) {
+    res.status(400).json({
+      error: 'Please provide a valid image path, HTTPS URL, or PNG/JPG/WebP image upload.',
+    });
+    return;
+  }
+
+  const poster: HomePosterDoc = {
+    enabled,
+    imageUrl,
+    title,
+    targetUrl,
+    updatedAt: new Date().toISOString(),
+  };
+
+  await upsertSitePage({
+    slug: 'home-poster',
+    title,
+    subtitle: enabled ? 'Active Homepage Poster' : 'Hidden',
+    sections: [{ heading: 'config', body: JSON.stringify(poster) }],
+    updatedAt: poster.updatedAt,
+  });
+
+  res.json({ ok: true, poster });
+}

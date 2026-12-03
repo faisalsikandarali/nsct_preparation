@@ -22,6 +22,7 @@ import {
   getMyBookmarks,
   getPublicBlogBySlug,
   getPublicBlogs,
+  getPublicHomePoster,
   getPublicSitePage,
   getQuestions,
   getRankings,
@@ -43,6 +44,7 @@ import {
   updateAdminUserRole,
   updateBlog,
   updateCategory,
+  updateAdminHomePoster,
   updateMyProfile,
   upsertAdminSitePage,
   verifyEmailOtp,
@@ -85,6 +87,7 @@ router.get('/v1/ads', asyncHandler(getActiveAds));
 router.get('/v1/blogs', asyncHandler(getPublicBlogs));
 router.get('/v1/blogs/:slug', asyncHandler(getPublicBlogBySlug));
 router.get('/v1/pages/:slug', asyncHandler(getPublicSitePage));
+router.get('/v1/poster', asyncHandler(getPublicHomePoster));
 router.post('/v1/contact', asyncHandler(submitContact));
 
 // Authentication routes (brute-force protected)
@@ -147,5 +150,6 @@ router.post('/v1/admin/blogs', asyncHandler(authenticate), requireRole('admin'),
 router.patch('/v1/admin/blogs/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateBlog));
 router.delete('/v1/admin/blogs/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteBlog));
 router.put('/v1/admin/pages/:slug', asyncHandler(authenticate), requireRole('admin'), asyncHandler(upsertAdminSitePage));
+router.put('/v1/admin/poster', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminHomePoster));
 
 export default router;

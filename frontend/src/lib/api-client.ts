@@ -793,3 +793,24 @@ export async function toggleDashboardBookmark(
     body: JSON.stringify({ lessonKey }),
   });
 }
+
+export interface HomePosterConfig {
+  enabled: boolean;
+  imageUrl: string;
+  title: string;
+  targetUrl: string;
+  updatedAt?: string;
+}
+
+export async function fetchHomePoster(): Promise<{ poster: HomePosterConfig }> {
+  return requestJson('/v1/poster');
+}
+
+export async function adminUpdateHomePoster(
+  payload: Omit<HomePosterConfig, 'updatedAt'>
+): Promise<{ ok: boolean; poster: HomePosterConfig }> {
+  return requestJson('/v1/admin/poster', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}

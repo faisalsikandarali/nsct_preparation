@@ -13,6 +13,7 @@ import {
   FileText,
   ShieldAlert,
   Mail,
+  Image as ImageIcon,
   LogOut,
   RefreshCw,
   Trash2,
@@ -30,6 +31,7 @@ import { BrandMark } from '@/components/ui/BrandMark';
 import { McqBulkManager } from '@/components/admin/McqBulkManager';
 import { CategoryManager } from '@/components/admin/CategoryManager';
 import { AdsManager } from '@/components/admin/AdsManager';
+import { HomePosterManager } from '@/components/admin/HomePosterManager';
 import { BlogManager } from '@/components/admin/BlogManager';
 import { PrivacyPolicyManager } from '@/components/admin/PrivacyPolicyManager';
 import {
@@ -51,6 +53,7 @@ type AdminSectionId =
   | 'users'
   | 'rankings'
   | 'ads'
+  | 'poster'
   | 'privacy'
   | 'contacts';
 
@@ -86,6 +89,7 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
   {
     label: 'Site, Ads & Legal',
     items: [
+      { id: 'poster', label: 'Home Poster', icon: ImageIcon },
       { id: 'ads', label: 'Ads Manager', icon: Megaphone },
       { id: 'privacy', label: 'Privacy Policy', icon: ShieldAlert },
       { id: 'contacts', label: 'Contact Inbox', icon: Mail },
@@ -817,6 +821,8 @@ export default function AdminDashboardPage() {
               </div>
             </div>
           )}
+
+          {data && activeSection === 'poster' && <HomePosterManager />}
 
           {data && activeSection === 'ads' && (
             <AdsManager ads={data.ads} onRefresh={loadOverview} />
