@@ -105,9 +105,14 @@ export function DashboardShell({
       >
         <div className="h-[72px] px-4 border-b border-[#E7E0D6] flex items-center justify-between gap-2">
           {!collapsed && (
-            <Link href="/" className="min-w-0 focus:outline-none">
+            <button
+              type="button"
+              onClick={() => handleSelect('overview')}
+              className="min-w-0 text-left focus:outline-none"
+              aria-label="Go to Dashboard Overview"
+            >
               <BrandMark />
-            </Link>
+            </button>
           )}
           <button
             type="button"
@@ -192,10 +197,14 @@ export function DashboardShell({
 
             <div className="min-w-0">
               <p className="hidden sm:block text-[11px] font-mono text-stone-500">
-                <Link href="/" className="hover:text-[#EA580C]">
-                  NSCTPreparation
-                </Link>{' '}
-                / Dashboard / <span className="text-[#1C1917] font-semibold">{activeItem.label}</span>
+                <button
+                  type="button"
+                  onClick={() => handleSelect('overview')}
+                  className="hover:text-[#EA580C]"
+                >
+                  Dashboard
+                </button>{' '}
+                / <span className="text-[#1C1917] font-semibold">{activeItem.label}</span>
               </p>
               <h1 className="font-heading text-base sm:text-xl font-bold text-[#1C1917] truncate">
                 {activeItem.label}
@@ -242,9 +251,13 @@ export function DashboardShell({
           />
           <div className="relative z-10 w-72 max-w-[82vw] bg-white h-full flex flex-col border-r border-[#E7E0D6] shadow-elevated">
             <div className="h-16 px-4 border-b border-[#E7E0D6] flex items-center justify-between">
-              <Link href="/" onClick={() => setMobileDrawerOpen(false)}>
+              <button
+                type="button"
+                onClick={() => handleSelect('overview')}
+                className="text-left focus:outline-none"
+              >
                 <BrandMark />
-              </Link>
+              </button>
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(false)}

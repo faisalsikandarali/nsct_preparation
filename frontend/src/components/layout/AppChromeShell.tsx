@@ -10,7 +10,9 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { DashboardShell, DashboardTab } from '@/components/dashboard/DashboardShell';
 
 function getActiveTabFromPath(pathname: string): DashboardTab {
-  if (pathname.startsWith('/learn')) return 'learning';
+  if (pathname.startsWith('/learn') || pathname.startsWith('/syllabus') || pathname.startsWith('/exam-guide') || pathname.startsWith('/why-nsct')) {
+    return 'learning';
+  }
   if (pathname.startsWith('/mock-test') || pathname.startsWith('/practice')) return 'mock-tests';
   if (pathname.startsWith('/prompt-practice')) return 'part-b';
   if (pathname.startsWith('/rankings')) return 'leaderboard';
@@ -23,7 +25,10 @@ function isStudentAppRoute(pathname: string): boolean {
     pathname.startsWith('/mock-test') ||
     pathname.startsWith('/prompt-practice') ||
     pathname.startsWith('/practice') ||
-    pathname.startsWith('/rankings')
+    pathname.startsWith('/rankings') ||
+    pathname.startsWith('/syllabus') ||
+    pathname.startsWith('/exam-guide') ||
+    pathname.startsWith('/why-nsct')
   );
 }
 
