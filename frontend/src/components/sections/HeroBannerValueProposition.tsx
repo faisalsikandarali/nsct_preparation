@@ -8,6 +8,7 @@ import { HERO_SAMPLE_MCQS } from '@/lib/nsct-data';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { cn } from '@/lib/cn';
 import { hoverScale } from '@/lib/motion';
+import { NsctCountdownTimer } from '@/components/sections/NsctCountdownTimer';
 
 const CORE_2027_TICKER = [
   { id: 'pf', name: 'Programming Fundamentals', tag: '10% Core' },
@@ -56,10 +57,10 @@ export function HeroBannerValueProposition() {
         className="pointer-events-none absolute bottom-12 left-[-10%] h-[320px] w-[320px] rounded-full bg-[#0D9488]/10 blur-[100px]"
       />
 
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-12 pb-14 lg:pt-20 lg:pb-20 relative">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-8 pb-10 lg:pt-14 lg:pb-16 relative">
+        <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-center">
           {/* Left Hero Copy & Primary CTA */}
-          <div className="lg:col-span-7 space-y-7">
+          <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-orange-200 bg-[#FFEDD5] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#9A3412]">
               <span className="relative flex h-2.5 w-2.5">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-[#0D9488] anim-hx-ping" />
@@ -119,7 +120,9 @@ export function HeroBannerValueProposition() {
               </motion.div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 pt-5 max-w-lg border-t border-[#E7E0D6]">
+            <NsctCountdownTimer />
+
+            <div className="grid grid-cols-3 gap-4 pt-4 max-w-lg border-t border-[#E7E0D6]">
               <div>
                 <p className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1917]">
                   2h 30m
