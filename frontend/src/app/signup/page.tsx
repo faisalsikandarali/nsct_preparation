@@ -18,6 +18,7 @@ import {
 import { authSignup } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { BrandMark } from '@/components/ui/BrandMark';
+import { GoogleSignInSection } from '@/components/auth/GoogleSignInSection';
 import { cn } from '@/lib/cn';
 
 const SEMESTER_OPTIONS = [
@@ -44,12 +45,13 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [googleOnboarding, setGoogleOnboarding] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && user) {
+    if (!authLoading && user && !googleOnboarding) {
       router.replace('/dashboard');
     }
-  }, [authLoading, user, router]);
+  }, [authLoading, user, googleOnboarding, router]);
 
   const pwChecks = {
     length: password.length >= 8,
@@ -150,6 +152,8 @@ export default function SignupPage() {
                 Fill in your details below to go straight to your personal dashboard.
               </p>
             </div>
+
+            <GoogleSignInSection mode="signup" onOnboardingChange={setGoogleOnboarding} />
 
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div className="grid gap-4 sm:grid-cols-2">

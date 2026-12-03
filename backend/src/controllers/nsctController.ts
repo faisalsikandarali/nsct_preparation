@@ -639,6 +639,121 @@ export async function login(req: Request, res: Response): Promise<void> {
   res.json({ token, user: publicUser });
 }
 
+interface GoogleTokenInfo {
+  aud?: string;
+  email?: string;
+  email_verified?: string | boolean;
+  name?: string;
+}
+
+export async function googleAuth(req: Request, res: Response): Promise<void> {
+  const clientId = (process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '').trim();
+  if (!clientId) {
+    res.status(503).json({
+      error: 'Google Sign-In is not configured on the server yet. Please set GOOGLE_CLIENT_ID.',
+    });
+    return;
+  }
+
+  const { accessToken, credential } = (req.body ?? {}) as {
+    accessToken?: unknown;
+    credential?: unknown;
+  };
+
+  let verifiedEmail = '';
+  let verifiedName = '';
+
+  try {
+    if (typeof accessToken === 'string' && accessToken.trim()) {
+      const tokenInfoRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken.trim())}`
+      );
+      if (!tokenInfoRes.ok) {
+        res.status(401).json({ error: 'Invalid or expired Google access token.' });
+        return;
+      }
+      const tokenInfo = (await tokenInfoRes.json()) as GoogleTokenInfo;
+      if (tokenInfo.aud !== clientId) {
+        res.status(401).json({ error: 'Google token audience mismatch.' });
+        return;
+      }
+
+      const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken.trim()}` },
+      });
+      if (!userInfoRes.ok) {
+        res.status(401).json({ error: 'Unable to fetch Google profile.' });
+        return;
+      }
+      const profile = (await userInfoRes.json()) as GoogleTokenInfo;
+      const isVerified = profile.email_verified === true || profile.email_verified === 'true';
+      if (!isVerified || !profile.email) {
+        res.status(401).json({ error: 'Google account email is not verified.' });
+        return;
+      }
+      verifiedEmail = profile.email.trim().toLowerCase();
+      verifiedName = (profile.name || verifiedEmail.split('@')[0] || 'Student').trim();
+    } else if (typeof credential === 'string' && credential.trim()) {
+      const idRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential.trim())}`
+      );
+      if (!idRes.ok) {
+        res.status(401).json({ error: 'Invalid or expired Google credential.' });
+        return;
+      }
+      const idInfo = (await idRes.json()) as GoogleTokenInfo;
+      const isVerified = idInfo.email_verified === true || idInfo.email_verified === 'true';
+      if (idInfo.aud !== clientId || !isVerified || !idInfo.email) {
+        res.status(401).json({ error: 'Google credential could not be verified.' });
+        return;
+      }
+      verifiedEmail = idInfo.email.trim().toLowerCase();
+      verifiedName = (idInfo.name || verifiedEmail.split('@')[0] || 'Student').trim();
+    } else {
+      res.status(400).json({ error: 'Google token is required.' });
+      return;
+    }
+  } catch {
+    res.status(502).json({ error: 'Failed to verify Google Sign-In with Google servers.' });
+    return;
+  }
+
+  if (!isValidEmail(verifiedEmail)) {
+    res.status(400).json({ error: 'Invalid email returned by Google.' });
+    return;
+  }
+
+  const existing = await findUserByEmail(verifiedEmail);
+  if (existing) {
+    if (existing.failedLoginAttempts > 0 || existing.lockedUntil !== null) {
+      await updateUserLoginFailure(existing.id, 0, null);
+    }
+    const publicUser = toPublicUser(existing);
+    const { token } = signAccessToken(publicUser);
+    res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
+    res.json({ token, user: publicUser, isNewUser: false });
+    return;
+  }
+
+  const cleanName = verifiedName.replace(/[<>]/g, '').slice(0, 80) || 'Student';
+  const publicUser = await createUser({
+    id: `usr-${crypto.randomUUID().slice(0, 8)}`,
+    name: cleanName,
+    email: verifiedEmail,
+    semester: '',
+    university: '',
+    role: 'student',
+    passwordHash: hashPassword(crypto.randomBytes(32).toString('hex')),
+    failedLoginAttempts: 0,
+    lockedUntil: null,
+    createdAt: new Date().toISOString(),
+  });
+
+  const { token } = signAccessToken(publicUser);
+  res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
+  res.status(201).json({ token, user: publicUser, isNewUser: true });
+}
+
 export function logout(req: Request, res: Response): void {
   if (req.tokenPayload?.jti) {
     revokeToken(req.tokenPayload.jti, req.tokenPayload.exp);

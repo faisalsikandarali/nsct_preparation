@@ -28,6 +28,7 @@ import {
   getSiteData,
   getStudyPlanner,
   getSyllabus,
+  googleAuth,
   login,
   logout,
   saveLearningProgress,
@@ -87,6 +88,7 @@ router.post('/v1/contact', asyncHandler(submitContact));
 // Authentication routes (brute-force protected)
 router.post('/v1/auth/signup', authIpBurstLimiter, authLimiter, asyncHandler(signup));
 router.post('/v1/auth/login', authIpBurstLimiter, authLimiter, asyncHandler(login));
+router.post('/v1/auth/google', authIpBurstLimiter, authLimiter, asyncHandler(googleAuth));
 router.post('/v1/auth/logout', asyncHandler(authenticate), asyncHandler(logout));
 router.get('/v1/auth/me', asyncHandler(authenticate), asyncHandler(getMe));
 router.patch('/v1/auth/profile', asyncHandler(authenticate), asyncHandler(updateMyProfile));

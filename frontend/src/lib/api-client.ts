@@ -278,6 +278,16 @@ export async function authLogin(payload: {
   });
 }
 
+export async function authGoogle(payload: {
+  accessToken?: string;
+  credential?: string;
+}): Promise<{ token: string; user: UserProfile; isNewUser?: boolean }> {
+  return requestJson('/v1/auth/google', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function authSignup(payload: {
   name: string;
   email: string;

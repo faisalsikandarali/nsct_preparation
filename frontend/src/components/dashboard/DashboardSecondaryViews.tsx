@@ -34,6 +34,7 @@ import {
   StudyPlannerTask,
   UserProfile,
 } from '@/types/nsct';
+import { computeProfileCompletion } from '@/lib/profile-completion';
 import { cn } from '@/lib/cn';
 
 export function StudyPlannerView({
@@ -697,8 +698,52 @@ export function ProfileSettingsView({
     }
   };
 
+  const completion = computeProfileCompletion({
+    name,
+    email,
+    semester,
+    university,
+  });
+
   return (
     <div className="space-y-6">
+      {/* Profile Completion Score Card */}
+      <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
+              Profile Completion Score
+            </p>
+            <h2 className="font-heading text-lg font-bold text-[#1C1917]">
+              {completion.isComplete
+                ? 'Your profile is 100% complete'
+                : `Your profile is ${completion.percent}% complete`}
+            </h2>
+          </div>
+          <span
+            className={cn(
+              'rounded-full px-3.5 py-1 font-mono text-sm font-bold',
+              completion.isComplete
+                ? 'bg-[#CCFBF1] text-[#115E59]'
+                : 'bg-[#FFEDD5] text-[#9A3412]'
+            )}
+          >
+            {completion.percent}%
+          </span>
+        </div>
+        <div className="h-2.5 w-full rounded-full bg-[#FAF6F0] border border-[#E7E0D6] overflow-hidden">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#EA580C] to-[#0D9488] transition-all duration-300"
+            style={{ width: `${completion.percent}%` }}
+          />
+        </div>
+        {!completion.isComplete && (
+          <p className="text-xs text-stone-600">
+            Complete missing details ({completion.missingFields.join(', ')}) below to reach 100%.
+          </p>
+        )}
+      </section>
+
       {/* Edit Profile Form */}
       <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

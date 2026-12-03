@@ -7,6 +7,7 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle2, AlertCircle } from '
 import { authLogin } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { BrandMark } from '@/components/ui/BrandMark';
+import { GoogleSignInSection } from '@/components/auth/GoogleSignInSection';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,12 +18,13 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [googleOnboarding, setGoogleOnboarding] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && user) {
+    if (!authLoading && user && !googleOnboarding) {
       router.replace(user.role === 'admin' ? '/admin' : '/dashboard');
     }
-  }, [authLoading, user, router]);
+  }, [authLoading, user, googleOnboarding, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,6 +97,8 @@ export default function LoginPage() {
                 Enter your email and password to go directly to your dashboard.
               </p>
             </div>
+
+            <GoogleSignInSection mode="login" onOnboardingChange={setGoogleOnboarding} />
 
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div className="space-y-1.5">

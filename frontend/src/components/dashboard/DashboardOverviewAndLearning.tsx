@@ -32,6 +32,7 @@ import {
   ReadinessDonutGrid,
   SvgScoreTrendChart,
 } from './DashboardCharts';
+import { computeProfileCompletion } from '@/lib/profile-completion';
 import { cn } from '@/lib/cn';
 
 function computeLearningSummary(progress: LearnProgressState) {
@@ -138,13 +139,42 @@ export function OverviewView({
     },
   ];
 
+  const profileCompletion = computeProfileCompletion(user);
+
   return (
     <div className="space-y-6">
+      {!profileCompletion.isComplete && (
+        <section className="rounded-[18px] border border-[#EA580C]/40 bg-[#FFEDD5]/60 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1 flex-1">
+            <div className="flex items-center justify-between sm:justify-start gap-2">
+              <p className="text-xs sm:text-sm font-bold text-[#1C1917]">
+                Profile Completion: {profileCompletion.percent}%
+              </p>
+              <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#9A3412] border border-orange-200">
+                Missing: {profileCompletion.missingFields.join(', ')}
+              </span>
+            </div>
+            <div className="h-2 w-full max-w-md rounded-full bg-white border border-orange-200 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#EA580C] to-[#0D9488] transition-all"
+                style={{ width: `${profileCompletion.percent}%` }}
+              />
+            </div>
+          </div>
+          <Link
+            href="/dashboard?tab=profile"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-bold text-white hover:bg-[#C2410C] transition-colors shrink-0"
+          >
+            <span>Complete Profile →</span>
+          </Link>
+        </section>
+      )}
+
       {/* Welcome Hero */}
       <section className="rounded-[22px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] p-5 sm:p-8 text-[#FAF6F0] shadow-elevated space-y-5">
         <div className="space-y-2">
           <p className="font-mono text-xs font-semibold uppercase tracking-wider text-orange-300">
-            {user.university} · {user.semester}
+            {user.university || 'University not set'} · {user.semester || 'Semester not set'}
           </p>
           <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight">
             Welcome back, {user.name}
