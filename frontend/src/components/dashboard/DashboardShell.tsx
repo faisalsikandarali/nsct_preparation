@@ -99,12 +99,12 @@ export function DashboardShell({
       {/* Desktop Left Sidebar */}
       <aside
         className={cn(
-          'hidden lg:flex flex-col border-r border-[#E7E0D6] bg-white shrink-0 transition-all duration-200 h-screen',
+          'relative hidden lg:flex flex-col border-r border-[#E7E0D6] bg-white shrink-0 transition-all duration-200 h-screen',
           collapsed ? 'w-[76px]' : 'w-64'
         )}
       >
-        <div className="h-[72px] px-4 border-b border-[#E7E0D6] flex items-center justify-between gap-2">
-          {!collapsed && (
+        <div className="h-[72px] px-4 border-b border-[#E7E0D6] flex items-center justify-center lg:justify-start">
+          {!collapsed ? (
             <button
               type="button"
               onClick={() => handleSelect('overview')}
@@ -113,20 +113,30 @@ export function DashboardShell({
             >
               <BrandMark />
             </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleSelect('overview')}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#EA580C] to-[#9A3412] font-heading text-base font-extrabold text-white shadow-xs"
+              aria-label="Go to Dashboard Overview"
+            >
+              N
+            </button>
           )}
-          <button
-            type="button"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E0D6] bg-[#FAF6F0] text-stone-600 hover:text-[#1C1917] hover:border-[#EA580C] shrink-0"
-          >
-            {collapsed ? (
-              <ChevronRight className="h-4 w-4" />
-            ) : (
-              <ChevronLeft className="h-4 w-4" />
-            )}
-          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="absolute -right-3.5 top-[84px] z-40 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#E7E0D6] bg-white text-stone-600 shadow-sm hover:text-[#1C1917] hover:border-[#EA580C] transition-colors"
+        >
+          {collapsed ? (
+            <ChevronRight className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronLeft className="h-3.5 w-3.5" />
+          )}
+        </button>
 
         <nav
           className="flex-1 overflow-y-auto px-3 py-4 space-y-1"
@@ -184,7 +194,7 @@ export function DashboardShell({
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col lg:h-screen lg:overflow-y-auto">
         {/* Top Header (Desktop + Mobile) */}
-        <header className="sticky top-0 z-30 h-[64px] sm:h-[72px] border-b border-[#E7E0D6] bg-white/95 backdrop-blur px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-[72px] border-b border-[#E7E0D6] bg-white/95 backdrop-blur px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
