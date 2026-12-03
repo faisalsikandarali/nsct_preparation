@@ -194,7 +194,7 @@ export function DashboardShell({
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col lg:h-screen lg:overflow-y-auto">
         {/* Top Header (Desktop + Mobile) */}
-        <header className="sticky top-0 z-30 h-[72px] border-b border-[#E7E0D6] bg-white/95 backdrop-blur px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-[72px] border-b border-[#E7E0D6] bg-white/95 backdrop-blur px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -240,7 +240,7 @@ export function DashboardShell({
         </header>
 
         {/* Main Content Area (padded above mobile bottom nav) */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10 w-full">
+        <main className="flex-1 p-4 sm:p-6 pb-24 lg:pb-8 w-full">
           {children}
         </main>
       </div>

@@ -171,7 +171,7 @@ export function OverviewView({
       )}
 
       {/* Welcome Hero */}
-      <section className="rounded-[22px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] p-5 sm:p-8 text-[#FAF6F0] shadow-elevated space-y-5">
+      <section className="rounded-[20px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] p-5 sm:p-6 text-[#FAF6F0] shadow-elevated space-y-5">
         <div className="space-y-2">
           <p className="font-mono text-xs font-semibold uppercase tracking-wider text-orange-300">
             {user.university || 'University not set'} · {user.semester || 'Semester not set'}
@@ -875,6 +875,18 @@ export function AnalyticsView({
 
   return (
     <div className="space-y-6">
+      <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="font-heading text-xl font-bold text-[#1C1917] flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-[#EA580C]" />
+            <span>Performance Analytics</span>
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-600">
+            Visual readiness rings, Part A CBT mock trend, Part B C1–C5 rubric breakdown, and weak-area insights.
+          </p>
+        </div>
+      </section>
+
       <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4">
         <h3 className="font-heading text-lg font-bold text-[#1C1917]">
           Overall Readiness Snapshot
