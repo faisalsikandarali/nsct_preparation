@@ -2,6 +2,10 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  compress: true,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
   async rewrites() {
     return [{ source: '/favicon.ico', destination: '/icon' }];
   },

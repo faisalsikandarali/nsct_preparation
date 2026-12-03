@@ -1,40 +1,33 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
 import { ArrowLeft, Clock, User, PlayCircle } from 'lucide-react';
-import { fetchBlogBySlug } from '@/lib/api-client';
 import { BlogPost } from '@/types/nsct';
 
-export default function BlogDetailPage() {
-  const params = useParams<{ slug: string }>();
-  const slug = typeof params?.slug === 'string' ? params.slug : '';
-  const [post, setPost] = useState<BlogPost | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+export const revalidate = 300;
 
-  useEffect(() => {
-    if (!slug) return;
-    setLoading(true);
-    setNotFound(false);
-    fetchBlogBySlug(slug)
-      .then((b) => setPost(b))
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
-  }, [slug]);
-
-  if (loading) {
-    return (
-      <div className="mx-auto max-w-3xl px-5 sm:px-8 py-16 space-y-4">
-        <div className="h-6 w-32 animate-pulse rounded bg-[#E7E0D6]" />
-        <div className="h-12 w-full animate-pulse rounded bg-[#E7E0D6]" />
-        <div className="h-72 w-full animate-pulse rounded-2xl bg-white border border-[#E7E0D6]" />
-      </div>
-    );
+async function fetchBlogBySlugServer(slug: string): Promise<BlogPost | null> {
+  if (!slug) return null;
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+  try {
+    const res = await fetch(`${apiBase}/v1/blogs/${encodeURIComponent(slug)}`, {
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { blog?: BlogPost };
+    return data.blog ?? null;
+  } catch {
+    return null;
   }
+}
 
-  if (notFound || !post) {
+export default async function BlogDetailPage({
+  params,
+}: {
+  params: { slug: string };
+}) {
+  const post = await fetchBlogBySlugServer(params.slug);
+
+  if (!post) {
     return (
       <div className="mx-auto max-w-3xl px-5 sm:px-8 py-20 text-center space-y-4">
         <h1 className="text-3xl font-bold text-[#1C1917]">Article Not Found</h1>

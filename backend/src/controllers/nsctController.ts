@@ -87,6 +87,7 @@ export async function getSiteData(_req: Request, res: Response): Promise<void> {
     countMcqs(),
   ]);
 
+  res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
   res.json({
     brand: 'nsctpreparation',
     domain: 'nsctpreparation.com',
@@ -129,6 +130,7 @@ export async function getSyllabus(req: Request, res: Response): Promise<void> {
     );
   });
 
+  res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
   res.json({
     totalAreas: allAreas.length,
     totalTopics: allAreas.reduce((sum, a) => sum + a.topicCount, 0),
@@ -1599,6 +1601,7 @@ function slugifyText(input: string): string {
 
 export async function getPublicBlogs(_req: Request, res: Response): Promise<void> {
   const blogs = await listBlogs(true);
+  res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
   res.json({ blogs });
 }
 
@@ -1609,6 +1612,7 @@ export async function getPublicBlogBySlug(req: Request, res: Response): Promise<
     res.status(404).json({ error: 'Blog post not found.' });
     return;
   }
+  res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
   res.json({ blog });
 }
 
@@ -1687,12 +1691,14 @@ export async function getPublicSitePage(req: Request, res: Response): Promise<vo
   const page = await getSitePageBySlug(slug);
   if (!page) {
     if (slug === 'privacy') {
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
       res.json({ page: buildDefaultPrivacyPage() });
       return;
     }
     res.status(404).json({ error: 'Page not found.' });
     return;
   }
+  res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
   res.json({ page });
 }
 

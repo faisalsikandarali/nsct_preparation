@@ -2,25 +2,26 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'NSCT Mock Test — Free 100-MCQ HEC NSCT Timed Mock Test Preparation',
+  title: 'NSCT 2027 Mock Test — Free Part A CBT Timed Mock Exam Pakistan',
   description:
-    'Attempt a free 100-MCQ, 120-minute HEC NSCT timed mock test with randomized questions across all 10 computing subjects, instant score, subject-wise breakdown, explanations, and Pakistan Top 10 rankings.',
+    'Attempt a free HEC NSCT 2027 Part A CBT timed mock test (50–70 MCQs, 120 minutes, no negative marking) calibrated to 75% Computing Core + 25% Domain Core across all 10 BS programmes with instant score and Top 10 rankings.',
   path: '/mock-test',
   keywords: [
     // Primary Mock Test Keywords
+    'NSCT 2027 mock test',
     'NSCT mock test',
     'mock test NSCT',
     'NSCT mock test preparation',
-    'HEC NSCT mock test',
-    'HEC NSCT 100 MCQ mock test',
-    'NSCT 100 MCQs mock test',
+    'HEC NSCT 2027 mock test',
+    'NSCT Part A CBT mock test',
+    'NSCT 50 to 70 MCQs mock test',
     'NSCT online mock test',
     'free NSCT mock test',
     'NSCT timed mock test 120 minutes',
     'NSCT full length mock exam',
     'NSCT practice mock test',
-    'HEC NSCT sample paper',
-    'HEC NSCT model paper 2026',
+    'HEC NSCT sample paper 2027',
+    'HEC NSCT model paper 2027',
     'NSCT past papers online test',
     'NSCT online quiz Pakistan',
     'NSCT mock test with answers',
@@ -39,7 +40,7 @@ export const metadata: Metadata = buildPageMetadata({
     'how to pass HEC NSCT mock test',
     'NSCT mock test score calculator',
     'NSCT passing marks mock test',
-    'NSCT 100 questions 120 minutes test',
+    'NSCT 60 questions 120 minutes test',
     'NSCT negative marking check',
     'NSCT mock test ranking Pakistan',
     'NSCT leaderboard mock test',
@@ -87,9 +88,9 @@ const MOCK_TEST_SCHEMA = {
       '@type': 'WebPage',
       '@id': `${SITE_URL}/mock-test#webpage`,
       url: `${SITE_URL}/mock-test`,
-      name: 'HEC NSCT 100-MCQ Timed Mock Test | nsctpreparation',
+      name: 'HEC NSCT 2027 Part A CBT Timed Mock Test | nsctpreparation',
       description:
-        'Full-length 100-MCQ, 120-minute weighted HEC NSCT mock test with randomized questions across all 10 computing categories, instant results, and Top 10 rankings.',
+        'NSCT 2027 Part A CBT mock test (50–70 MCQs, 120 minutes) weighted 75% Computing Core and 25% Domain Core across all 10 BS programmes, with instant results and Top 10 rankings.',
       isPartOf: { '@id': `${SITE_URL}/#website` },
       inLanguage: 'en-PK',
     },
@@ -105,40 +106,40 @@ const MOCK_TEST_SCHEMA = {
         {
           '@type': 'ListItem',
           position: 2,
-          name: '100-MCQ Mock Test',
+          name: 'NSCT 2027 Mock Test',
           item: `${SITE_URL}/mock-test`,
         },
       ],
     },
     {
       '@type': 'Quiz',
-      name: 'HEC NSCT 100-MCQ Official Pattern Mock Test',
-      educationalLevel: 'Undergraduate Computing (BS CS, BS SE, BS IT, BS AI, BS DS)',
+      name: 'HEC NSCT 2027 Part A Official Pattern CBT Mock Test',
+      educationalLevel: 'Undergraduate Computing (10 HEC BS Programmes)',
       provider: {
         '@type': 'EducationalOrganization',
         name: SITE_NAME,
         url: SITE_URL,
       },
       timeRequired: 'PT120M',
-      numberOfQuestions: 100,
+      numberOfQuestions: 60,
     },
     {
       '@type': 'FAQPage',
       mainEntity: [
         {
           '@type': 'Question',
-          name: 'How does the HEC NSCT 100-MCQ Mock Test work on nsctpreparation?',
+          name: 'How does the HEC NSCT 2027 Part A CBT Mock Test work on nsctpreparation?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Each mock test randomly shuffles and selects 100 weighted MCQs across all 10 official HEC NSCT subjects with a 120-minute countdown timer, instant grading, category-wise breakdown, explanations, and Top 10 ranking submission for signed-in students.',
+            text: 'Select your BS programme and test size (including the recommended 60 MCQs / 120-minute Part A range). Questions are weighted 75% Computing Core and 25% Domain Core with no negative marking, instant grading, explanations, and Top 10 ranking submission for signed-in students.',
           },
         },
         {
           '@type': 'Question',
-          name: 'Is the HEC NSCT mock test free and does it count toward rankings?',
+          name: 'Is the HEC NSCT 2027 mock test free and does it count toward rankings?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Yes, the 100-MCQ mock test is 100% free. Signed-in students automatically have their mock score, accuracy, and speed saved to their Dashboard and Pakistan Top 10 Rankings.',
+            text: 'Yes, the NSCT 2027 Part A CBT mock test is 100% free. Signed-in students automatically have their mock score, accuracy, and speed saved to their Dashboard and Pakistan Top 10 Rankings.',
           },
         },
       ],

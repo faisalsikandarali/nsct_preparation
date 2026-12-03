@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
           '/syllabus',
           '/practice',
           '/mock-test',
+          '/prompt-practice',
           '/rankings',
           '/exam-guide',
           '/blog',
