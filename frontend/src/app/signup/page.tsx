@@ -19,6 +19,7 @@ import { authSignup } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { GoogleSignInSection } from '@/components/auth/GoogleSignInSection';
+import { EmailOtpVerifyCard } from '@/components/auth/EmailOtpVerifyCard';
 import { cn } from '@/lib/cn';
 
 const SEMESTER_OPTIONS = [
@@ -46,6 +47,8 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [googleOnboarding, setGoogleOnboarding] = useState(false);
+  const [pendingOtpEmail, setPendingOtpEmail] = useState<string | null>(null);
+  const [pendingOtpMsg, setPendingOtpMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && user && !googleOnboarding) {
@@ -96,9 +99,16 @@ export default function SignupPage() {
         university: university.trim(),
         password,
       });
-      setSession(res.token, res.user);
-      router.push('/dashboard');
-      router.refresh();
+      if (res.needsVerification) {
+        setPendingOtpEmail(res.email || email.trim().toLowerCase());
+        setPendingOtpMsg(res.message || null);
+        return;
+      }
+      if (res.token && res.user) {
+        setSession(res.token, res.user);
+        router.push('/dashboard');
+        router.refresh();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create account.');
     } finally {
@@ -141,6 +151,17 @@ export default function SignupPage() {
         {/* Right Sign Up Form Card (shown first on mobile) */}
         <div className="order-1 lg:order-2 lg:col-span-7 rounded-[20px] sm:rounded-[24px] border border-[#E7E0D6] bg-white p-5 sm:p-10 shadow-sm">
           <div className="max-w-lg w-full mx-auto space-y-5 sm:space-y-6">
+            {pendingOtpEmail ? (
+              <EmailOtpVerifyCard
+                email={pendingOtpEmail}
+                initialMessage={pendingOtpMsg}
+                onBack={() => {
+                  setPendingOtpEmail(null);
+                  setPendingOtpMsg(null);
+                }}
+              />
+            ) : (
+              <>
             <div className="space-y-1.5">
               <p className="text-xs font-bold uppercase tracking-widest text-[#EA580C]">
                 Create Account
@@ -337,6 +358,8 @@ export default function SignupPage() {
                 Sign in with email &amp; password
               </Link>
             </p>
+              </>
+            )}
           </div>
         </div>
       </div>

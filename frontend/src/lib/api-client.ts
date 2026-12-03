@@ -294,8 +294,34 @@ export async function authSignup(payload: {
   password: string;
   semester: string;
   university: string;
-}): Promise<{ token: string; user: UserProfile }> {
+}): Promise<{
+  token?: string;
+  user?: UserProfile;
+  ok?: boolean;
+  needsVerification?: boolean;
+  email?: string;
+  message?: string;
+}> {
   return requestJson('/v1/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function authVerifyOtp(payload: {
+  email: string;
+  otp: string;
+}): Promise<{ token: string; user: UserProfile }> {
+  return requestJson('/v1/auth/verify-otp', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function authResendOtp(payload: {
+  email: string;
+}): Promise<{ ok: boolean; message: string }> {
+  return requestJson('/v1/auth/resend-otp', {
     method: 'POST',
     body: JSON.stringify(payload),
   });

@@ -61,6 +61,9 @@ function mapUserRow(row: RowDataPacket): UserRecord {
     university: String(row.university),
     role: row.role === 'admin' ? 'admin' : 'student',
     passwordHash: String(row.password_hash),
+    isVerified: row.is_verified === undefined ? true : Boolean(Number(row.is_verified)),
+    otpCode: row.otp_code ? String(row.otp_code) : null,
+    otpExpiresAt: row.otp_expires_at !== null && row.otp_expires_at !== undefined ? Number(row.otp_expires_at) : null,
     failedLoginAttempts: Number(row.failed_login_attempts) || 0,
     lockedUntil: row.locked_until !== null ? Number(row.locked_until) : null,
     createdAt: new Date(row.created_at).toISOString(),
@@ -188,8 +191,8 @@ export async function findUserByEmail(email: string): Promise<UserRecord | null>
 export async function createUser(user: UserRecord): Promise<PublicUser> {
   if (!useMysql()) return localStore.createUser(user);
   await getPool().execute(
-    `INSERT INTO users (id, name, email, semester, university, role, password_hash, failed_login_attempts, locked_until, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO users (id, name, email, semester, university, role, password_hash, is_verified, otp_code, otp_expires_at, failed_login_attempts, locked_until, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       user.id,
       user.name,
@@ -198,6 +201,9 @@ export async function createUser(user: UserRecord): Promise<PublicUser> {
       user.university,
       user.role,
       user.passwordHash,
+      user.isVerified === false ? 0 : 1,
+      user.otpCode ?? null,
+      user.otpExpiresAt ?? null,
       user.failedLoginAttempts,
       user.lockedUntil,
       new Date(user.createdAt),
@@ -219,6 +225,30 @@ export async function updateUserLoginFailure(
     'UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?',
     [failedAttempts, lockedUntil, userId]
   );
+}
+
+export async function updateUserOtpById(
+  userId: string,
+  otpCode: string | null,
+  otpExpiresAt: number | null
+): Promise<void> {
+  if (!useMysql()) {
+    localStore.updateUserOtp(userId, otpCode, otpExpiresAt);
+    return;
+  }
+  await getPool().execute(
+    'UPDATE users SET otp_code = ?, otp_expires_at = ? WHERE id = ?',
+    [otpCode, otpExpiresAt, userId]
+  );
+}
+
+export async function markUserVerifiedById(userId: string): Promise<UserRecord | null> {
+  if (!useMysql()) return localStore.markUserVerified(userId);
+  await getPool().execute(
+    'UPDATE users SET is_verified = 1, otp_code = NULL, otp_expires_at = NULL WHERE id = ?',
+    [userId]
+  );
+  return findUserById(userId);
 }
 
 export async function updateUserRoleById(

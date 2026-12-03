@@ -31,6 +31,7 @@ import {
   googleAuth,
   login,
   logout,
+  resendEmailOtp,
   saveLearningProgress,
   saveStudyPlanner,
   signup,
@@ -44,6 +45,7 @@ import {
   updateCategory,
   updateMyProfile,
   upsertAdminSitePage,
+  verifyEmailOtp,
 } from '../controllers/nsctController';
 import {
   getActiveMockExam,
@@ -87,6 +89,8 @@ router.post('/v1/contact', asyncHandler(submitContact));
 
 // Authentication routes (brute-force protected)
 router.post('/v1/auth/signup', authIpBurstLimiter, authLimiter, asyncHandler(signup));
+router.post('/v1/auth/verify-otp', authIpBurstLimiter, authLimiter, asyncHandler(verifyEmailOtp));
+router.post('/v1/auth/resend-otp', authIpBurstLimiter, authLimiter, asyncHandler(resendEmailOtp));
 router.post('/v1/auth/login', authIpBurstLimiter, authLimiter, asyncHandler(login));
 router.post('/v1/auth/google', authIpBurstLimiter, authLimiter, asyncHandler(googleAuth));
 router.post('/v1/auth/logout', asyncHandler(authenticate), asyncHandler(logout));

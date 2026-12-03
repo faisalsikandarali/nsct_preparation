@@ -10,6 +10,9 @@ export interface UserRecord {
   university: string;
   role: UserRole;
   passwordHash: string;
+  isVerified?: boolean;
+  otpCode?: string | null;
+  otpExpiresAt?: number | null;
   failedLoginAttempts: number;
   lockedUntil: number | null;
   createdAt: string;

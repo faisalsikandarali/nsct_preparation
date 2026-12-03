@@ -164,6 +164,25 @@ export const localStore = {
       saveLocalDb();
     }
   },
+  updateUserOtp(id: string, otpCode: string | null, otpExpiresAt: number | null): void {
+    const db = loadLocalDb();
+    const u = db.users.find((item) => item.id === id);
+    if (u) {
+      u.otpCode = otpCode;
+      u.otpExpiresAt = otpExpiresAt;
+      saveLocalDb();
+    }
+  },
+  markUserVerified(id: string): UserRecord | null {
+    const db = loadLocalDb();
+    const u = db.users.find((item) => item.id === id);
+    if (!u) return null;
+    u.isVerified = true;
+    u.otpCode = null;
+    u.otpExpiresAt = null;
+    saveLocalDb();
+    return u;
+  },
   updateUserRole(id: string, role: UserRole): PublicUser | null {
     const db = loadLocalDb();
     const u = db.users.find((item) => item.id === id);

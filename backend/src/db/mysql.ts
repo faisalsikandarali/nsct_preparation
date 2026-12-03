@@ -49,6 +49,9 @@ const DDL_STATEMENTS = [
     university VARCHAR(120) NOT NULL,
     role ENUM('student', 'admin') NOT NULL DEFAULT 'student',
     password_hash VARCHAR(255) NOT NULL,
+    is_verified TINYINT(1) NOT NULL DEFAULT 1,
+    otp_code VARCHAR(16) NULL,
+    otp_expires_at BIGINT NULL,
     failed_login_attempts INT NOT NULL DEFAULT 0,
     locked_until BIGINT NULL,
     created_at DATETIME(3) NOT NULL
@@ -418,6 +421,29 @@ async function ensureMcqPhase2Columns(activePool: Pool, databaseName: string): P
   }
 }
 
+async function ensureUserOtpColumns(
+  activePool: mysql.Pool,
+  databaseName: string
+): Promise<void> {
+  const columnsToAdd = [
+    { name: 'is_verified', definition: 'TINYINT(1) NOT NULL DEFAULT 1' },
+    { name: 'otp_code', definition: 'VARCHAR(16) NULL' },
+    { name: 'otp_expires_at', definition: 'BIGINT NULL' },
+  ];
+
+  for (const col of columnsToAdd) {
+    const [existing] = await activePool.query<mysql.RowDataPacket[]>(
+      `SELECT COUNT(*) AS cnt
+       FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'users' AND COLUMN_NAME = ?`,
+      [databaseName, col.name]
+    );
+    if (Number(existing[0]?.cnt || 0) === 0) {
+      await activePool.query(`ALTER TABLE users ADD COLUMN ${col.name} ${col.definition}`);
+    }
+  }
+}
+
 export async function initDatabase(): Promise<void> {
   const cfg = getMysqlConfig();
   try {
@@ -446,6 +472,7 @@ export async function initDatabase(): Promise<void> {
       await activePool.query(ddl);
     }
     await ensureMcqPhase2Columns(activePool, cfg.database);
+    await ensureUserOtpColumns(activePool, cfg.database);
     await seedIfEmpty(activePool);
 
     dbConnected = true;

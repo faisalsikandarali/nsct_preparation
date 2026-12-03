@@ -53,12 +53,14 @@ import {
   listPartBAttemptsByUser,
   listRankings,
   listUserAttempts,
+  markUserVerifiedById,
   recordAttemptAndProgress,
   unlockAchievementsForUser,
   updateAdById,
   updateBlogById,
   updateCategoryRecord,
   updateUserLoginFailure,
+  updateUserOtpById,
   updateUserPasswordById,
   updateUserProfileById,
   updateUserRoleById,
@@ -67,6 +69,11 @@ import {
   upsertSitePage,
   upsertStudyPlannerByUserId,
 } from '../repositories/nsctRepository';
+import {
+  isSmtpConfigured,
+  sendOtpEmail,
+  verifyEmailDomainHasMx,
+} from '../services/emailService';
 import {
   AUTH_COOKIE_NAME,
   getAuthCookieOptions,
@@ -540,6 +547,14 @@ export async function signup(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  const hasMx = await verifyEmailDomainHasMx(normalizedEmail);
+  if (!hasMx) {
+    res.status(400).json({
+      error: 'This email domain does not appear to accept emails. Please enter a real email address.',
+    });
+    return;
+  }
+
   const normalizedSemester = (semester ?? '').trim();
   if (!normalizedSemester || normalizedSemester.length > 40) {
     res.status(400).json({ error: 'Please select your current semester.' });
@@ -562,13 +577,53 @@ export async function signup(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  if (!isSmtpConfigured()) {
+    res.status(503).json({
+      error:
+        'Email OTP verification is not configured on this server yet (SMTP_USER / SMTP_PASS missing). Please use Continue with Google.',
+    });
+    return;
+  }
+
   const existing = await findUserByEmail(normalizedEmail);
   if (existing) {
+    if (existing.isVerified === false) {
+      const otp = crypto.randomInt(100000, 1000000).toString();
+      const otpExpiresAt = Date.now() + 10 * 60 * 1000;
+      await updateUserOtpById(existing.id, otp, otpExpiresAt);
+      try {
+        await sendOtpEmail({ to: normalizedEmail, name: existing.name, otp });
+      } catch {
+        res.status(502).json({
+          error: 'Unable to deliver verification email. Please verify your email address and try again.',
+        });
+        return;
+      }
+      res.status(200).json({
+        ok: true,
+        needsVerification: true,
+        email: normalizedEmail,
+        message: 'A fresh 6-digit verification code has been sent to your email.',
+      });
+      return;
+    }
     res.status(409).json({ error: 'An account with that email already exists.' });
     return;
   }
 
-  const publicUser = await createUser({
+  const otp = crypto.randomInt(100000, 1000000).toString();
+  const otpExpiresAt = Date.now() + 10 * 60 * 1000;
+
+  try {
+    await sendOtpEmail({ to: normalizedEmail, name: name.trim().slice(0, 80), otp });
+  } catch {
+    res.status(502).json({
+      error: 'Unable to deliver verification email to this address. Please check your email and try again.',
+    });
+    return;
+  }
+
+  await createUser({
     id: `usr-${crypto.randomUUID().slice(0, 8)}`,
     name: name.trim().slice(0, 80),
     email: normalizedEmail,
@@ -576,14 +631,106 @@ export async function signup(req: Request, res: Response): Promise<void> {
     university: normalizedUniversity,
     role: 'student',
     passwordHash: hashPassword(password),
+    isVerified: false,
+    otpCode: otp,
+    otpExpiresAt,
     failedLoginAttempts: 0,
     lockedUntil: null,
     createdAt: new Date().toISOString(),
   });
 
+  res.status(201).json({
+    ok: true,
+    needsVerification: true,
+    email: normalizedEmail,
+    message: 'A 6-digit verification code has been sent to your email.',
+  });
+}
+
+export async function verifyEmailOtp(req: Request, res: Response): Promise<void> {
+  const { email, otp } = (req.body ?? {}) as { email?: string; otp?: string };
+  const normalizedEmail = (email ?? '').trim().toLowerCase();
+  const cleanOtp = (otp ?? '').trim();
+
+  if (!isValidEmail(normalizedEmail) || !/^\d{6}$/.test(cleanOtp)) {
+    res.status(400).json({ error: 'Valid email and 6-digit OTP code are required.' });
+    return;
+  }
+
+  const user = await findUserByEmail(normalizedEmail);
+  if (!user) {
+    res.status(404).json({ error: 'No account found for this email address.' });
+    return;
+  }
+
+  if (user.isVerified !== false) {
+    const publicUser = toPublicUser(user);
+    const { token } = signAccessToken(publicUser);
+    res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
+    res.json({ token, user: publicUser });
+    return;
+  }
+
+  if (!user.otpCode || !user.otpExpiresAt || user.otpExpiresAt < Date.now()) {
+    res.status(400).json({ error: 'OTP code has expired. Please request a new code.' });
+    return;
+  }
+
+  if (user.otpCode !== cleanOtp) {
+    res.status(400).json({ error: 'Invalid 6-digit OTP code. Please check your email and try again.' });
+    return;
+  }
+
+  const verified = await markUserVerifiedById(user.id);
+  const publicUser = toPublicUser(verified ?? { ...user, isVerified: true });
   const { token } = signAccessToken(publicUser);
+
   res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
-  res.status(201).json({ token, user: publicUser });
+  res.json({ token, user: publicUser });
+}
+
+export async function resendEmailOtp(req: Request, res: Response): Promise<void> {
+  const { email } = (req.body ?? {}) as { email?: string };
+  const normalizedEmail = (email ?? '').trim().toLowerCase();
+
+  if (!isValidEmail(normalizedEmail)) {
+    res.status(400).json({ error: 'Please provide a valid email address.' });
+    return;
+  }
+
+  if (!isSmtpConfigured()) {
+    res.status(503).json({
+      error: 'Email OTP service is not configured on this server yet.',
+    });
+    return;
+  }
+
+  const user = await findUserByEmail(normalizedEmail);
+  if (!user) {
+    res.status(404).json({ error: 'No account found for this email address.' });
+    return;
+  }
+
+  if (user.isVerified !== false) {
+    res.status(400).json({ error: 'This email is already verified. Please sign in.' });
+    return;
+  }
+
+  const otp = crypto.randomInt(100000, 1000000).toString();
+  const otpExpiresAt = Date.now() + 10 * 60 * 1000;
+  await updateUserOtpById(user.id, otp, otpExpiresAt);
+
+  try {
+    await sendOtpEmail({ to: normalizedEmail, name: user.name, otp });
+  } catch {
+    res.status(502).json({ error: 'Failed to send verification email. Please try again.' });
+    return;
+  }
+
+  res.json({
+    ok: true,
+    message: 'A new 6-digit verification code has been sent to your email.',
+  });
 }
 
 export async function login(req: Request, res: Response): Promise<void> {
@@ -630,6 +777,15 @@ export async function login(req: Request, res: Response): Promise<void> {
 
   if (user.failedLoginAttempts > 0 || user.lockedUntil !== null) {
     await updateUserLoginFailure(user.id, 0, null);
+  }
+
+  if (user.isVerified === false) {
+    res.status(403).json({
+      error: 'Please verify your email first using the 6-digit OTP sent to your inbox.',
+      needsVerification: true,
+      email: user.email,
+    });
+    return;
   }
 
   const publicUser = toPublicUser(user);
@@ -728,7 +884,9 @@ export async function googleAuth(req: Request, res: Response): Promise<void> {
     if (existing.failedLoginAttempts > 0 || existing.lockedUntil !== null) {
       await updateUserLoginFailure(existing.id, 0, null);
     }
-    const publicUser = toPublicUser(existing);
+    const verifiedExisting =
+      existing.isVerified === false ? await markUserVerifiedById(existing.id) : existing;
+    const publicUser = toPublicUser(verifiedExisting ?? existing);
     const { token } = signAccessToken(publicUser);
     res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
     res.json({ token, user: publicUser, isNewUser: false });
@@ -744,6 +902,9 @@ export async function googleAuth(req: Request, res: Response): Promise<void> {
     university: '',
     role: 'student',
     passwordHash: hashPassword(crypto.randomBytes(32).toString('hex')),
+    isVerified: true,
+    otpCode: null,
+    otpExpiresAt: null,
     failedLoginAttempts: 0,
     lockedUntil: null,
     createdAt: new Date().toISOString(),
