@@ -348,3 +348,76 @@ export interface MockHistoryResponse {
     section2Percentage: number;
   }[];
 }
+
+export interface PartBCriterion {
+  code: 'C1' | 'C2' | 'C3' | 'C4' | 'C5';
+  name: string;
+  ga: string;
+  marks: number;
+  focus: string;
+}
+
+export interface PartBScenario {
+  id: string;
+  title: string;
+  theme: string;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  isOfficial: false;
+  sourceLabel: string;
+  scenarioDescription: string;
+  writingTask: string;
+  expectedDeliverable: string;
+  constraints: string[];
+  assessmentCriteria: ('C1' | 'C2' | 'C3' | 'C4' | 'C5')[];
+}
+
+export interface PartBAIFeedback {
+  disclaimer: string;
+  provider: string;
+  totalEstimatedScore: number;
+  criteria: {
+    code: 'C1' | 'C2' | 'C3' | 'C4' | 'C5';
+    name: string;
+    maxMarks: number;
+    estimatedMarks: number;
+    feedback: string;
+  }[];
+  strengths: string[];
+  weaknesses: string[];
+  missingElements: string[];
+  clarityAndStructure: string;
+  actionableImprovements: string[];
+  sampleImprovedResponse?: string;
+}
+
+export interface PartBAttempt {
+  id: string;
+  userId: string;
+  scenarioId: string;
+  scenarioTitle: string;
+  theme: string;
+  responseText: string;
+  wordCount: number;
+  startedAt: string;
+  expiresAt: string;
+  submittedAt: string | null;
+  timeTakenSeconds: number;
+  status: 'draft' | 'submitted';
+  aiStatus: 'evaluated' | 'ai_unavailable' | 'not_requested';
+  aiMessage?: string;
+  estimatedScore: number | null;
+  feedback?: PartBAIFeedback;
+}
+
+export interface PartBHistoryResponse {
+  summary: {
+    totalAttempts: number;
+    draftCount: number;
+    latestEstimatedScore: number | null;
+    bestEstimatedScore: number | null;
+    improvement: number | null;
+    strongCriteria: { code: string; name: string; avgPct: number }[];
+    weakCriteria: { code: string; name: string; avgPct: number }[];
+  };
+  attempts: PartBAttempt[];
+}

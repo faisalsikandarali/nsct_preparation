@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: '/syllabus', label: 'Syllabus' },
   { href: '/practice', label: 'Practice' },
   { href: '/mock-test', label: 'Mock Test' },
+  { href: '/prompt-practice', label: 'Part B' },
   { href: '/rankings', label: 'Rankings' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/exam-guide', label: 'Exam Guide' },

@@ -1,3 +1,4 @@
+import { PartBAIFeedback } from '../services/promptAssessmentService';
 import { SnapshotQuestion } from './nsct2027';
 import { UserRole } from '../utils/security';
 
@@ -197,6 +198,27 @@ export interface MockExamAttemptRecord {
   totalQuestions: number;
   percentage: number | null;
   analysis?: MockResultAnalysis;
+}
+
+export type PartBAttemptStatus = 'draft' | 'submitted';
+
+export interface PartBAttemptRecord {
+  id: string;
+  userId: string;
+  scenarioId: string;
+  scenarioTitle: string;
+  theme: string;
+  responseText: string;
+  wordCount: number;
+  startedAt: string;
+  expiresAt: string;
+  submittedAt: string | null;
+  timeTakenSeconds: number;
+  status: PartBAttemptStatus;
+  aiStatus: 'evaluated' | 'ai_unavailable' | 'not_requested';
+  aiMessage?: string;
+  estimatedScore: number | null;
+  feedback?: PartBAIFeedback;
 }
 
 export function buildDefaultSeedBlogs(): BlogPost[] {

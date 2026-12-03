@@ -1,6 +1,7 @@
 import { RowDataPacket } from 'mysql2/promise';
 import { getDbStatus, getPool } from '../db/mysql';
 import { localStore } from './localStore';
+import { PartBAIFeedback } from '../services/promptAssessmentService';
 import { SnapshotQuestion } from '../models/nsct2027';
 import { enrichMcqWithMapping } from '../models/mcqMapping';
 import {
@@ -22,6 +23,8 @@ import {
   MockAttemptStatus,
   MockExamAttemptRecord,
   MockResultAnalysis,
+  PartBAttemptRecord,
+  PartBAttemptStatus,
   PolicySection,
   PublicUser,
   SitePageDoc,
@@ -1193,4 +1196,137 @@ export async function finalizeMockAttempt(
   const info = result as { affectedRows?: number };
   if ((info.affectedRows ?? 0) === 0) return null;
   return getMockAttemptById(id);
+}
+
+function mapPartBRow(row: RowDataPacket): PartBAttemptRecord {
+  return {
+    id: String(row.id),
+    userId: String(row.user_id),
+    scenarioId: String(row.scenario_id),
+    scenarioTitle: String(row.scenario_title),
+    theme: String(row.theme),
+    responseText: String(row.response_text || ''),
+    wordCount: Number(row.word_count) || 0,
+    startedAt: new Date(row.started_at).toISOString(),
+    expiresAt: new Date(row.expires_at).toISOString(),
+    submittedAt: row.submitted_at ? new Date(row.submitted_at).toISOString() : null,
+    timeTakenSeconds: Number(row.time_taken_seconds) || 0,
+    status: String(row.status) as PartBAttemptStatus,
+    aiStatus: String(row.ai_status) as PartBAttemptRecord['aiStatus'],
+    ...(row.ai_message ? { aiMessage: String(row.ai_message) } : {}),
+    estimatedScore: row.estimated_score !== null ? Number(row.estimated_score) : null,
+    feedback: row.feedback_json
+      ? safeJsonParse<PartBAIFeedback | undefined>(row.feedback_json, undefined)
+      : undefined,
+  };
+}
+
+export async function createPartBAttempt(
+  record: PartBAttemptRecord
+): Promise<PartBAttemptRecord> {
+  if (!useMysql()) return localStore.createPartBAttempt(record);
+  await getPool().execute(
+    `INSERT INTO part_b_attempts (
+      id, user_id, scenario_id, scenario_title, theme,
+      response_text, word_count, started_at, expires_at, submitted_at,
+      time_taken_seconds, status, ai_status, ai_message, estimated_score, feedback_json
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      record.id,
+      record.userId,
+      record.scenarioId,
+      record.scenarioTitle,
+      record.theme,
+      record.responseText,
+      record.wordCount,
+      new Date(record.startedAt),
+      new Date(record.expiresAt),
+      record.submittedAt ? new Date(record.submittedAt) : null,
+      record.timeTakenSeconds,
+      record.status,
+      record.aiStatus,
+      record.aiMessage ?? null,
+      record.estimatedScore,
+      record.feedback ? JSON.stringify(record.feedback) : null,
+    ]
+  );
+  return record;
+}
+
+export async function listPartBAttemptsByUser(
+  userId: string
+): Promise<PartBAttemptRecord[]> {
+  if (!useMysql()) return localStore.listPartBAttemptsByUser(userId);
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    'SELECT * FROM part_b_attempts WHERE user_id = ? ORDER BY started_at DESC LIMIT 50',
+    [userId]
+  );
+  return rows.map(mapPartBRow);
+}
+
+export async function getPartBAttemptById(
+  id: string
+): Promise<PartBAttemptRecord | null> {
+  if (!useMysql()) return localStore.getPartBAttemptById(id);
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    'SELECT * FROM part_b_attempts WHERE id = ? LIMIT 1',
+    [id]
+  );
+  if (!rows[0]) return null;
+  return mapPartBRow(rows[0]);
+}
+
+export async function updatePartBDraft(
+  id: string,
+  userId: string,
+  responseText: string,
+  wordCount: number
+): Promise<PartBAttemptRecord | null> {
+  if (!useMysql()) {
+    return localStore.updatePartBDraft(id, userId, responseText, wordCount);
+  }
+  const [result] = await getPool().execute(
+    `UPDATE part_b_attempts
+     SET response_text = ?, word_count = ?
+     WHERE id = ? AND user_id = ? AND status = 'draft'`,
+    [responseText, wordCount, id, userId]
+  );
+  const info = result as { affectedRows?: number };
+  if ((info.affectedRows ?? 0) === 0) return null;
+  return getPartBAttemptById(id);
+}
+
+export async function finalizePartBAttempt(
+  id: string,
+  userId: string,
+  patch: Omit<
+    PartBAttemptRecord,
+    'id' | 'userId' | 'scenarioId' | 'scenarioTitle' | 'theme' | 'startedAt' | 'expiresAt'
+  >
+): Promise<PartBAttemptRecord | null> {
+  if (!useMysql()) {
+    return localStore.finalizePartBAttempt(id, userId, patch);
+  }
+  const [result] = await getPool().execute(
+    `UPDATE part_b_attempts
+     SET response_text = ?, word_count = ?, submitted_at = ?, time_taken_seconds = ?,
+         status = ?, ai_status = ?, ai_message = ?, estimated_score = ?, feedback_json = ?
+     WHERE id = ? AND user_id = ? AND status = 'draft'`,
+    [
+      patch.responseText,
+      patch.wordCount,
+      patch.submittedAt ? new Date(patch.submittedAt) : null,
+      patch.timeTakenSeconds,
+      patch.status,
+      patch.aiStatus,
+      patch.aiMessage ?? null,
+      patch.estimatedScore,
+      patch.feedback ? JSON.stringify(patch.feedback) : null,
+      id,
+      userId,
+    ]
+  );
+  const info = result as { affectedRows?: number };
+  if ((info.affectedRows ?? 0) === 0) return null;
+  return getPartBAttemptById(id);
 }

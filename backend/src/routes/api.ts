@@ -47,6 +47,15 @@ import {
   startMockExam,
   submitMockAttemptController,
 } from '../controllers/mockExamController';
+import {
+  getMyPartBAttempts,
+  getPartBAttemptByIdController,
+  listPartBScenarios,
+  partBAiLimiter,
+  savePartBDraft,
+  startPartBAttempt,
+  submitPartBAttempt,
+} from '../controllers/partBController';
 import { authenticate, authLimiter, optionalAuthenticate, requireRole } from '../middleware/auth';
 
 const asyncHandler =
@@ -89,6 +98,14 @@ router.get('/v1/mock-exam/attempts', asyncHandler(authenticate), asyncHandler(ge
 router.get('/v1/mock-exam/attempts/:id', asyncHandler(authenticate), asyncHandler(getMockAttemptByIdController));
 router.patch('/v1/mock-exam/attempts/:id', asyncHandler(authenticate), asyncHandler(saveMockAttemptProgressController));
 router.post('/v1/mock-exam/attempts/:id/submit', asyncHandler(authenticate), asyncHandler(submitMockAttemptController));
+
+// NSCT 2027 Part B Prompt Writing Studio
+router.get('/v1/part-b/scenarios', asyncHandler(listPartBScenarios));
+router.post('/v1/part-b/attempts/start', asyncHandler(authenticate), asyncHandler(startPartBAttempt));
+router.get('/v1/part-b/attempts', asyncHandler(authenticate), asyncHandler(getMyPartBAttempts));
+router.get('/v1/part-b/attempts/:id', asyncHandler(authenticate), asyncHandler(getPartBAttemptByIdController));
+router.patch('/v1/part-b/attempts/:id', asyncHandler(authenticate), asyncHandler(savePartBDraft));
+router.post('/v1/part-b/attempts/:id/submit', asyncHandler(authenticate), partBAiLimiter, asyncHandler(submitPartBAttempt));
 
 // Protected admin-only routes (RBAC)
 router.get('/v1/admin/overview', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminOverview));

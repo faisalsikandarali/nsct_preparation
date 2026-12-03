@@ -11,6 +11,7 @@ import {
   LearningProgressRecord,
   MockExamAttemptRecord,
   MockResultAnalysis,
+  PartBAttemptRecord,
   PublicUser,
   SitePageDoc,
   UserRecord,
@@ -27,6 +28,7 @@ interface LocalDatabase {
   seenMcqIdsByUser?: Record<string, string[]>;
   learningProgressByUser?: Record<string, LearningProgressRecord>;
   mockAttemptsByUser?: Record<string, MockExamAttemptRecord[]>;
+  partBAttemptsByUser?: Record<string, PartBAttemptRecord[]>;
   leaderboard: LeaderboardEntry[];
   categories: SubjectArea[];
   mcqs: MCQItem[];
@@ -555,6 +557,56 @@ export const localStore = {
     target.score = patch.score;
     target.percentage = patch.percentage;
     target.analysis = patch.analysis;
+    saveLocalDb();
+    return target;
+  },
+  createPartBAttempt(record: PartBAttemptRecord): PartBAttemptRecord {
+    const db = loadLocalDb();
+    if (!db.partBAttemptsByUser) db.partBAttemptsByUser = {};
+    const list = db.partBAttemptsByUser[record.userId] ?? [];
+    db.partBAttemptsByUser[record.userId] = [record, ...list].slice(0, 50);
+    saveLocalDb();
+    return record;
+  },
+  listPartBAttemptsByUser(userId: string): PartBAttemptRecord[] {
+    return [...(loadLocalDb().partBAttemptsByUser?.[userId] ?? [])];
+  },
+  getPartBAttemptById(id: string): PartBAttemptRecord | null {
+    const byUser = loadLocalDb().partBAttemptsByUser ?? {};
+    for (const list of Object.values(byUser)) {
+      const found = list.find((a) => a.id === id);
+      if (found) return found;
+    }
+    return null;
+  },
+  updatePartBDraft(
+    id: string,
+    userId: string,
+    responseText: string,
+    wordCount: number
+  ): PartBAttemptRecord | null {
+    const db = loadLocalDb();
+    const list = db.partBAttemptsByUser?.[userId] ?? [];
+    const target = list.find((a) => a.id === id);
+    if (!target || target.status !== 'draft') return null;
+    target.responseText = responseText;
+    target.wordCount = wordCount;
+    saveLocalDb();
+    return target;
+  },
+  finalizePartBAttempt(
+    id: string,
+    userId: string,
+    patch: Omit<
+      PartBAttemptRecord,
+      'id' | 'userId' | 'scenarioId' | 'scenarioTitle' | 'theme' | 'startedAt' | 'expiresAt'
+    >
+  ): PartBAttemptRecord | null {
+    const db = loadLocalDb();
+    const list = db.partBAttemptsByUser?.[userId] ?? [];
+    const target = list.find((a) => a.id === id);
+    if (!target || target.status !== 'draft') return null;
+    Object.assign(target, patch);
     saveLocalDb();
     return target;
   },

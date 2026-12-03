@@ -4,15 +4,16 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Target, Flame, Layers, Award, Lock, PlayCircle, Mail, Send, CheckCircle2 } from 'lucide-react';
-import { ApiError, fetchDashboard, fetchMyMockHistory, sendContactMessage } from '@/lib/api-client';
+import { ApiError, fetchDashboard, fetchMyMockHistory, fetchMyPartBHistory, sendContactMessage } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { DashboardData, MockHistoryResponse } from '@/types/nsct';
+import { DashboardData, MockHistoryResponse, PartBHistoryResponse } from '@/types/nsct';
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [mockHistory, setMockHistory] = useState<MockHistoryResponse | null>(null);
+  const [partBHistory, setPartBHistory] = useState<PartBHistoryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [supportTopic, setSupportTopic] = useState('Password Reset / Change');
@@ -38,11 +39,13 @@ export default function DashboardPage() {
     Promise.all([
       fetchDashboard(),
       fetchMyMockHistory().catch(() => null),
+      fetchMyPartBHistory().catch(() => null),
     ])
-      .then(([dashRes, mockRes]) => {
+      .then(([dashRes, mockRes, partBRes]) => {
         if (!active) return;
         setData(dashRes);
         setMockHistory(mockRes);
+        setPartBHistory(partBRes);
       })
       .catch((err) => {
         if (!active) return;
@@ -419,6 +422,140 @@ export default function DashboardPage() {
                         className="text-xs font-bold text-[#EA580C] hover:underline"
                       >
                         View Report →
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* NSCT 2027 Part B Prompt Writing History */}
+      <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-6 sm:p-8 space-y-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-2xl font-bold text-[#1C1917]">
+              NSCT 2027 Part B Prompt Writing History
+            </h2>
+            <p className="text-xs text-stone-500 mt-0.5">
+              C1–C5 practice estimates &amp; drafts (AI scores are practice estimates, not official HEC results).
+            </p>
+          </div>
+          <Link
+            href="/prompt-practice"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#1C1917] px-4 py-2 text-xs font-bold text-white hover:bg-[#EA580C] transition-colors"
+          >
+            <span>Open Prompt Studio</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
+            <p className="font-mono text-xl font-bold text-[#1C1917]">
+              {partBHistory?.summary.totalAttempts ?? 0}
+            </p>
+            <p className="text-[11px] text-stone-500">Submitted Prompts</p>
+          </div>
+          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
+            <p className="font-mono text-xl font-bold text-[#0D9488]">
+              {partBHistory?.summary.bestEstimatedScore !== null &&
+              partBHistory?.summary.bestEstimatedScore !== undefined
+                ? `${partBHistory.summary.bestEstimatedScore}/100`
+                : '—'}
+            </p>
+            <p className="text-[11px] text-stone-500">Best Practice Est.</p>
+          </div>
+          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
+            <p className="font-mono text-xl font-bold text-[#EA580C]">
+              {partBHistory?.summary.latestEstimatedScore !== null &&
+              partBHistory?.summary.latestEstimatedScore !== undefined
+                ? `${partBHistory.summary.latestEstimatedScore}/100`
+                : '—'}
+            </p>
+            <p className="text-[11px] text-stone-500">Latest Practice Est.</p>
+          </div>
+          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
+            <p className="font-mono text-xl font-bold text-[#1C1917]">
+              {partBHistory?.summary.improvement !== null &&
+              partBHistory?.summary.improvement !== undefined
+                ? `${partBHistory.summary.improvement >= 0 ? '+' : ''}${partBHistory.summary.improvement}`
+                : '—'}
+            </p>
+            <p className="text-[11px] text-stone-500">Improvement</p>
+          </div>
+        </div>
+
+        {partBHistory &&
+          (partBHistory.summary.strongCriteria.length > 0 ||
+            partBHistory.summary.weakCriteria.length > 0) && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {partBHistory.summary.strongCriteria.length > 0 && (
+                <div className="rounded-xl border border-teal-200 bg-[#CCFBF1]/40 p-3.5 space-y-1.5">
+                  <p className="text-xs font-bold text-[#115E59]">Strong Criteria (≥70%)</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {partBHistory.summary.strongCriteria.map((c) => (
+                      <span
+                        key={c.code}
+                        className="rounded-full bg-white border border-teal-200 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#115E59]"
+                      >
+                        {c.code} ({c.avgPct}%)
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {partBHistory.summary.weakCriteria.length > 0 && (
+                <div className="rounded-xl border border-orange-200 bg-[#FFEDD5]/50 p-3.5 space-y-1.5">
+                  <p className="text-xs font-bold text-[#9A3412]">Weak Criteria (&lt;60%)</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {partBHistory.summary.weakCriteria.map((c) => (
+                      <span
+                        key={c.code}
+                        className="rounded-full bg-white border border-orange-200 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#9A3412]"
+                      >
+                        {c.code} ({c.avgPct}%)
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+        {!partBHistory || partBHistory.attempts.length === 0 ? (
+          <p className="text-sm text-stone-500">
+            No Part B writing attempts yet. Open the Prompt Writing Studio to practice a 30-minute scenario.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E7E0D6] text-xs uppercase tracking-wider text-stone-400">
+                  <th className="py-3 pr-4">Scenario</th>
+                  <th className="py-3 pr-4">Words</th>
+                  <th className="py-3 pr-4">Est. Score</th>
+                  <th className="py-3 pr-4">Status</th>
+                  <th className="py-3">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F3ECE1]">
+                {partBHistory.attempts.slice(0, 6).map((att) => (
+                  <tr key={att.id}>
+                    <td className="py-3.5 pr-4 font-semibold text-[#1C1917]">{att.scenarioTitle}</td>
+                    <td className="py-3.5 pr-4 font-mono text-xs text-stone-600">{att.wordCount}</td>
+                    <td className="py-3.5 pr-4 font-mono font-bold text-[#1C1917]">
+                      {att.estimatedScore !== null ? `${att.estimatedScore}/100` : '—'}
+                    </td>
+                    <td className="py-3.5 pr-4 capitalize text-xs text-stone-600">{att.status}</td>
+                    <td className="py-3.5">
+                      <Link
+                        href={`/prompt-practice?attemptId=${encodeURIComponent(att.id)}`}
+                        className="text-xs font-bold text-[#EA580C] hover:underline"
+                      >
+                        {att.status === 'draft' ? 'Resume Draft →' : 'View →'}
                       </Link>
                     </td>
                   </tr>

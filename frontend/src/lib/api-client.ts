@@ -12,6 +12,10 @@ import {
   MockExamActiveAttempt,
   MockExamAvailability,
   MockHistoryResponse,
+  PartBAttempt,
+  PartBCriterion,
+  PartBHistoryResponse,
+  PartBScenario,
   PolicySection,
   RankingsResponse,
   SitePageDoc,
@@ -613,4 +617,56 @@ export async function submitMockExamAttempt(
     method: 'POST',
     body: JSON.stringify(payload ?? {}),
   });
+}
+
+export async function fetchPartBScenarios(difficulty?: string): Promise<{
+  rubric: PartBCriterion[];
+  durationSeconds: number;
+  suggestedWordGuidance: string;
+  aiStatus: { configured: boolean; provider: 'openai' | 'gemini' | null };
+  scenarios: PartBScenario[];
+}> {
+  const qs = difficulty && difficulty !== 'All' ? `?difficulty=${encodeURIComponent(difficulty)}` : '';
+  return requestJson(`/v1/part-b/scenarios${qs}`);
+}
+
+export async function startPartBWritingAttempt(scenarioId: string): Promise<{
+  attempt: PartBAttempt;
+  scenario: PartBScenario;
+}> {
+  return requestJson('/v1/part-b/attempts/start', {
+    method: 'POST',
+    body: JSON.stringify({ scenarioId }),
+  });
+}
+
+export async function savePartBWritingDraft(
+  id: string,
+  responseText: string
+): Promise<{ ok: boolean; attempt: PartBAttempt; savedAt: string }> {
+  return requestJson(`/v1/part-b/attempts/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ responseText }),
+  });
+}
+
+export async function submitPartBWritingAttempt(
+  id: string,
+  responseText: string
+): Promise<{ alreadySubmitted: boolean; attempt: PartBAttempt }> {
+  return requestJson(`/v1/part-b/attempts/${encodeURIComponent(id)}/submit`, {
+    method: 'POST',
+    body: JSON.stringify({ responseText }),
+  });
+}
+
+export async function fetchMyPartBHistory(): Promise<PartBHistoryResponse> {
+  return requestJson('/v1/part-b/attempts');
+}
+
+export async function fetchPartBAttemptDetail(id: string): Promise<{
+  attempt: PartBAttempt;
+  scenario: PartBScenario | null;
+}> {
+  return requestJson(`/v1/part-b/attempts/${encodeURIComponent(id)}`);
 }

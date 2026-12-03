@@ -208,6 +208,26 @@ const DDL_STATEMENTS = [
     INDEX idx_mock_attempts_user_started (user_id, started_at DESC),
     CONSTRAINT fk_mock_attempts_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS part_b_attempts (
+    id VARCHAR(64) PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    scenario_id VARCHAR(80) NOT NULL,
+    scenario_title VARCHAR(180) NOT NULL,
+    theme VARCHAR(100) NOT NULL,
+    response_text MEDIUMTEXT NOT NULL,
+    word_count INT NOT NULL DEFAULT 0,
+    started_at DATETIME(3) NOT NULL,
+    expires_at DATETIME(3) NOT NULL,
+    submitted_at DATETIME(3) NULL,
+    time_taken_seconds INT NOT NULL DEFAULT 0,
+    status ENUM('draft', 'submitted') NOT NULL DEFAULT 'draft',
+    ai_status ENUM('evaluated', 'ai_unavailable', 'not_requested') NOT NULL DEFAULT 'not_requested',
+    ai_message VARCHAR(400) NULL,
+    estimated_score INT NULL,
+    feedback_json JSON NULL,
+    INDEX idx_part_b_user_started (user_id, started_at DESC),
+    CONSTRAINT fk_part_b_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`,
 ];
 
 async function seedIfEmpty(activePool: Pool): Promise<void> {

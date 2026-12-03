@@ -58,7 +58,12 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <Link href="/mock-test" className="hover:text-white transition-colors">
-                    100-MCQ Mock Test
+                    Part A CBT Mock Test
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/prompt-practice" className="hover:text-white transition-colors">
+                    Part B Prompt Studio
                   </Link>
                 </li>
                 <li>
