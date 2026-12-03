@@ -814,3 +814,12 @@ export async function adminUpdateHomePoster(
     body: JSON.stringify(payload),
   });
 }
+
+export async function adminDeleteHomePoster(): Promise<{
+  ok: boolean;
+  poster: HomePosterConfig;
+}> {
+  return requestJson('/v1/admin/poster', {
+    method: 'DELETE',
+  });
+}

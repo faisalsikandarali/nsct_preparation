@@ -2071,17 +2071,16 @@ function parsePosterFromPage(page: SitePageDoc | null): HomePosterDoc {
   }
   try {
     const parsed = JSON.parse(page.sections[0].body) as Partial<HomePosterDoc>;
+    const enabled = typeof parsed.enabled === 'boolean' ? parsed.enabled : true;
+    const rawImg = typeof parsed.imageUrl === 'string' ? parsed.imageUrl.trim() : '';
     return {
-      enabled: typeof parsed.enabled === 'boolean' ? parsed.enabled : true,
-      imageUrl:
-        typeof parsed.imageUrl === 'string' && parsed.imageUrl.trim()
-          ? parsed.imageUrl.trim()
-          : DEFAULT_HOME_POSTER.imageUrl,
+      enabled,
+      imageUrl: rawImg || (enabled ? DEFAULT_HOME_POSTER.imageUrl : ''),
       title:
         typeof parsed.title === 'string' && parsed.title.trim()
           ? parsed.title.trim()
           : page.title || DEFAULT_HOME_POSTER.title,
-      targetUrl: typeof parsed.targetUrl === 'string' ? parsed.targetUrl.trim() : '/learn',
+      targetUrl: typeof parsed.targetUrl === 'string' ? parsed.targetUrl.trim() : '',
       updatedAt: page.updatedAt || new Date().toISOString(),
     };
   } catch {
@@ -2130,6 +2129,26 @@ export async function updateAdminHomePoster(req: Request, res: Response): Promis
     slug: 'home-poster',
     title,
     subtitle: enabled ? 'Active Homepage Poster' : 'Hidden',
+    sections: [{ heading: 'config', body: JSON.stringify(poster) }],
+    updatedAt: poster.updatedAt,
+  });
+
+  res.json({ ok: true, poster });
+}
+
+export async function deleteAdminHomePoster(_req: Request, res: Response): Promise<void> {
+  const poster: HomePosterDoc = {
+    enabled: false,
+    imageUrl: '',
+    title: 'No Poster',
+    targetUrl: '',
+    updatedAt: new Date().toISOString(),
+  };
+
+  await upsertSitePage({
+    slug: 'home-poster',
+    title: 'No Poster',
+    subtitle: 'Deleted',
     sections: [{ heading: 'config', body: JSON.stringify(poster) }],
     updatedAt: poster.updatedAt,
   });

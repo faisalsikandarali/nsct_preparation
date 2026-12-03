@@ -8,6 +8,7 @@ import {
   createCategory,
   deduplicateMcqs,
   deleteAd,
+  deleteAdminHomePoster,
   deleteAdminRanking,
   deleteBlog,
   deleteCategory,
@@ -151,5 +152,6 @@ router.patch('/v1/admin/blogs/:id', asyncHandler(authenticate), requireRole('adm
 router.delete('/v1/admin/blogs/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteBlog));
 router.put('/v1/admin/pages/:slug', asyncHandler(authenticate), requireRole('admin'), asyncHandler(upsertAdminSitePage));
 router.put('/v1/admin/poster', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminHomePoster));
+router.delete('/v1/admin/poster', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAdminHomePoster));
 
 export default router;

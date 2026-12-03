@@ -1,8 +1,13 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Image as ImageIcon, Upload, RotateCcw, Save, CheckCircle2, AlertCircle } from 'lucide-react';
-import { adminUpdateHomePoster, fetchHomePoster, HomePosterConfig } from '@/lib/api-client';
+import { Image as ImageIcon, Upload, RotateCcw, Save, CheckCircle2, AlertCircle, Trash2 } from 'lucide-react';
+import {
+  adminDeleteHomePoster,
+  adminUpdateHomePoster,
+  fetchHomePoster,
+  HomePosterConfig,
+} from '@/lib/api-client';
 
 const DEFAULT_POSTER_URL = '/nsct-poster.png';
 
@@ -84,6 +89,29 @@ export function HomePosterManager() {
     setStatus(null);
   };
 
+  const handleDeletePoster = async () => {
+    setStatus(null);
+    setSaving(true);
+    try {
+      await adminDeleteHomePoster();
+      setEnabled(false);
+      setImageUrl('');
+      setTitle('');
+      setTargetUrl('');
+      setStatus({
+        type: 'ok',
+        text: 'Homepage poster deleted. No poster will appear on the homepage.',
+      });
+    } catch (err) {
+      setStatus({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to delete homepage poster.',
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-[#E7E0D6] bg-white p-6 space-y-5">
@@ -97,14 +125,25 @@ export function HomePosterManager() {
               Control the full-screen blurred popup poster shown when visitors open nsctpreparation.com.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleResetDefault}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E0D6] px-3.5 py-2 text-xs font-bold text-[#1C1917] hover:border-[#EA580C]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset Default</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={saving || !imageUrl}
+              onClick={handleDeletePoster}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Delete Poster</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleResetDefault}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E0D6] px-3.5 py-2 text-xs font-bold text-[#1C1917] hover:border-[#EA580C] cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset Default</span>
+            </button>
+          </div>
         </div>
 
         {loading ? (
