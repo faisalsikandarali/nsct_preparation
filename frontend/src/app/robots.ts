@@ -8,6 +8,12 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: [
           '/',
+          '/favicon.ico',
+          '/favicon-48x48.png',
+          '/logo-192x192.png',
+          '/icon.svg',
+          '/apple-icon',
+          '/opengraph-image',
           '/learn',
           '/why-nsct',
           '/syllabus',

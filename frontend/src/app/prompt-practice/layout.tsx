@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Prompt Writing — HEC NSCT 2027 Part B AI Prompt Simulator (C1–C5)',
+  title: 'Prompt Writing | HEC NSCT 2027 Part B Simulator (C1–C5)',
   description:
     'Practice HEC NSCT 2027 Part B AI Prompt Writing online free: 30-minute timed simulator, 300–600 word scenario tasks, instant C1–C5 rubric scoring (100 marks), and model prompt feedback for Pakistani computing students.',
   path: '/prompt-practice',

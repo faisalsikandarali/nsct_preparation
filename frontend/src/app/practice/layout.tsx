@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Free HEC NSCT 2027 Practice MCQs — Computing Core & Topic Quizzes',
+  title: 'Free HEC NSCT 2027 Practice MCQs | Topic-Wise Quizzes',
   description:
     'Practice subject-wise and topic-wise HEC NSCT 2027 MCQs with detailed explanations across all 10 Computing Core courses, calibrated for Pakistani BS computing students.',
   path: '/practice',

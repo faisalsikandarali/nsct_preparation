@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'HEC NSCT 2027 Preparation Blog — Study Guides, Big-O & SQL Cheat Sheets',
+  title: 'HEC NSCT 2027 Study Blog | Big-O, SQL & Exam Guides',
   description:
     'Read expert HEC NSCT 2027 preparation articles, Big-O complexity cheat sheets, SQL normalization & ACID guides, and exam-day pacing strategies for Pakistani computing students.',
   path: '/blog',

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'HEC NSCT 2027 Top 10 Rankings — Speed & Accuracy Leaderboard Pakistan',
+  title: 'HEC NSCT 2027 Top 10 Rankings | Pakistan Leaderboard',
   description:
     'See Pakistan’s Top 10 HEC NSCT 2027 competitors ranked by accuracy, fewest wrong answers, and fastest response speed per question. Compete with students from NUST, FAST, COMSATS, UET, PUCIT & more.',
   path: '/rankings',

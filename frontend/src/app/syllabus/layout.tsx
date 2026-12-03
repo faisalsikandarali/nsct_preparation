@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'HEC NSCT 2027 Syllabus — Computing Core & Domain Courses',
+  title: 'HEC NSCT 2027 Syllabus | 10 Core & 30 Domain Courses',
   description:
     'Complete HEC NSCT 2027 syllabus breakdown: Section I Computing Core (75% of Part A across 10 courses, 10% each) and Section II Programme-Specific Domain Core (25% of Part A across 3 courses for CS, SE, AI, DS, Cyber Security, IT, and more).',
   path: '/syllabus',

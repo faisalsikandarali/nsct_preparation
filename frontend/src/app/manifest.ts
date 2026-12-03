@@ -2,18 +2,23 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'nsctpreparation — HEC NSCT Preparation Pakistan',
-    short_name: 'nsctpreparation',
+    name: 'NSCT Preparation | HEC NSCT 2027 Pakistan',
+    short_name: 'NSCT Prep',
     description:
-      'Free HEC National Skill Competency Test (NSCT) preparation platform with subject-wise MCQs, weighted 100-MCQ timed mocks, 149 official syllabus topics, and Top 10 rankings.',
+      'Free HEC NSCT 2027 preparation platform: 10 Computing Core & 30 Domain Core courses, Part A CBT MCQs, Prompt Writing (C1–C5), and Top 10 rankings.',
     start_url: '/',
     display: 'standalone',
     background_color: '#FAF6F0',
     theme_color: '#EA580C',
     icons: [
       {
-        src: '/icon',
-        sizes: '512x512',
+        src: '/favicon-48x48.png',
+        sizes: '48x48',
+        type: 'image/png',
+      },
+      {
+        src: '/logo-192x192.png',
+        sizes: '192x192',
         type: 'image/png',
       },
       {

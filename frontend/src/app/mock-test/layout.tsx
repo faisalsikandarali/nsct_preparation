@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'NSCT 2027 Mock Test — Free Part A CBT Timed Mock Exam Pakistan',
+  title: 'NSCT 2027 Mock Test | Free Part A CBT Timed Exam',
   description:
     'Attempt a free HEC NSCT 2027 Part A CBT timed mock test (50–70 MCQs, 120 minutes, no negative marking) calibrated to 75% Computing Core + 25% Domain Core across all 10 BS programmes with instant score and Top 10 rankings.',
   path: '/mock-test',

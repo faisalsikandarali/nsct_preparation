@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'NSCT 2027 Learning Center — 10 Core Courses & 10 BS Programmes',
+  title: 'NSCT 2027 Learning Center | 10 Core & 10 BS Programmes',
   description:
     'Learn every HEC NSCT 2027 subject from beginner to exam-ready level: 10 Computing Core courses (75% of Part A), 10 BS programmes with 30 Domain Core courses (25% of Part A), lessons, code examples, and MCQ practice.',
   path: '/learn',

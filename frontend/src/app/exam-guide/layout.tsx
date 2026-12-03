@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'HEC NSCT 2027 Exam Guide — Part A, Part B & Paper Pattern',
+  title: 'HEC NSCT 2027 Exam Guide | Part A, Prompt Writing & Pattern',
   description:
     'Complete guide to the official HEC NSCT 2027 format (2 hours 30 minutes): Part A MCQs (2 hours, ~50–70 questions, 75% Computing Core + 25% Domain Core, no negative marking) and Part B Prompt Writing (30 minutes, 100 marks across C1–C5 criteria).',
   path: '/exam-guide',
