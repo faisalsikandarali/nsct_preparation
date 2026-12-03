@@ -729,12 +729,17 @@ export function PartBView({
   return (
     <div className="space-y-6">
       <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="font-heading text-xl font-bold text-[#1C1917]">
-            Prompt Writing Practice (C1–C5)
-          </h2>
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-heading text-xl font-bold text-[#1C1917]">
+              Prompt Writing Practice (C1–C5)
+            </h2>
+            <span className="rounded-full bg-[#FFEDD5] border border-orange-200 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#9A3412]">
+              In Development · Integrating Soon
+            </span>
+          </div>
           <p className="text-xs sm:text-sm text-stone-600">
-            AI scores are practice estimates only, not official HEC results.
+            Automated AI prompt evaluation is currently in the development phase and will be integrated soon. You can still draft and practice prompts in the 30-minute studio.
           </p>
         </div>
         <Link

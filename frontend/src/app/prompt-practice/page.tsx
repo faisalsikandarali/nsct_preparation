@@ -308,7 +308,7 @@ function PromptPracticeWorkspace() {
               </span>
             ) : (
               <span>
-                <strong>AI Feedback Not Active:</strong> No server-side AI provider key is currently configured. You can still practice with the 30-minute timed editor, save drafts, submit responses, and self-review against the official C1–C5 rubric.
+                <strong>In Development — AI Evaluation Integrating Soon:</strong> Automated AI prompt scoring (C1–C5) is currently in the development phase and will be integrated soon. Meanwhile, you can practice with the 30-minute timed editor, save drafts, submit responses, and self-review against the official C1–C5 rubric.
               </span>
             )}
           </div>
