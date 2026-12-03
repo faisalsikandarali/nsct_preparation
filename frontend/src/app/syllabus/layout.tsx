@@ -2,16 +2,16 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'HEC NSCT Syllabus 2026 — 10 Subjects & 149 Topics',
+  title: 'HEC NSCT 2027 Syllabus — Computing Core & Domain Courses',
   description:
-    'Complete HEC National Skill Competency Test (NSCT) syllabus breakdown for Pakistani CS, SE & IT students: 10 official areas, exact paper weightages (20% Algorithms, 15% Programming, 12% Data Structures, 12% Databases), and all 149 topics.',
+    'Complete HEC NSCT 2027 syllabus breakdown: Section I Computing Core (75% of Part A across 10 courses, 10% each) and Section II Programme-Specific Domain Core (25% of Part A across 3 courses for CS, SE, AI, DS, Cyber Security, IT, and more).',
   path: '/syllabus',
   keywords: [
-    'HEC NSCT syllabus',
-    'NSCT syllabus 2026',
-    'NSCT 149 topics',
-    'HEC NSCT subject weightage',
-    'NSCT computer science syllabus Pakistan',
+    'HEC NSCT 2027 syllabus',
+    'NSCT 2027 Computing Core',
+    'NSCT 2027 Domain Core',
+    'NSCT BS CS SE AI DS syllabus',
+    'NSCT 2027 course weightage',
   ],
 });
 
@@ -20,7 +20,7 @@ const SYLLABUS_SCHEMA = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-    { '@type': 'ListItem', position: 2, name: 'Syllabus', item: `${SITE_URL}/syllabus` },
+    { '@type': 'ListItem', position: 2, name: 'NSCT 2027 Syllabus', item: `${SITE_URL}/syllabus` },
   ],
 };
 

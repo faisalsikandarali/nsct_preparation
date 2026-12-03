@@ -2,16 +2,16 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'What is HEC NSCT? Exam Guide, Pattern & Strategy',
+  title: 'HEC NSCT 2027 Exam Guide — Part A, Part B & Paper Pattern',
   description:
-    'Everything Pakistani students need to know about the HEC National Skill Competency Test (NSCT): exam structure (100 MCQs in 120 minutes), subject weights, eligibility, scoring strategy, and high-yield preparation tips.',
+    'Complete guide to the official HEC NSCT 2027 format (2 hours 30 minutes): Part A MCQs (2 hours, ~50–70 questions, 75% Computing Core + 25% Domain Core, no negative marking) and Part B Prompt Writing (30 minutes, 100 marks across C1–C5 criteria).',
   path: '/exam-guide',
   keywords: [
-    'what is HEC NSCT',
-    'HEC NSCT exam guide',
-    'HEC NSCT passing marks',
-    'HEC NSCT paper pattern Pakistan',
-    'how to prepare for HEC NSCT',
+    'HEC NSCT 2027 exam guide',
+    'NSCT 2027 paper pattern',
+    'NSCT 2027 Part A Part B',
+    'NSCT 2027 prompt writing rubric',
+    'NSCT 2027 2 hours 30 minutes',
   ],
 });
 
@@ -20,7 +20,7 @@ const EXAM_GUIDE_SCHEMA = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-    { '@type': 'ListItem', position: 2, name: 'Exam Guide', item: `${SITE_URL}/exam-guide` },
+    { '@type': 'ListItem', position: 2, name: 'NSCT 2027 Exam Guide', item: `${SITE_URL}/exam-guide` },
   ],
 };
 
