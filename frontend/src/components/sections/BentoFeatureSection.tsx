@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Clock, Check, ArrowUpRight } from 'lucide-react';
-import { SUBJECT_AREAS } from '@/lib/nsct-data';
 import { fadeIn } from '@/lib/motion';
 import { cn } from '@/lib/cn';
 
@@ -58,41 +57,60 @@ export function BentoFeatureSection() {
       </motion.div>
 
       <div className="grid gap-6 md:grid-cols-6">
-        {/* 1. Deep Espresso Weighted Paper Card */}
+        {/* 1. Deep Espresso NSCT 2027 Two-Part Blueprint Card */}
         <motion.article
           {...fadeIn}
-          className="bc bc-weights md:col-span-3 justify-between gap-8"
+          className="bc bc-weights md:col-span-3 justify-between gap-6"
         >
           <div className="space-y-3">
             <span className="inline-flex items-center rounded-full bg-[#EA580C] px-3 py-1 text-xs font-bold text-white">
-              Official Weighting
+              NSCT 2027 Blueprint · 2h 30m
             </span>
-            <h3 className="h3-spec text-[#FAF6F0]">Mocks weighted like the paper</h3>
+            <h3 className="h3-spec text-[#FAF6F0]">Two-Part Official Structure</h3>
             <p className="text-sm sm:text-base leading-relaxed text-stone-300">
-              Every all-subject mock follows the official HEC split, so high-weight areas get the questions they deserve.
+              Part A (2 Hours, ~50–70 MCQs, no negative marking) splits 75% across 10 Computing Core courses (10% each) and 25% across your BS programme&apos;s 3 Domain Core courses.
             </p>
           </div>
 
           <div className="space-y-3.5 pt-2">
-            {SUBJECT_AREAS.slice(0, 6).map((area, idx) => (
-              <div key={area.id} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs sm:text-sm font-medium">
-                  <span className="text-stone-100">{area.shortName}</span>
-                  <span className="font-mono font-bold text-teal-300 tabular-nums">
-                    {area.weight}%
+            {[
+              {
+                label: 'Part A · Section I: 10 Computing Core (10% each)',
+                badge: '75% of Part A',
+                width: '75%',
+              },
+              {
+                label: 'Part A · Section II: 3 BS Domain Core (8.33% each)',
+                badge: '25% of Part A',
+                width: '25%',
+              },
+              {
+                label: 'Part B · Prompt Writing (300–600 words, C1–C5 rubric)',
+                badge: '30 Min · 100 Marks',
+                width: '100%',
+              },
+            ].map((item, idx) => (
+              <div key={item.label} className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-medium">
+                  <span className="text-stone-100">{item.label}</span>
+                  <span className="shrink-0 font-mono font-bold text-teal-300 tabular-nums">
+                    {item.badge}
                   </span>
                 </div>
                 <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-[#EA580C] to-[#0D9488] anim-hx-fill"
                     style={{
-                      width: `${Math.min(100, area.weight * 4.5)}%`,
+                      width: item.width,
                       animationDelay: `${idx * 90}ms`,
                     }}
                   />
                 </div>
               </div>
             ))}
+            <p className="text-[11px] text-stone-400 pt-1">
+              Part B has no internet or AI access — only your written prompt&apos;s coverage is evaluated.
+            </p>
           </div>
         </motion.article>
 
@@ -187,7 +205,7 @@ export function BentoFeatureSection() {
           <div className="space-y-3">
             <h3 className="h3-spec text-[#1C1917]">Timed or untimed</h3>
             <p className="text-sm leading-relaxed text-stone-600">
-              Practise one subject at your own pace, or race the official 120-minute mock timer.
+              Practise one subject at your own pace, or train on the 2h 30m NSCT 2027 sitting (2h Part A MCQs + 30m Part B Prompt Writing).
             </p>
           </div>
 
@@ -195,7 +213,7 @@ export function BentoFeatureSection() {
             <div className="flex items-center justify-between">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-600">
                 <Clock className="h-4 w-4 text-[#EA580C]" />
-                <span>{timedMode ? 'Full Mock Timer' : 'Untimed Study'}</span>
+                <span>{timedMode ? 'Part A + B Sitting' : 'Untimed Study'}</span>
               </div>
               <button
                 type="button"
@@ -208,11 +226,11 @@ export function BentoFeatureSection() {
 
             <div key={String(timedMode)} className="anim-sx-swap">
               <p className="font-mono text-3xl font-bold tracking-tight tabular-nums text-[#1C1917]">
-                {timedMode ? '120:00' : 'No Limit'}
+                {timedMode ? '2h 30m' : 'No Limit'}
               </p>
               <p className="text-xs text-stone-500 mt-1">
                 {timedMode
-                  ? '100 weighted MCQs · Instant score report on submit'
+                  ? '50–70 MCQs (2h) + 1 Prompt Writing Task (30m)'
                   : 'Reveal explanations question-by-question as you learn'}
               </p>
             </div>

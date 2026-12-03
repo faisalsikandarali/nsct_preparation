@@ -4,12 +4,25 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { CheckCircle2, XCircle, ArrowRight, Sparkles } from 'lucide-react';
-import { HERO_SAMPLE_MCQS, SUBJECT_AREAS } from '@/lib/nsct-data';
+import { HERO_SAMPLE_MCQS } from '@/lib/nsct-data';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { cn } from '@/lib/cn';
 import { hoverScale } from '@/lib/motion';
 
-const HERO_WORDS = ['Master', 'the', 'HEC', 'NSCT', 'Exam'];
+const CORE_2027_TICKER = [
+  { id: 'pf', name: 'Programming Fundamentals', tag: '10% Core' },
+  { id: 'oop', name: 'Object Oriented Programming', tag: '10% Core' },
+  { id: 'db', name: 'Database Systems', tag: '10% Core' },
+  { id: 'ds', name: 'Data Structures', tag: '10% Core' },
+  { id: 'infosec', name: 'Information Security', tag: '10% Core' },
+  { id: 'ai', name: 'Artificial Intelligence', tag: '10% Core' },
+  { id: 'cn', name: 'Computer Networks', tag: '10% Core' },
+  { id: 'se', name: 'Software Engineering', tag: '10% Core' },
+  { id: 'os', name: 'Operating Systems', tag: '10% Core' },
+  { id: 'algo', name: 'Analysis of Algorithms', tag: '10% Core' },
+];
+
+const HERO_WORDS = ['Master', 'the', 'Upcoming', 'NSCT', '2027'];
 
 export function HeroBannerValueProposition() {
   const { user } = useAuth();
@@ -52,7 +65,7 @@ export function HeroBannerValueProposition() {
                 <span className="absolute inline-flex h-full w-full rounded-full bg-[#0D9488] anim-hx-ping" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#0D9488]" />
               </span>
-              <span>HEC National Skill Competency Test</span>
+              <span>Upcoming HEC NSCT 2027 Blueprint</span>
             </div>
 
             <h1 className="h1-spec text-[#1C1917]">
@@ -73,7 +86,7 @@ export function HeroBannerValueProposition() {
             </h1>
 
             <p className="text-lg sm:text-xl leading-relaxed text-stone-600 max-w-xl anim-hx-rise">
-              1,000 subject-wise MCQs with crystal-clear explanations and timed mock exams weighted exactly like the official HEC paper.
+              Aligned with the new 2h 30m HEC NSCT 2027 specification: Part A (50–70 MCQs across 10 Computing Core + 3 BS Domain Core courses) and Part B (30-min Prompt Writing).
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
@@ -92,7 +105,7 @@ export function HeroBannerValueProposition() {
                   href="/mock-test"
                   className="inline-flex items-center gap-2 rounded-full border border-[#0D9488] bg-[#CCFBF1]/70 px-6 py-3.5 text-base font-bold text-[#115E59] hover:bg-[#0D9488] hover:text-white transition-colors duration-200"
                 >
-                  <span>100-MCQ Mock Test</span>
+                  <span>Part A Mock Test</span>
                 </Link>
               </motion.div>
 
@@ -109,21 +122,21 @@ export function HeroBannerValueProposition() {
             <div className="grid grid-cols-3 gap-4 pt-5 max-w-lg border-t border-[#E7E0D6]">
               <div>
                 <p className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1917]">
-                  1,000
+                  2h 30m
                 </p>
-                <p className="text-xs sm:text-sm text-stone-500">Subject-wise MCQs</p>
+                <p className="text-xs sm:text-sm text-stone-500">Part A (2h) + Part B (30m)</p>
               </div>
               <div>
                 <p className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#EA580C]">
-                  10
+                  75% / 25%
                 </p>
-                <p className="text-xs sm:text-sm text-stone-500">Weighted areas</p>
+                <p className="text-xs sm:text-sm text-stone-500">10 Core + 3 BS Domain</p>
               </div>
               <div>
                 <p className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#0D9488]">
-                  149
+                  50–70
                 </p>
-                <p className="text-xs sm:text-sm text-stone-500">Official topics</p>
+                <p className="text-xs sm:text-sm text-stone-500">Part A MCQs (No Neg.)</p>
               </div>
             </div>
           </div>
@@ -238,15 +251,15 @@ export function HeroBannerValueProposition() {
         </div>
       </div>
 
-      {/* Continuous Subject-Area Weights Ticker */}
+      {/* Continuous 2027 Computing Core Ticker */}
       <div className="border-t border-stone-800 bg-[#1C1917] text-[#FAF6F0] py-3 overflow-hidden">
         <div className="flex w-max items-center gap-8 anim-tk-scroll">
-          {[...SUBJECT_AREAS, ...SUBJECT_AREAS].map((area, idx) => (
+          {[...CORE_2027_TICKER, ...CORE_2027_TICKER].map((area, idx) => (
             <div key={`${area.id}-${idx}`} className="flex items-center gap-3 whitespace-nowrap text-sm">
               <span className="inline-block h-2 w-2 rounded-full bg-[#0D9488]" />
               <span className="font-medium text-stone-200">{area.name}</span>
               <span className="rounded-full bg-[#EA580C]/25 border border-orange-400/35 px-2.5 py-0.5 font-mono text-xs font-bold text-orange-200">
-                {area.weight}%
+                {area.tag}
               </span>
             </div>
           ))}

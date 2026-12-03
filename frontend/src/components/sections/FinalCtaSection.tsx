@@ -18,7 +18,7 @@ export function FinalCtaSection() {
           </p>
           <h2 className="h2-spec text-[#FAF6F0]">Start with one subject or a full mock</h2>
           <p className="text-base text-stone-300 leading-relaxed">
-            Review the 10-area HEC NSCT syllabus, test your pacing under real exam conditions, and track every topic to mastery.
+            Review the upcoming 2027 Computing Core &amp; BS Domain Core syllabus, practise Part A MCQs under 2-hour pacing, and prepare for Part B Prompt Writing.
           </p>
         </div>
 
