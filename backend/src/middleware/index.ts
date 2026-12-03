@@ -42,7 +42,9 @@ function sanitizeStringValue(value: string): string {
   return value
     .replace(/\0/g, '')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<(?:iframe|object|embed|svg|img|link|meta|style)\b[^>]*>/gi, '')
     .replace(/javascript:/gi, '')
+    .replace(/data\s*:\s*text\/html/gi, '')
     .replace(/on\w+\s*=/gi, '');
 }
 

@@ -710,3 +710,41 @@ export async function saveStudyPlanner(
 export async function fetchDashboardAchievements(): Promise<AchievementsResponse> {
   return requestJson('/v1/dashboard/achievements');
 }
+
+export async function updateMyProfile(payload: {
+  name: string;
+  email: string;
+  university: string;
+  semester: string;
+  currentPassword?: string;
+}): Promise<{ token: string; user: UserProfile }> {
+  const res = await requestJson<{ token: string; user: UserProfile }>('/v1/auth/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  storeAuthSession(res.token, res.user);
+  return res;
+}
+
+export async function changeMyPassword(payload: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<{ ok: boolean; message: string }> {
+  return requestJson('/v1/auth/password', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchDashboardBookmarks(): Promise<{ bookmarkedLessons: string[] }> {
+  return requestJson('/v1/dashboard/bookmarks');
+}
+
+export async function toggleDashboardBookmark(
+  lessonKey: string
+): Promise<{ bookmarkedLessons: string[] }> {
+  return requestJson('/v1/dashboard/bookmarks/toggle', {
+    method: 'POST',
+    body: JSON.stringify({ lessonKey }),
+  });
+}

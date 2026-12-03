@@ -182,6 +182,20 @@ export const localStore = {
     saveLocalDb();
     return toPublicUser(u);
   },
+  updateUserProfile(
+    id: string,
+    patch: { name: string; email: string; university: string; semester: string }
+  ): PublicUser | null {
+    const db = loadLocalDb();
+    const u = db.users.find((item) => item.id === id);
+    if (!u) return null;
+    u.name = patch.name;
+    u.email = patch.email;
+    u.university = patch.university;
+    u.semester = patch.semester;
+    saveLocalDb();
+    return toPublicUser(u);
+  },
   listAllUsers(): PublicUser[] {
     return loadLocalDb().users.map(toPublicUser);
   },

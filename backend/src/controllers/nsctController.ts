@@ -31,6 +31,7 @@ import {
   findCategoryByIdOrSlug,
   findMcqsByIds,
   findUserByEmail,
+  findUserById,
   getLearningProgressByUserId,
   getSitePageBySlug,
   getStudyPlannerByUserId,
@@ -59,6 +60,7 @@ import {
   updateCategoryRecord,
   updateUserLoginFailure,
   updateUserPasswordById,
+  updateUserProfileById,
   updateUserRoleById,
   upsertLearningProgressByUserId,
   upsertRankingRecord,
@@ -654,6 +656,172 @@ export function getMe(req: Request, res: Response): void {
     return;
   }
   res.json({ user: req.authUser });
+}
+
+function hasScriptOrHtmlInjection(value: string): boolean {
+  return (
+    /[<>]/.test(value) ||
+    /javascript\s*:/i.test(value) ||
+    /data\s*:\s*text\/html/i.test(value) ||
+    /\bon\w+\s*=/i.test(value)
+  );
+}
+
+export async function updateMyProfile(req: Request, res: Response): Promise<void> {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+
+  const body = (req.body ?? {}) as {
+    name?: unknown;
+    email?: unknown;
+    university?: unknown;
+    semester?: unknown;
+    currentPassword?: unknown;
+  };
+
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const university = typeof body.university === 'string' ? body.university.trim() : '';
+  const semester = typeof body.semester === 'string' ? body.semester.trim() : '';
+
+  if (
+    hasScriptOrHtmlInjection(name) ||
+    hasScriptOrHtmlInjection(email) ||
+    hasScriptOrHtmlInjection(university) ||
+    hasScriptOrHtmlInjection(semester)
+  ) {
+    res.status(400).json({ error: 'Invalid characters or HTML/script tags are not allowed.' });
+    return;
+  }
+
+  if (name.length < 2 || name.length > 100) {
+    res.status(400).json({ error: 'Name must be between 2 and 100 characters.' });
+    return;
+  }
+  if (!isValidEmail(email)) {
+    res.status(400).json({ error: 'Please provide a valid email address.' });
+    return;
+  }
+  if (university.length < 2 || university.length > 120) {
+    res.status(400).json({ error: 'University must be between 2 and 120 characters.' });
+    return;
+  }
+  if (semester.length < 1 || semester.length > 40) {
+    res.status(400).json({ error: 'Semester must be between 1 and 40 characters.' });
+    return;
+  }
+
+  const currentUser = await findUserById(req.authUser.id);
+  if (!currentUser) {
+    res.status(404).json({ error: 'User account not found.' });
+    return;
+  }
+
+  if (email !== currentUser.email.toLowerCase()) {
+    const currentPassword =
+      typeof body.currentPassword === 'string' ? body.currentPassword : '';
+    if (!currentPassword || !verifyPassword(currentPassword, currentUser.passwordHash)) {
+      res.status(401).json({ error: 'Current password is required to change your email.' });
+      return;
+    }
+    const existing = await findUserByEmail(email);
+    if (existing && existing.id !== currentUser.id) {
+      res.status(409).json({ error: 'This email address is already in use.' });
+      return;
+    }
+  }
+
+  const updated = await updateUserProfileById(currentUser.id, {
+    name,
+    email,
+    university,
+    semester,
+  });
+  if (!updated) {
+    res.status(404).json({ error: 'Unable to update profile.' });
+    return;
+  }
+
+  const { token } = signAccessToken(updated);
+  res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
+  res.json({ token, user: updated });
+}
+
+export async function changeMyPassword(req: Request, res: Response): Promise<void> {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+
+  const body = (req.body ?? {}) as {
+    currentPassword?: unknown;
+    newPassword?: unknown;
+  };
+  const currentPassword =
+    typeof body.currentPassword === 'string' ? body.currentPassword : '';
+  const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+
+  if (!currentPassword) {
+    res.status(400).json({ error: 'Current password is required.' });
+    return;
+  }
+
+  const pwError = validatePasswordStrength(newPassword);
+  if (pwError) {
+    res.status(400).json({ error: pwError });
+    return;
+  }
+
+  const currentUser = await findUserById(req.authUser.id);
+  if (!currentUser) {
+    res.status(404).json({ error: 'User account not found.' });
+    return;
+  }
+
+  if (!verifyPassword(currentPassword, currentUser.passwordHash)) {
+    res.status(401).json({ error: 'Current password is incorrect.' });
+    return;
+  }
+
+  await updateUserPasswordById(currentUser.id, hashPassword(newPassword));
+  res.json({ ok: true, message: 'Password updated successfully.' });
+}
+
+export async function getMyBookmarks(req: Request, res: Response): Promise<void> {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  const progress = await getLearningProgressByUserId(req.authUser.id);
+  res.json({ bookmarkedLessons: progress.bookmarkedLessons });
+}
+
+export async function toggleMyBookmark(req: Request, res: Response): Promise<void> {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  const lessonKey =
+    typeof req.body?.lessonKey === 'string' ? req.body.lessonKey.trim() : '';
+  if (!lessonKey || lessonKey.length > 160 || hasScriptOrHtmlInjection(lessonKey)) {
+    res.status(400).json({ error: 'Valid lessonKey is required.' });
+    return;
+  }
+
+  const current = await getLearningProgressByUserId(req.authUser.id);
+  const exists = current.bookmarkedLessons.includes(lessonKey);
+  const bookmarkedLessons = exists
+    ? current.bookmarkedLessons.filter((k) => k !== lessonKey)
+    : [...current.bookmarkedLessons, lessonKey];
+
+  const saved = await upsertLearningProgressByUserId(req.authUser.id, {
+    ...current,
+    bookmarkedLessons,
+    updatedAt: new Date().toISOString(),
+  });
+  res.json({ bookmarkedLessons: saved.bookmarkedLessons });
 }
 
 function sanitizeLessonKeys(input: unknown): string[] {

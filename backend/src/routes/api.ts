@@ -1,6 +1,7 @@
 import { NextFunction, Request, RequestHandler, Response, Router } from 'express';
 import {
   bulkUploadMcqs,
+  changeMyPassword,
   clearMcqs,
   createAd,
   createBlog,
@@ -18,6 +19,7 @@ import {
   getDashboardAchievements,
   getLearningProgress,
   getMe,
+  getMyBookmarks,
   getPublicBlogBySlug,
   getPublicBlogs,
   getPublicSitePage,
@@ -33,11 +35,13 @@ import {
   signup,
   submitAttempt,
   submitContact,
+  toggleMyBookmark,
   updateAd,
   updateAdminUserPassword,
   updateAdminUserRole,
   updateBlog,
   updateCategory,
+  updateMyProfile,
   upsertAdminSitePage,
 } from '../controllers/nsctController';
 import {
@@ -85,6 +89,8 @@ router.post('/v1/auth/signup', authIpBurstLimiter, authLimiter, asyncHandler(sig
 router.post('/v1/auth/login', authIpBurstLimiter, authLimiter, asyncHandler(login));
 router.post('/v1/auth/logout', asyncHandler(authenticate), asyncHandler(logout));
 router.get('/v1/auth/me', asyncHandler(authenticate), asyncHandler(getMe));
+router.patch('/v1/auth/profile', asyncHandler(authenticate), asyncHandler(updateMyProfile));
+router.patch('/v1/auth/password', asyncHandler(authenticate), asyncHandler(changeMyPassword));
 
 // Protected student/user routes (authentication + per-user isolation)
 router.post('/v1/attempts', asyncHandler(authenticate), asyncHandler(submitAttempt));
@@ -92,6 +98,8 @@ router.get('/v1/dashboard', asyncHandler(authenticate), asyncHandler(getDashboar
 router.get('/v1/dashboard/planner', asyncHandler(authenticate), asyncHandler(getStudyPlanner));
 router.put('/v1/dashboard/planner', asyncHandler(authenticate), asyncHandler(saveStudyPlanner));
 router.get('/v1/dashboard/achievements', asyncHandler(authenticate), asyncHandler(getDashboardAchievements));
+router.get('/v1/dashboard/bookmarks', asyncHandler(authenticate), asyncHandler(getMyBookmarks));
+router.post('/v1/dashboard/bookmarks/toggle', asyncHandler(authenticate), asyncHandler(toggleMyBookmark));
 router.get('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(getLearningProgress));
 router.put('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(saveLearningProgress));
 

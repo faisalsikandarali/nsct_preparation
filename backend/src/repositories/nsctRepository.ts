@@ -251,6 +251,21 @@ export async function updateUserPasswordById(
   return user ? toPublicUser(user) : null;
 }
 
+export async function updateUserProfileById(
+  userId: string,
+  patch: { name: string; email: string; university: string; semester: string }
+): Promise<PublicUser | null> {
+  if (!useMysql()) return localStore.updateUserProfile(userId, patch);
+  const [result] = await getPool().execute(
+    'UPDATE users SET name = ?, email = ?, university = ?, semester = ? WHERE id = ?',
+    [patch.name, patch.email, patch.university, patch.semester, userId]
+  );
+  const info = result as { affectedRows?: number };
+  if ((info.affectedRows ?? 0) === 0) return null;
+  const user = await findUserById(userId);
+  return user ? toPublicUser(user) : null;
+}
+
 export async function listAllUsers(): Promise<PublicUser[]> {
   if (!useMysql()) return localStore.listAllUsers();
   const [rows] = await getPool().query<RowDataPacket[]>(

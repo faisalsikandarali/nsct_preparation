@@ -17,10 +17,14 @@ import {
   User,
 } from 'lucide-react';
 import {
+  changeMyPassword,
   fetchRankings,
   saveStudyPlanner,
   sendContactMessage,
+  toggleDashboardBookmark,
+  updateMyProfile,
 } from '@/lib/api-client';
+import { useAuth } from '@/components/providers/AuthProvider';
 import { LEARNING_COURSES } from '@/lib/learn-curriculum';
 import { LearnProgressState, toggleLessonBookmark } from '@/lib/learn-progress';
 import {
@@ -282,6 +286,7 @@ export function BookmarksView({
   userId: string;
   learnProgress: LearnProgressState;
 }) {
+  const [removingKey, setRemovingKey] = useState<string | null>(null);
   const bookmarkedItems = learnProgress.bookmarkedLessons
     .map((key) => {
       const [courseId, slug] = key.split('/');
@@ -291,6 +296,18 @@ export function BookmarksView({
       return { key, course, lesson };
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
+
+  const handleRemoveBookmark = async (key: string, courseId: string, slug: string) => {
+    setRemovingKey(key);
+    try {
+      await toggleDashboardBookmark(key);
+    } catch {
+      // Fallback still updates local cache
+    } finally {
+      toggleLessonBookmark(userId, courseId, slug);
+      setRemovingKey(null);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -340,10 +357,11 @@ export function BookmarksView({
                 </Link>
                 <button
                   type="button"
-                  onClick={() => toggleLessonBookmark(userId, course.id, lesson.slug)}
-                  className="text-xs font-semibold text-stone-500 hover:text-[#DC2626]"
+                  disabled={removingKey === key}
+                  onClick={() => handleRemoveBookmark(key, course.id, lesson.slug)}
+                  className="text-xs font-semibold text-stone-500 hover:text-[#DC2626] disabled:opacity-50"
                 >
-                  Remove
+                  {removingKey === key ? 'Removing...' : 'Remove'}
                 </button>
               </div>
             </div>
@@ -541,6 +559,10 @@ export function LeaderboardView() {
   );
 }
 
+function containsScriptMarkup(val: string): boolean {
+  return /[<>]/.test(val) || /javascript\s*:/i.test(val) || /\bon\w+\s*=/i.test(val);
+}
+
 export function ProfileSettingsView({
   user,
   onLogout,
@@ -548,16 +570,112 @@ export function ProfileSettingsView({
   user: UserProfile;
   onLogout: () => void;
 }) {
-  const [supportTopic, setSupportTopic] = useState('Password Reset / Change');
+  const { setSession } = useAuth();
+
+  // Profile Edit State
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email);
+  const [university, setUniversity] = useState(user.university);
+  const [semester, setSemester] = useState(user.semester);
+  const [emailPassword, setEmailPassword] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileStatus, setProfileStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(
+    null
+  );
+
+  // Password Change State
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwStatus, setPwStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  // Support Form State
+  const [supportTopic, setSupportTopic] = useState('Account Details Update');
   const [supportMessage, setSupportMessage] = useState('');
   const [supportSending, setSupportSending] = useState(false);
   const [supportStatus, setSupportStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
   );
 
+  const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase();
+
+  const handleProfileSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileStatus(null);
+    if (
+      containsScriptMarkup(name) ||
+      containsScriptMarkup(email) ||
+      containsScriptMarkup(university) ||
+      containsScriptMarkup(semester)
+    ) {
+      setProfileStatus({
+        type: 'err',
+        text: 'HTML or script characters (<, >) are not allowed.',
+      });
+      return;
+    }
+    if (emailChanged && !emailPassword) {
+      setProfileStatus({
+        type: 'err',
+        text: 'Enter your current password to confirm your new email address.',
+      });
+      return;
+    }
+
+    setProfileSaving(true);
+    try {
+      const res = await updateMyProfile({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        university: university.trim(),
+        semester: semester.trim(),
+        ...(emailChanged ? { currentPassword: emailPassword } : {}),
+      });
+      setSession(res.token, res.user);
+      setEmailPassword('');
+      setProfileStatus({ type: 'ok', text: 'Profile updated successfully.' });
+    } catch (err) {
+      setProfileStatus({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to update profile.',
+      });
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwStatus(null);
+    if (newPassword !== confirmPassword) {
+      setPwStatus({ type: 'err', text: 'New passwords do not match.' });
+      return;
+    }
+    setPwSaving(true);
+    try {
+      const res = await changeMyPassword({ currentPassword, newPassword });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPwStatus({ type: 'ok', text: res.message || 'Password updated successfully.' });
+    } catch (err) {
+      setPwStatus({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to update password.',
+      });
+    } finally {
+      setPwSaving(false);
+    }
+  };
+
   const handleSupportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supportMessage.trim()) return;
+    if (containsScriptMarkup(supportMessage)) {
+      setSupportStatus({ type: 'err', text: 'HTML or script tags are not allowed.' });
+      return;
+    }
     setSupportSending(true);
     setSupportStatus(null);
     try {
@@ -581,11 +699,12 @@ export function ProfileSettingsView({
 
   return (
     <div className="space-y-6">
+      {/* Edit Profile Form */}
       <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-heading text-xl font-bold text-[#1C1917] flex items-center gap-2">
             <User className="h-5 w-5 text-[#EA580C]" />
-            <span>Student Profile</span>
+            <span>Edit Profile &amp; Account Details</span>
           </h2>
           <button
             type="button"
@@ -597,32 +716,164 @@ export function ProfileSettingsView({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
-            <p className="text-[11px] font-bold uppercase text-stone-500">Full Name</p>
-            <p className="font-semibold text-[#1C1917] mt-0.5">{user.name}</p>
+        <form onSubmit={handleProfileSave} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-stone-600">Full Name</span>
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={100}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/60 px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-stone-600">Email Address</span>
+              <input
+                type="email"
+                required
+                maxLength={254}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/60 px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-stone-600">University</span>
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={120}
+                value={university}
+                onChange={(e) => setUniversity(e.target.value)}
+                className="w-full rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/60 px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-stone-600">Semester</span>
+              <input
+                type="text"
+                required
+                maxLength={40}
+                value={semester}
+                onChange={(e) => setSemester(e.target.value)}
+                className="w-full rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/60 px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
+              />
+            </label>
           </div>
-          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
-            <p className="text-[11px] font-bold uppercase text-stone-500">Email</p>
-            <p className="font-mono text-xs sm:text-sm text-[#1C1917] mt-0.5 break-all">
-              {user.email}
+
+          {emailChanged && (
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-[#9A3412]">
+                Current Password (required to change email)
+              </span>
+              <input
+                type="password"
+                required
+                value={emailPassword}
+                onChange={(e) => setEmailPassword(e.target.value)}
+                placeholder="Enter current password"
+                className="w-full sm:max-w-sm rounded-xl border border-orange-300 bg-[#FFEDD5]/40 px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
+              />
+            </label>
+          )}
+
+          {profileStatus && (
+            <p
+              className={cn(
+                'text-xs font-semibold',
+                profileStatus.type === 'ok' ? 'text-[#0D9488]' : 'text-[#DC2626]'
+              )}
+            >
+              {profileStatus.text}
             </p>
-          </div>
-          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
-            <p className="text-[11px] font-bold uppercase text-stone-500">University</p>
-            <p className="font-semibold text-[#1C1917] mt-0.5">{user.university}</p>
-          </div>
-          <div className="rounded-xl bg-[#FAF6F0] border border-[#E7E0D6] p-3.5">
-            <p className="text-[11px] font-bold uppercase text-stone-500">Semester</p>
-            <p className="font-semibold text-[#1C1917] mt-0.5">{user.semester}</p>
-          </div>
-        </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={profileSaving}
+            className="w-full sm:w-auto rounded-full bg-[#EA580C] px-6 py-3 text-xs font-bold text-white hover:bg-[#C2410C] transition-colors disabled:opacity-60"
+          >
+            {profileSaving ? 'Saving Profile...' : 'Save Profile Changes'}
+          </button>
+        </form>
       </section>
 
+      {/* Change Password Form */}
+      <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4">
+        <h3 className="font-heading text-lg font-bold text-[#1C1917] flex items-center gap-2">
+          <Lock className="h-5 w-5 text-[#EA580C]" />
+          <span>Change Password</span>
+        </h3>
+        <form onSubmit={handlePasswordChange} className="space-y-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-stone-600">Current Password</span>
+              <input
+                type="password"
+                required
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/60 px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-stone-600">New Password</span>
+              <input
+                type="password"
+                required
+                minLength={8}
+                maxLength={128}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="8+ chars, A-z, 0-9"
+                className="w-full rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/60 px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-stone-600">Confirm New Password</span>
+              <input
+                type="password"
+                required
+                minLength={8}
+                maxLength={128}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/60 px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
+              />
+            </label>
+          </div>
+
+          {pwStatus && (
+            <p
+              className={cn(
+                'text-xs font-semibold',
+                pwStatus.type === 'ok' ? 'text-[#0D9488]' : 'text-[#DC2626]'
+              )}
+            >
+              {pwStatus.text}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={pwSaving}
+            className="w-full sm:w-auto rounded-full bg-[#1C1917] px-6 py-3 text-xs font-bold text-white hover:bg-[#EA580C] transition-colors disabled:opacity-60"
+          >
+            {pwSaving ? 'Updating Password...' : 'Update Password'}
+          </button>
+        </form>
+      </section>
+
+      {/* Contact Admin Support */}
       <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4">
         <h3 className="font-heading text-lg font-bold text-[#1C1917] flex items-center gap-2">
           <Mail className="h-5 w-5 text-[#EA580C]" />
-          <span>Account Support &amp; Password Help</span>
+          <span>Contact Admin Support</span>
         </h3>
         <form onSubmit={handleSupportSubmit} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -631,7 +882,6 @@ export function ProfileSettingsView({
               onChange={(e) => setSupportTopic(e.target.value)}
               className="rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/60 px-3.5 py-2.5 text-sm text-[#1C1917]"
             >
-              <option value="Password Reset / Change">Password Reset / Change</option>
               <option value="Account Details Update">Account Details Update</option>
               <option value="MCQ / Mock Test Issue">MCQ / Mock Test Issue</option>
               <option value="Other Question">Other Question</option>
@@ -659,7 +909,7 @@ export function ProfileSettingsView({
           <button
             type="submit"
             disabled={supportSending}
-            className="inline-flex items-center gap-2 rounded-full bg-[#1C1917] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#EA580C] disabled:opacity-60"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-5 py-2.5 text-xs font-bold text-[#1C1917] hover:border-[#EA580C] disabled:opacity-60"
           >
             <Send className="h-3.5 w-3.5" />
             <span>{supportSending ? 'Sending...' : 'Send to Admin'}</span>
