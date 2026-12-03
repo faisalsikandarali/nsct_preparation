@@ -18,14 +18,14 @@ export function generateMetadata({
   const prog = getProgrammeBySlug(params.code);
   if (!prog) {
     return buildPageMetadata({
-      title: 'BS Programme Domain Core — NSCT 2027',
+      title: 'BS Programme Domain Core | NSCT 2027',
       description: 'HEC NSCT 2027 Domain Core courses by BS programme.',
       path: `/learn/programmes/${params.code}`,
     });
   }
 
   return buildPageMetadata({
-    title: `BS ${prog.name} (${prog.code}) — NSCT 2027 Domain Core`,
+    title: `BS ${prog.name} (${prog.code}) | NSCT 2027 Domain Core`,
     description: `Study the exact 3 HEC NSCT 2027 Domain Core courses for BS ${prog.name} (${prog.courses.map((c) => c.name).join(', ')}) representing 25% of Part A.`,
     path: `/learn/programmes/${prog.code.toLowerCase()}`,
     keywords: [

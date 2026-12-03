@@ -41,7 +41,7 @@ export async function generateMetadata({
   }
 
   return buildPageMetadata({
-    title: 'HEC NSCT Study Guide Article',
+    title: 'HEC NSCT 2027 Study Guide | Exam Notes & Tips',
     description:
       'Read detailed HEC National Skill Competency Test (NSCT) preparation guides and exam strategies on nsctpreparation.',
     path: `/blog/${params.slug}`,

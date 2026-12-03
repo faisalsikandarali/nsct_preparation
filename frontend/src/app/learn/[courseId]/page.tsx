@@ -19,14 +19,14 @@ export function generateMetadata({
   const course = getLearningCourseById(params.courseId);
   if (!course) {
     return buildPageMetadata({
-      title: 'NSCT 2027 Course',
+      title: 'NSCT 2027 Course | Notes & MCQs',
       description: 'HEC NSCT 2027 Computing Core course lessons and practice.',
       path: `/learn/${params.courseId}`,
     });
   }
 
   return buildPageMetadata({
-    title: `${course.name} — NSCT 2027 Course & Lessons`,
+    title: `${course.name} | NSCT 2027 Course, Notes & MCQs`,
     description: `Learn ${course.name} for HEC NSCT 2027 (${course.sectionWeightPct}% of Section I / ${course.partAWeightPct}% of Part A). Includes official outline, beginner-friendly lessons, code examples, and practice MCQs.`,
     path: `/learn/${course.id}`,
     keywords: [

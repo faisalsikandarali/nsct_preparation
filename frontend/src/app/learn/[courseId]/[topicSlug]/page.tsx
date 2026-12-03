@@ -28,14 +28,14 @@ export function generateMetadata({
   const found = getLessonBySlugs(params.courseId, params.topicSlug);
   if (!found) {
     return buildPageMetadata({
-      title: 'NSCT 2027 Lesson',
+      title: 'NSCT 2027 Lesson | Study Guide',
       description: 'HEC NSCT 2027 topic lesson.',
       path: `/learn/${params.courseId}/${params.topicSlug}`,
     });
   }
 
   return buildPageMetadata({
-    title: `${found.lesson.title} — ${found.course.name}`,
+    title: `${found.lesson.title} | ${found.course.name} NSCT 2027`,
     description: found.lesson.summary,
     path: `/learn/${found.course.id}/${found.lesson.slug}`,
     keywords: [

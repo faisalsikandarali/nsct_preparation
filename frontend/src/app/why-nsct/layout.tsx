@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Why HEC NSCT 2027? Registration, Eligibility & CBT Test Centers',
+  title: 'What is HEC NSCT 2027? | Eligibility, Registration & Centers',
   description:
     'Complete guide to the free mandatory HEC NSCT 2027 for 7th & 8th semester computing students: university focal person registration, nsct.hec.gov.pk, January 2027 sitting, 2h 30m Part A + Part B format, and Pakistan CBT centers.',
   path: '/why-nsct',
