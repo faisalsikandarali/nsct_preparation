@@ -32,8 +32,17 @@ export const CORE_KEYWORDS = [
   // User-Intent Questions ("kya hai", "how to", "eligibility")
   'what is NSCT test',
   'what is HEC NSCT 2027',
+  'test NSCT kia ha',
+  'NSCT test kia ha',
   'NSCT test kya hai',
   'HEC NSCT test kya hai',
+  'NSCT test ki tayari kahan se karein',
+  'NSCT test ki tayri kha se karin',
+  'NSCT ki tayari kaise kare',
+  'NSCT preparation kahan se karein',
+  'NSCT test kab hoga 2027',
+  'NSCT test ka syllabus kya hai',
+  'NSCT test fee kitni hai',
   'NSCT test details in Pakistan',
   'why is HEC NSCT important',
   'who can take NSCT test',
@@ -197,16 +206,16 @@ export function buildPageMetadata({
     robots: noIndex
       ? { index: false, follow: false }
       : {
+        index: true,
+        follow: true,
+        googleBot: {
           index: true,
           follow: true,
-          googleBot: {
-            index: true,
-            follow: true,
-            'max-snippet': -1,
-            'max-image-preview': 'large',
-            'max-video-preview': -1,
-          },
+          'max-snippet': -1,
+          'max-image-preview': 'large',
+          'max-video-preview': -1,
         },
+      },
     openGraph: {
       type: 'website',
       locale: 'en_PK',
