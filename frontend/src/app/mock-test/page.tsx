@@ -330,23 +330,23 @@ function MockTestCbtWorkspace() {
   // ========================
   if (stage === 'setup') {
     return (
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4 sm:py-6 space-y-4">
-        <section className="rounded-[20px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] px-5 py-4 sm:px-7 sm:py-5 text-[#FAF6F0] shadow-elevated flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div className="space-y-1.5">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-7 sm:py-10 min-h-[calc(100vh-5rem)] flex flex-col justify-center space-y-6">
+        <section className="rounded-[22px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] px-6 py-5 sm:px-8 sm:py-6 text-[#FAF6F0] shadow-elevated flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-3 py-0.5 text-[11px] font-bold text-white">
-                <Sparkles className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-3.5 py-1 text-xs font-bold text-white">
+                <Sparkles className="h-3.5 w-3.5" />
                 NSCT 2027 Part A CBT Simulator
               </span>
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-teal-300">
+              <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-teal-300">
                 75% Computing Core · 25% Domain Core · 2 Hours · No Negative Marking
               </span>
             </div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+            <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight">
               Computer-Based Mock Exam (Part A)
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-stone-300 max-w-md leading-snug">
+          <p className="text-xs sm:text-sm text-stone-300 max-w-md leading-relaxed">
             Pick your BS programme on the left and configure your practice session on the right — 75% Computing Core + 25% Domain Core.
           </p>
         </section>
@@ -383,25 +383,25 @@ function MockTestCbtWorkspace() {
         )}
 
         {/* Left + Right Single-Screen Workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left: Step 1 — Big BS Programme Dropdown + Selected Programme Card */}
-          <section className="lg:col-span-7 rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 space-y-5 shadow-sm">
+          <section className="lg:col-span-7 rounded-[22px] border border-[#E7E0D6] bg-white p-6 sm:p-7 space-y-6 shadow-sm flex flex-col justify-between">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-heading text-xl font-bold text-[#1C1917]">
+                <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1C1917]">
                   1. Select Your BS Programme (Section II — 25%)
                 </h2>
-                <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
+                <p className="text-xs sm:text-sm text-stone-600 mt-1">
                   Section II questions are strictly isolated to your selected programme&apos;s 3 HEC Domain Core courses.
                 </p>
               </div>
-              <span className="rounded-full bg-[#FFEDD5] px-3 py-1 font-mono text-xs font-bold text-[#9A3412]">
+              <span className="rounded-full bg-[#FFEDD5] px-3.5 py-1 font-mono text-xs font-bold text-[#9A3412]">
                 10 Programmes
               </span>
             </div>
 
             {/* Large Programme Selector Dropdown */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <label
                 htmlFor="mock-programme-select"
                 className="block text-xs font-bold uppercase tracking-wider text-stone-500"
@@ -414,7 +414,7 @@ function MockTestCbtWorkspace() {
                   id="mock-programme-select"
                   value={selectedCode}
                   onChange={(e) => setSelectedCode(e.target.value)}
-                  className="w-full appearance-none rounded-2xl border-2 border-[#E7E0D6] bg-[#FAF6F0] pl-12 pr-10 py-3.5 font-heading text-base sm:text-lg font-bold text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors cursor-pointer"
+                  className="w-full appearance-none rounded-2xl border-2 border-[#E7E0D6] bg-[#FAF6F0] pl-12 pr-10 py-4 font-heading text-base sm:text-lg font-bold text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors cursor-pointer"
                 >
                   {BS_PROGRAMMES_2027.map((prog) => (
                     <option key={prog.code} value={prog.code}>
@@ -429,7 +429,7 @@ function MockTestCbtWorkspace() {
             </div>
 
             {/* Quick-Select Programme Pills */}
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {BS_PROGRAMMES_2027.map((prog) => {
                 const active = prog.code === selectedCode;
                 return (
@@ -438,7 +438,7 @@ function MockTestCbtWorkspace() {
                     type="button"
                     onClick={() => setSelectedCode(prog.code)}
                     className={cn(
-                      'rounded-full px-3 py-1 font-mono text-xs font-bold border transition-colors',
+                      'rounded-full px-3.5 py-1.5 font-mono text-xs font-bold border transition-colors',
                       active
                         ? 'bg-[#EA580C] text-white border-[#EA580C]'
                         : 'bg-[#FAF6F0] text-stone-700 border-[#E7E0D6] hover:border-[#EA580C]/60'
@@ -451,33 +451,33 @@ function MockTestCbtWorkspace() {
             </div>
 
             {/* Spacious Selected Programme Preview Card */}
-            <div className="rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0]/75 p-4 sm:p-5 space-y-3">
-              <div className="flex items-center justify-between gap-2 border-b border-[#E7E0D6] pb-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#EA580C] text-white font-mono text-xs font-bold">
+            <div className="rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0]/75 p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-[#E7E0D6] pb-3.5">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EA580C] text-white font-mono text-sm font-bold">
                     {selectedProgramme.code}
                   </span>
                   <div>
-                    <p className="font-heading text-base sm:text-lg font-bold text-[#1C1917]">
+                    <p className="font-heading text-lg sm:text-xl font-bold text-[#1C1917]">
                       BS {selectedProgramme.name}
                     </p>
-                    <p className="text-[11px] text-stone-500">
+                    <p className="text-xs text-stone-500">
                       Section II · 25% of Part A · 3 Official HEC Domain Core Courses
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {selectedProgramme.courses.map((c, idx) => (
                   <div
                     key={c.name}
-                    className="rounded-xl border border-[#E7E0D6] bg-white p-3 space-y-1"
+                    className="rounded-xl border border-[#E7E0D6] bg-white p-3.5 space-y-1.5"
                   >
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0D9488]">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0D9488]">
                       Domain #{idx + 1}
                     </span>
-                    <p className="text-xs sm:text-sm font-bold text-[#1C1917] leading-snug">
+                    <p className="text-sm font-bold text-[#1C1917] leading-snug">
                       {c.name}
                     </p>
                   </div>
@@ -487,13 +487,13 @@ function MockTestCbtWorkspace() {
           </section>
 
           {/* Right: Step 2 — Configuration, Bank Check & Start CTA */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
-            <div className="rounded-[18px] border border-[#E7E0D6] bg-white p-4 sm:p-5 space-y-4 shadow-sm">
-              <h2 className="font-heading text-lg font-bold text-[#1C1917]">
+          <aside className="lg:col-span-5 flex flex-col justify-between gap-5">
+            <div className="rounded-[22px] border border-[#E7E0D6] bg-white p-5 sm:p-6 space-y-5 shadow-sm">
+              <h2 className="font-heading text-xl font-bold text-[#1C1917]">
                 2. Exam Practice Configuration
               </h2>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 {PRACTICE_CONFIGS.map((cfg, idx) => {
                   const active = idx === selectedConfigIdx;
                   return (
@@ -502,31 +502,31 @@ function MockTestCbtWorkspace() {
                       type="button"
                       onClick={() => setSelectedConfigIdx(idx)}
                       className={cn(
-                        'text-left rounded-xl border p-2.5 transition-colors',
+                        'text-left rounded-xl border p-3.5 transition-colors',
                         active
                           ? 'border-[#EA580C] bg-[#FFEDD5]/40'
                           : 'border-[#E7E0D6] bg-[#FAF6F0]/60 hover:border-stone-400'
                       )}
                     >
-                      <p className="font-mono text-xs sm:text-sm font-bold text-[#1C1917]">{cfg.label}</p>
-                      <p className="text-[10px] sm:text-[11px] font-medium text-stone-600 mt-0.5 leading-tight">{cfg.tag}</p>
+                      <p className="font-mono text-sm font-bold text-[#1C1917]">{cfg.label}</p>
+                      <p className="text-[11px] font-medium text-stone-600 mt-1 leading-tight">{cfg.tag}</p>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="space-y-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
                   Difficulty Filter
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {(['All', 'Easy', 'Moderate', 'Difficult'] as const).map((diff) => (
                     <button
                       key={diff}
                       type="button"
                       onClick={() => setDifficulty(diff)}
                       className={cn(
-                        'rounded-full px-3 py-1 text-[11px] font-bold border transition-colors',
+                        'rounded-full px-3.5 py-1.5 text-xs font-bold border transition-colors',
                         difficulty === diff
                           ? 'bg-[#1C1917] text-white border-[#1C1917]'
                           : 'bg-white text-stone-700 border-[#E7E0D6] hover:border-[#EA580C]'
@@ -540,7 +540,7 @@ function MockTestCbtWorkspace() {
             </div>
 
             {/* Live Availability & Start Card */}
-            <div className="rounded-[18px] border border-[#E7E0D6] bg-white p-4 sm:p-5 space-y-3.5 shadow-sm">
+            <div className="rounded-[22px] border border-[#E7E0D6] bg-white p-5 sm:p-6 space-y-4 shadow-sm flex-1 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-base font-bold text-[#1C1917]">
                   Question Bank Check
