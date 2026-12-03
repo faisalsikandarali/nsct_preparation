@@ -148,11 +148,11 @@ export function OverviewView({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
           {learn.continueInfo ? (
             <Link
               href={`/learn/${learn.continueInfo.courseId}/${learn.continueInfo.nextLessonSlug}`}
-              className="inline-flex items-center gap-2 rounded-full bg-[#EA580C] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-5 py-3 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
             >
               <PlayCircle className="h-4 w-4" />
               <span>Continue Learning</span>
@@ -160,7 +160,7 @@ export function OverviewView({
           ) : (
             <Link
               href="/learn"
-              className="inline-flex items-center gap-2 rounded-full bg-[#EA580C] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-5 py-3 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
             >
               <BookOpen className="h-4 w-4" />
               <span>Start Learning Center</span>
@@ -168,14 +168,14 @@ export function OverviewView({
           )}
           <Link
             href="/mock-test"
-            className="inline-flex items-center gap-2 rounded-full bg-white text-[#1C1917] px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-white text-[#1C1917] px-5 py-3 text-xs sm:text-sm font-bold hover:bg-[#FFEDD5] transition-colors"
           >
             <ClipboardCheck className="h-4 w-4 text-[#EA580C]" />
             <span>{activeMock ? 'Resume Mock Test' : 'Start Mock Test'}</span>
           </Link>
           <Link
             href="/prompt-practice"
-            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition-colors"
           >
             <PenTool className="h-4 w-4" />
             <span>Practice Part B</span>
@@ -373,7 +373,7 @@ export function LearningView({
         </div>
         <Link
           href="/learn"
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#C2410C] shrink-0"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-5 py-3 text-xs font-bold text-white hover:bg-[#C2410C] shrink-0"
         >
           <span>Open Learning Center</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -496,7 +496,7 @@ export function MockTestsView({
         </div>
         <Link
           href="/mock-test"
-          className="inline-flex items-center gap-2 rounded-full bg-[#EA580C] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#C2410C]"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-5 py-3 text-xs font-bold text-white hover:bg-[#C2410C]"
         >
           <span>Start New Mock Test</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -653,7 +653,7 @@ export function PartBView({
         </div>
         <Link
           href="/prompt-practice"
-          className="inline-flex items-center gap-2 rounded-full bg-[#EA580C] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#C2410C]"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-5 py-3 text-xs font-bold text-white hover:bg-[#C2410C]"
         >
           <span>Start Part B Practice</span>
           <ArrowRight className="h-3.5 w-3.5" />

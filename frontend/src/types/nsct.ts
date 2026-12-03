@@ -437,3 +437,20 @@ export interface StudyPlannerData {
   tasks: StudyPlannerTask[];
   updatedAt: string;
 }
+
+export interface AchievementItem {
+  id: string;
+  title: string;
+  description: string;
+  category: 'learning' | 'part-a' | 'part-b' | 'planner' | 'consistency';
+  unlocked: boolean;
+  unlockedAt: string | null;
+  progressCurrent: number;
+  progressTarget: number;
+}
+
+export interface AchievementsResponse {
+  unlockedCount: number;
+  totalCount: number;
+  achievements: AchievementItem[];
+}

@@ -24,9 +24,7 @@ import {
 import { LEARNING_COURSES } from '@/lib/learn-curriculum';
 import { LearnProgressState, toggleLessonBookmark } from '@/lib/learn-progress';
 import {
-  DashboardData,
-  MockHistoryResponse,
-  PartBHistoryResponse,
+  AchievementsResponse,
   RankingsResponse,
   StudyPlannerData,
   StudyPlannerTask,
@@ -168,7 +166,7 @@ export function StudyPlannerView({
           type="button"
           disabled={saving}
           onClick={() => persist()}
-          className="rounded-full bg-[#1C1917] px-5 py-2 text-xs font-bold text-white hover:bg-[#EA580C] transition-colors disabled:opacity-60"
+          className="w-full sm:w-auto rounded-full bg-[#1C1917] px-5 py-3 text-xs font-bold text-white hover:bg-[#EA580C] transition-colors disabled:opacity-60"
         >
           {saving ? 'Saving...' : 'Save Study Targets'}
         </button>
@@ -357,98 +355,85 @@ export function BookmarksView({
 }
 
 export function AchievementsView({
-  dashboard,
-  learnProgress,
-  mockHistory,
-  partBHistory,
+  achievementsData,
 }: {
-  dashboard: DashboardData;
-  learnProgress: LearnProgressState;
-  mockHistory: MockHistoryResponse | null;
-  partBHistory: PartBHistoryResponse | null;
+  achievementsData: AchievementsResponse | null;
 }) {
-  const completedLessons = learnProgress.completedLessons.length;
-  const mockCount = mockHistory?.summary.totalAttempts ?? 0;
-  const partBCount = partBHistory?.summary.totalAttempts ?? 0;
-  const streak = dashboard.summary.streakDays;
-
-  const badges = [
-    {
-      title: 'First Lesson Completed',
-      desc: 'Complete your first Computing Core lesson.',
-      unlocked: completedLessons >= 1,
-    },
-    {
-      title: 'Core Explorer (5 Lessons)',
-      desc: 'Complete 5 lessons across the NSCT 2027 Learning Center.',
-      unlocked: completedLessons >= 5,
-    },
-    {
-      title: 'Part A CBT Challenger',
-      desc: 'Complete your first Part A CBT Mock Test.',
-      unlocked: mockCount >= 1,
-    },
-    {
-      title: 'Part B Prompt Author',
-      desc: 'Submit your first Part B scenario prompt.',
-      unlocked: partBCount >= 1,
-    },
-    {
-      title: 'Consistent Learner (3+ Day Streak)',
-      desc: 'Maintain an active study streak of 3 or more days.',
-      unlocked: streak >= 3,
-    },
-    {
-      title: 'MCQ Practice Century (100+)',
-      desc: 'Answer 100 or more practice MCQs.',
-      unlocked: dashboard.summary.totalAnswered >= 100,
-    },
-  ];
-
-  const unlockedCount = badges.filter((b) => b.unlocked).length;
+  const badges = achievementsData?.achievements ?? [];
+  const unlockedCount = achievementsData?.unlockedCount ?? 0;
+  const totalCount = achievementsData?.totalCount ?? badges.length;
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-xl font-bold text-[#1C1917] flex items-center gap-2">
           <Award className="h-5 w-5 text-[#EA580C]" />
-          <span>Achievements ({unlockedCount}/{badges.length} Unlocked)</span>
+          <span>
+            Achievements ({unlockedCount}/{totalCount} Unlocked)
+          </span>
         </h2>
+        <span className="font-mono text-xs text-stone-500">Synced with live database</span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {badges.map((b) => (
-          <div
-            key={b.title}
-            className={cn(
-              'rounded-[18px] border p-5 space-y-2 shadow-sm',
-              b.unlocked
-                ? 'border-teal-200 bg-white'
-                : 'border-[#E7E0D6] bg-[#FAF6F0]/70 opacity-75'
-            )}
-          >
-            <div className="flex items-center justify-between">
-              <span
+      {badges.length === 0 ? (
+        <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-8 text-center text-sm text-stone-500">
+          Loading achievements...
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {badges.map((b) => {
+            const pct =
+              b.progressTarget > 0
+                ? Math.min(100, Math.round((b.progressCurrent / b.progressTarget) * 100))
+                : 0;
+            return (
+              <div
+                key={b.id}
                 className={cn(
-                  'rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold',
+                  'rounded-[18px] border p-5 space-y-3 shadow-sm',
                   b.unlocked
-                    ? 'bg-[#CCFBF1] text-[#115E59]'
-                    : 'bg-stone-200 text-stone-600'
+                    ? 'border-teal-200 bg-white'
+                    : 'border-[#E7E0D6] bg-[#FAF6F0]/70'
                 )}
               >
-                {b.unlocked ? 'Unlocked' : 'Locked'}
-              </span>
-              {b.unlocked ? (
-                <Award className="h-4 w-4 text-[#0D9488]" />
-              ) : (
-                <Lock className="h-4 w-4 text-stone-400" />
-              )}
-            </div>
-            <h3 className="font-heading text-base font-bold text-[#1C1917]">{b.title}</h3>
-            <p className="text-xs text-stone-600">{b.desc}</p>
-          </div>
-        ))}
-      </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={cn(
+                      'rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold',
+                      b.unlocked
+                        ? 'bg-[#CCFBF1] text-[#115E59]'
+                        : 'bg-stone-200 text-stone-600'
+                    )}
+                  >
+                    {b.unlocked ? 'Unlocked' : `${b.progressCurrent}/${b.progressTarget}`}
+                  </span>
+                  {b.unlocked ? (
+                    <Award className="h-4 w-4 text-[#0D9488]" />
+                  ) : (
+                    <Lock className="h-4 w-4 text-stone-400" />
+                  )}
+                </div>
+                <h3 className="font-heading text-base font-bold text-[#1C1917]">{b.title}</h3>
+                <p className="text-xs text-stone-600">{b.description}</p>
+                <div className="h-1.5 rounded-full bg-[#F3ECE1] overflow-hidden">
+                  <div
+                    className={cn(
+                      'h-full rounded-full transition-all',
+                      b.unlocked ? 'bg-[#0D9488]' : 'bg-[#EA580C]'
+                    )}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                {b.unlocked && b.unlockedAt && (
+                  <p className="font-mono text-[10px] text-[#0D9488]">
+                    Earned {new Date(b.unlockedAt).toLocaleDateString()}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

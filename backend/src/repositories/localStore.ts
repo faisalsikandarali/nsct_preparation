@@ -31,6 +31,7 @@ interface LocalDatabase {
   mockAttemptsByUser?: Record<string, MockExamAttemptRecord[]>;
   partBAttemptsByUser?: Record<string, PartBAttemptRecord[]>;
   studyPlannerByUser?: Record<string, StudyPlannerRecord>;
+  achievementsByUser?: Record<string, Record<string, string>>;
   leaderboard: LeaderboardEntry[];
   categories: SubjectArea[];
   mcqs: MCQItem[];
@@ -629,5 +630,23 @@ export const localStore = {
     db.studyPlannerByUser[userId] = record;
     saveLocalDb();
     return record;
+  },
+  getUnlockedAchievementsMap(userId: string): Record<string, string> {
+    return { ...(loadLocalDb().achievementsByUser?.[userId] ?? {}) };
+  },
+  unlockAchievements(userId: string, badgeIds: string[]): Record<string, string> {
+    const db = loadLocalDb();
+    if (!db.achievementsByUser) db.achievementsByUser = {};
+    if (!db.achievementsByUser[userId]) db.achievementsByUser[userId] = {};
+    const now = new Date().toISOString();
+    let changed = false;
+    for (const id of badgeIds) {
+      if (!db.achievementsByUser[userId][id]) {
+        db.achievementsByUser[userId][id] = now;
+        changed = true;
+      }
+    }
+    if (changed) saveLocalDb();
+    return { ...db.achievementsByUser[userId] };
   },
 };

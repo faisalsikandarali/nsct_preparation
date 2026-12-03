@@ -237,6 +237,17 @@ export interface StudyPlannerRecord {
   updatedAt: string;
 }
 
+export interface AchievementItem {
+  id: string;
+  title: string;
+  description: string;
+  category: 'learning' | 'part-a' | 'part-b' | 'planner' | 'consistency';
+  unlocked: boolean;
+  unlockedAt: string | null;
+  progressCurrent: number;
+  progressTarget: number;
+}
+
 export function buildDefaultSeedBlogs(): BlogPost[] {
   const now = new Date().toISOString();
   return [

@@ -325,7 +325,7 @@ export function DashboardShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E7E0D6] bg-white/95 backdrop-blur px-1.5 py-1.5 grid grid-cols-5 gap-1"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E7E0D6] bg-white/95 backdrop-blur px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5 gap-1"
       >
         {MOBILE_BOTTOM_TABS.map((tabId) => {
           const item = DASHBOARD_NAV_ITEMS.find((i) => i.id === tabId)!;
@@ -337,7 +337,7 @@ export function DashboardShell({
               type="button"
               onClick={() => handleSelect(tabId)}
               className={cn(
-                'flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-bold transition-colors',
+                'flex flex-col items-center justify-center gap-0.5 rounded-xl min-h-[46px] py-1.5 text-[10px] font-bold transition-colors active:scale-95',
                 active ? 'bg-[#FFEDD5] text-[#C2410C]' : 'text-stone-600'
               )}
             >

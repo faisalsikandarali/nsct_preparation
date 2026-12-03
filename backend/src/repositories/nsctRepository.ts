@@ -1386,3 +1386,35 @@ export async function upsertStudyPlannerByUserId(
   );
   return { ...record, updatedAt: updatedAt.toISOString() };
 }
+
+export async function getUnlockedAchievementsMap(
+  userId: string
+): Promise<Record<string, string>> {
+  if (!useMysql()) return localStore.getUnlockedAchievementsMap(userId);
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    'SELECT badge_id, unlocked_at FROM user_achievements WHERE user_id = ?',
+    [userId]
+  );
+  const map: Record<string, string> = {};
+  for (const r of rows) {
+    map[String(r.badge_id)] = new Date(r.unlocked_at).toISOString();
+  }
+  return map;
+}
+
+export async function unlockAchievementsForUser(
+  userId: string,
+  badgeIds: string[]
+): Promise<Record<string, string>> {
+  if (badgeIds.length === 0) return getUnlockedAchievementsMap(userId);
+  if (!useMysql()) return localStore.unlockAchievements(userId, badgeIds);
+  const now = new Date();
+  for (const badgeId of badgeIds) {
+    await getPool().execute(
+      `INSERT IGNORE INTO user_achievements (user_id, badge_id, unlocked_at)
+       VALUES (?, ?, ?)`,
+      [userId, badgeId, now]
+    );
+  }
+  return getUnlockedAchievementsMap(userId);
+}

@@ -15,6 +15,7 @@ import {
   getActiveAds,
   getAdminOverview,
   getDashboard,
+  getDashboardAchievements,
   getLearningProgress,
   getMe,
   getPublicBlogBySlug,
@@ -90,6 +91,7 @@ router.post('/v1/attempts', asyncHandler(authenticate), asyncHandler(submitAttem
 router.get('/v1/dashboard', asyncHandler(authenticate), asyncHandler(getDashboard));
 router.get('/v1/dashboard/planner', asyncHandler(authenticate), asyncHandler(getStudyPlanner));
 router.put('/v1/dashboard/planner', asyncHandler(authenticate), asyncHandler(saveStudyPlanner));
+router.get('/v1/dashboard/achievements', asyncHandler(authenticate), asyncHandler(getDashboardAchievements));
 router.get('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(getLearningProgress));
 router.put('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(saveLearningProgress));
 

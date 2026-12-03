@@ -8,6 +8,7 @@ import {
   ApiError,
   fetchActiveMockExamSession,
   fetchDashboard,
+  fetchDashboardAchievements,
   fetchMyMockHistory,
   fetchMyPartBHistory,
   fetchStudyPlanner,
@@ -21,6 +22,7 @@ import {
 import { useAuth } from '@/components/providers/AuthProvider';
 import { BrandMark } from '@/components/ui/BrandMark';
 import {
+  AchievementsResponse,
   DashboardData,
   MockExamActiveAttempt,
   MockHistoryResponse,
@@ -84,6 +86,7 @@ function DashboardContent() {
   const [activeMock, setActiveMock] = useState<MockExamActiveAttempt | null>(null);
   const [partBHistory, setPartBHistory] = useState<PartBHistoryResponse | null>(null);
   const [planner, setPlanner] = useState<StudyPlannerData>(DEFAULT_PLANNER);
+  const [achievementsData, setAchievementsData] = useState<AchievementsResponse | null>(null);
   const [learnProgress, setLearnProgress] = useState<LearnProgressState>({
     completedLessons: [],
     inProgressLessons: [],
@@ -115,15 +118,17 @@ function DashboardContent() {
       fetchActiveMockExamSession().catch(() => ({ activeAttempt: null })),
       fetchMyPartBHistory().catch(() => null),
       fetchStudyPlanner().catch(() => null),
+      fetchDashboardAchievements().catch(() => null),
       syncLearnProgressFromServer(user.id).catch(() => readLearnProgress(user.id)),
     ])
-      .then(([dashRes, mockRes, activeMockRes, partBRes, plannerRes, syncedLearn]) => {
+      .then(([dashRes, mockRes, activeMockRes, partBRes, plannerRes, achRes, syncedLearn]) => {
         if (!active) return;
         setData(dashRes);
         setMockHistory(mockRes);
         setActiveMock(activeMockRes?.activeAttempt ?? null);
         setPartBHistory(partBRes);
         if (plannerRes?.planner) setPlanner(plannerRes.planner);
+        if (achRes) setAchievementsData(achRes);
         setLearnProgress(syncedLearn);
       })
       .catch((err) => {
@@ -280,12 +285,7 @@ function DashboardContent() {
       )}
 
       {activeTab === 'achievements' && (
-        <AchievementsView
-          dashboard={data}
-          learnProgress={learnProgress}
-          mockHistory={mockHistory}
-          partBHistory={partBHistory}
-        />
+        <AchievementsView achievementsData={achievementsData} />
       )}
 
       {activeTab === 'leaderboard' && <LeaderboardView />}

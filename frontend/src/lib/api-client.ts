@@ -1,4 +1,5 @@
 import {
+  AchievementsResponse,
   AdItem,
   AdPlacement,
   AdTheme,
@@ -704,4 +705,8 @@ export async function saveStudyPlanner(
     method: 'PUT',
     body: JSON.stringify(payload),
   });
+}
+
+export async function fetchDashboardAchievements(): Promise<AchievementsResponse> {
+  return requestJson('/v1/dashboard/achievements');
 }

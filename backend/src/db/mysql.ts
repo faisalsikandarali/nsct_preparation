@@ -237,6 +237,13 @@ const DDL_STATEMENTS = [
     updated_at DATETIME(3) NOT NULL,
     CONSTRAINT fk_planner_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS user_achievements (
+    user_id VARCHAR(64) NOT NULL,
+    badge_id VARCHAR(64) NOT NULL,
+    unlocked_at DATETIME(3) NOT NULL,
+    PRIMARY KEY (user_id, badge_id),
+    CONSTRAINT fk_ach_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`,
 ];
 
 async function seedIfEmpty(activePool: Pool): Promise<void> {

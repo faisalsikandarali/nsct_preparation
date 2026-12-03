@@ -34,6 +34,7 @@ import {
   getLearningProgressByUserId,
   getSitePageBySlug,
   getStudyPlannerByUserId,
+  getUnlockedAchievementsMap,
   getUserAreaProgressMap,
   getUserSeenMcqIds,
   insertAd,
@@ -47,9 +48,12 @@ import {
   listCategories,
   listContacts,
   listMcqs,
+  listMockAttemptsByUser,
+  listPartBAttemptsByUser,
   listRankings,
   listUserAttempts,
   recordAttemptAndProgress,
+  unlockAchievementsForUser,
   updateAdById,
   updateBlogById,
   updateCategoryRecord,
@@ -802,6 +806,121 @@ export async function saveStudyPlanner(req: Request, res: Response): Promise<voi
   });
 
   res.json({ planner: saved });
+}
+
+export async function getDashboardAchievements(req: Request, res: Response): Promise<void> {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+
+  const userId = req.authUser.id;
+  const [learnProg, mockAttempts, partBAttempts, practiceAttempts, areaProgress, planner, existingMap] =
+    await Promise.all([
+      getLearningProgressByUserId(userId),
+      listMockAttemptsByUser(userId),
+      listPartBAttemptsByUser(userId),
+      listUserAttempts(userId),
+      getUserAreaProgressMap(userId),
+      getStudyPlannerByUserId(userId),
+      getUnlockedAchievementsMap(userId),
+    ]);
+
+  const completedLessons = learnProg.completedLessons.length;
+  const submittedMocks = mockAttempts.filter(
+    (a) => a.status === 'submitted' || a.status === 'expired'
+  ).length;
+  const submittedPartB = partBAttempts.filter((a) => a.status === 'submitted').length;
+  const completedPlannerTasks = planner.tasks.filter((t) => t.completed).length;
+  const totalAnsweredMcqs = Object.values(areaProgress).reduce(
+    (sum, a) => sum + a.answered,
+    0
+  );
+  const streakDays = practiceAttempts.length > 0 ? Math.min(30, practiceAttempts.length + 1) : 0;
+
+  const specs = [
+    {
+      id: 'first-lesson',
+      title: 'First Lesson Completed',
+      description: 'Complete your first Computing Core lesson in the Learning Center.',
+      category: 'learning' as const,
+      progressCurrent: Math.min(1, completedLessons),
+      progressTarget: 1,
+    },
+    {
+      id: 'core-explorer-5',
+      title: 'Core Explorer (5 Lessons)',
+      description: 'Complete 5 lessons across the NSCT 2027 Computing Core.',
+      category: 'learning' as const,
+      progressCurrent: Math.min(5, completedLessons),
+      progressTarget: 5,
+    },
+    {
+      id: 'first-part-a-mock',
+      title: 'Part A CBT Challenger',
+      description: 'Complete your first NSCT 2027 Part A CBT Mock Test.',
+      category: 'part-a' as const,
+      progressCurrent: Math.min(1, submittedMocks),
+      progressTarget: 1,
+    },
+    {
+      id: 'first-part-b-prompt',
+      title: 'Part B Prompt Author',
+      description: 'Submit your first Part B scenario prompt response.',
+      category: 'part-b' as const,
+      progressCurrent: Math.min(1, submittedPartB),
+      progressTarget: 1,
+    },
+    {
+      id: 'planner-starter',
+      title: 'Organized Planner (3 Tasks)',
+      description: 'Complete 3 tasks in your Study Planner.',
+      category: 'planner' as const,
+      progressCurrent: Math.min(3, completedPlannerTasks),
+      progressTarget: 3,
+    },
+    {
+      id: 'streak-3-days',
+      title: 'Consistent Learner (3+ Day Streak)',
+      description: 'Maintain an active practice streak of 3 or more days.',
+      category: 'consistency' as const,
+      progressCurrent: Math.min(3, streakDays),
+      progressTarget: 3,
+    },
+    {
+      id: 'mcq-century',
+      title: 'MCQ Practice Century (100+)',
+      description: 'Answer 100 or more practice MCQs across any subjects.',
+      category: 'part-a' as const,
+      progressCurrent: Math.min(100, totalAnsweredMcqs),
+      progressTarget: 100,
+    },
+  ];
+
+  const newlyUnlockedIds = specs
+    .filter((s) => s.progressCurrent >= s.progressTarget && !existingMap[s.id])
+    .map((s) => s.id);
+
+  const mergedMap =
+    newlyUnlockedIds.length > 0
+      ? await unlockAchievementsForUser(userId, newlyUnlockedIds)
+      : existingMap;
+
+  const achievements = specs.map((s) => {
+    const unlockedAt = mergedMap[s.id] ?? null;
+    const unlocked = Boolean(unlockedAt) || s.progressCurrent >= s.progressTarget;
+    return {
+      ...s,
+      unlocked,
+      unlockedAt,
+    };
+  });
+
+  res.json({
+    unlockedCount: achievements.filter((a) => a.unlocked).length,
+    totalCount: achievements.length,
+    achievements,
+  });
 }
 
 // ==========================================
