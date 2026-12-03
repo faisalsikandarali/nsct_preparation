@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { HelpCircle, ArrowRight } from 'lucide-react';
+import { HelpCircle, ArrowRight, ChevronDown } from 'lucide-react';
 
 export const HOME_FAQS = [
   {
@@ -35,59 +35,56 @@ export function HomeFaqSection() {
     <section
       id="nsct-faq"
       aria-labelledby="nsct-faq-heading"
-      className="mx-auto max-w-6xl px-5 sm:px-8 pb-16 sm:pb-20"
+      className="mx-auto max-w-6xl px-4 sm:px-6 pb-10 sm:pb-14"
     >
-      <div className="rounded-[24px] border border-[#E7E0D6] bg-white p-6 sm:p-10 shadow-sm space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E7E0D6] pb-6">
-          <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#9A3412]">
-              <HelpCircle className="h-3.5 w-3.5" /> Student FAQ &amp; Prep Guide
+      <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-4 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E7E0D6] pb-3.5">
+          <div className="space-y-1 text-left">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#9A3412]">
+              <HelpCircle className="h-3 w-3" /> Student FAQ &amp; Prep Guide
             </span>
-            <h2 id="nsct-faq-heading" className="h2-spec text-[#1C1917]">
+            <h2 id="nsct-faq-heading" className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[#1C1917]">
               NSCT Test Kya Hai &amp; Tayari Kahan Se Karein?
             </h2>
-            <p className="text-sm sm:text-base text-[#57534E]">
-              Answers to the most searched questions about HEC NSCT 2027 syllabus, eligibility, focal person registration, Part A MCQs, and Part B Prompt Writing.
-            </p>
           </div>
           <Link
             href="/why-nsct"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#EA580C] hover:text-[#C2410C] shrink-0"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#EA580C] hover:text-[#C2410C] shrink-0 self-start sm:self-center"
           >
             <span>Full NSCT 2027 Overview</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="divide-y divide-[#E7E0D6] rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/45">
           {HOME_FAQS.map((faq, idx) => (
-            <article
+            <details
               key={faq.question}
-              className={`rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0]/60 p-5 space-y-2 ${
-                idx === HOME_FAQS.length - 1 ? 'md:col-span-2' : ''
-              }`}
+              open={idx === 0}
+              className="group px-4 py-3 text-left"
             >
-              <h3 className="text-base sm:text-lg font-bold text-[#1C1917] leading-snug">
-                {faq.question}
-              </h3>
-              <p className="text-sm text-[#57534E] leading-relaxed">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm sm:text-base font-bold text-[#1C1917] select-none [&::-webkit-details-marker]:hidden">
+                <span>{faq.question}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-[#EA580C] transition-transform duration-200 group-open:rotate-180" />
+              </summary>
+              <p className="mt-2 text-xs sm:text-sm text-[#57534E] leading-relaxed">
                 {faq.answer}
               </p>
-            </article>
+            </details>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-semibold">
-          <Link href="/learn" className="rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-3.5 py-1.5 text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] transition-colors">
+        <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] sm:text-xs font-semibold">
+          <Link href="/learn" className="rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-3 py-1 text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] transition-colors">
             NSCT 2027 Learning Center
           </Link>
-          <Link href="/syllabus" className="rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-3.5 py-1.5 text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] transition-colors">
+          <Link href="/syllabus" className="rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-3 py-1 text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] transition-colors">
             Official 2027 Syllabus
           </Link>
-          <Link href="/mock-test" className="rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-3.5 py-1.5 text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] transition-colors">
+          <Link href="/mock-test" className="rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-3 py-1 text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] transition-colors">
             Part A CBT Mock Test
           </Link>
-          <Link href="/prompt-practice" className="rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-3.5 py-1.5 text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] transition-colors">
+          <Link href="/prompt-practice" className="rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-3 py-1 text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] transition-colors">
             Part B Prompt Writing Studio
           </Link>
         </div>
