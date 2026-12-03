@@ -111,7 +111,7 @@ export function DashboardShell({
               className="min-w-0 text-left focus:outline-none"
               aria-label="Go to Dashboard Overview"
             >
-              <BrandMark />
+              <BrandMark size="sm" />
             </button>
           ) : (
             <button
