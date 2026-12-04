@@ -1,0 +1,22 @@
+# NSCT Preparation (nsctpreparation.com)
+
+> Free, comprehensive online preparation platform for the **HEC National Skill Competency Test (NSCT 2027)** for Pakistani BS Computing students (CS, SE, AI, DS, CY, BI, ISY, MG, IT, CE).
+
+NSCT Preparation provides structured lessons, 1,800+ subject-wise MCQs with detailed explanations, a full **Part A Computer-Based Test (CBT) Simulator** (75% Computing Core + 25% BS Domain Core), and a **Part B Prompt Writing Studio** with instant C1–C5 rubric scoring, mistake detection, and 100% ideal reference solutions.
+
+## Key Platform Modules
+
+- [Homepage & Overview](https://nsctpreparation.com/): Complete overview of HEC NSCT 2027 preparation, features, and FAQs.
+- [NSCT 2027 Learning Center](https://nsctpreparation.com/learn): Structured notes and exam-focused lessons for all 10 HEC Computing Core courses and 30 Domain Core courses.
+- [Part A CBT Mock Test Simulator](https://nsctpreparation.com/mock-test): Timed 2-hour CBT mock exams (60/50/40/20 MCQs) tailored to all 10 BS computing programmes with no negative marking.
+- [Subject-Wise MCQ Practice](https://nsctpreparation.com/practice): Topic-wise and difficulty-filtered MCQ drills with instant answer explanations.
+- [Part B Prompt Writing Studio](https://nsctpreparation.com/prompt-practice): 30-minute scenario-based technical prompt writing practice graded automatically on the official C1–C5 (100-mark) rubric with 100% reference solutions.
+- [Official NSCT 2027 Syllabus](https://nsctpreparation.com/syllabus): Complete breakdown of the 10 Computing Core subjects (75%) and 10 BS programmes' Domain Core courses (25%).
+- [NSCT 2027 Exam Guide](https://nsctpreparation.com/exam-guide): Paper pattern, sittings, passing guidance, and 6-week preparation roadmap.
+- [Why NSCT & Test Centers](https://nsctpreparation.com/why-nsct): Eligibility (7th & 8th semester), benefits, and 112+ Pakistani test center cities.
+- [Top 10 Competition Rankings](https://nsctpreparation.com/rankings): Live speed-and-accuracy leaderboard for NSCT candidates.
+- [Study Guides & Blog](https://nsctpreparation.com/blog): High-yield revision articles on Big-O, SQL normalization, OS deadlocks, Computer Networks, and OOP/SOLID.
+
+## Full Documentation for AI Assistants
+
+- [Full Structured Reference (/llms-full.txt)](https://nsctpreparation.com/llms-full.txt): Detailed syllabus weights, all 10 BS programmes, Part B C1–C5 rubric breakdown, and key FAQs for accurate citation.
