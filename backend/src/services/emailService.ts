@@ -151,3 +151,149 @@ export async function sendOtpEmail({
     `,
   });
 }
+
+export async function sendNewPromptScenarioEmail({
+  recipients,
+  scenario,
+}: {
+  recipients: Array<{ email: string; name?: string }>;
+  scenario: {
+    id: string;
+    title: string;
+    theme: string;
+    difficulty: string;
+    scenarioDescription: string;
+    writingTask: string;
+  };
+}): Promise<{ sent: number; failed: number }> {
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  if (!smtpUser || !smtpPass) {
+    throw new Error('SMTP_USER and SMTP_PASS are not configured on the server.');
+  }
+
+  const uniqueEmails = Array.from(
+    new Set(
+      recipients
+        .map((r) => r.email.trim().toLowerCase())
+        .filter((e) => e.includes('@'))
+    )
+  );
+  if (uniqueEmails.length === 0) {
+    return { sent: 0, failed: 0 };
+  }
+
+  const host = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+  const port = Number(process.env.SMTP_PORT) || 587;
+  const secure = port === 465;
+  const fromAddress = process.env.SMTP_FROM?.trim() || `"NSCT Preparation" <${smtpUser}>`;
+  const siteUrl = (process.env.FRONTEND_URL?.trim() || 'https://nsctpreparation.com').replace(/\/+$/, '');
+  const practiceUrl = `${siteUrl}/prompt-practice`;
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: {
+      user: smtpUser,
+      pass: smtpPass,
+    },
+  });
+
+  const escapeHtml = (val: string) =>
+    val
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+  const safeTitle = escapeHtml(scenario.title);
+  const safeTheme = escapeHtml(scenario.theme);
+  const safeDiff = escapeHtml(scenario.difficulty);
+  const safeDesc = escapeHtml(scenario.scenarioDescription);
+  const safeTask = escapeHtml(scenario.writingTask);
+
+  const subject = `New Daily Prompt Scenario: ${scenario.title} | NSCT Part B`;
+  const textBody = [
+    `Assalam-o-Alaikum NSCT Candidate,`,
+    ``,
+    `A new Prompt Engineering practice scenario is now live on NSCT Preparation!`,
+    ``,
+    `Title: ${scenario.title}`,
+    `Theme: ${scenario.theme} (${scenario.difficulty})`,
+    ``,
+    `Scenario:`,
+    `${scenario.scenarioDescription}`,
+    ``,
+    `Your Task:`,
+    `${scenario.writingTask}`,
+    ``,
+    `Write your prompt now to get instant C1-C5 scoring, detailed mistake analysis, and the 100% Reference Solution:`,
+    `${practiceUrl}`,
+    ``,
+    `— NSCT Preparation Team (${siteUrl})`,
+  ].join('\n');
+
+  const htmlBody = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #FAF6F0; padding: 28px; border-radius: 18px; border: 1px solid #E7E0D6; color: #1C1917;">
+      <div style="margin-bottom: 16px;">
+        <span style="display: inline-block; background: #FFEDD5; color: #9A3412; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px;">
+          NSCT Part B · Daily Prompt Challenge
+        </span>
+      </div>
+      <h1 style="margin: 0 0 10px; font-size: 22px; line-height: 1.3; color: #1C1917;">
+        ${safeTitle}
+      </h1>
+      <p style="margin: 0 0 18px; font-size: 13px; color: #57534E;">
+        <strong>Theme:</strong> ${safeTheme} &nbsp;·&nbsp; <strong>Level:</strong> ${safeDiff}
+      </p>
+
+      <div style="background: #FFFFFF; border: 1px solid #E7E0D6; border-radius: 14px; padding: 18px; margin-bottom: 18px;">
+        <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #EA580C;">
+          Today's Scenario
+        </p>
+        <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: #44403C;">
+          ${safeDesc}
+        </p>
+        <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #0D9488;">
+          Your Writing Task
+        </p>
+        <p style="margin: 0; font-size: 14px; font-weight: 600; line-height: 1.55; color: #1C1917;">
+          ${safeTask}
+        </p>
+      </div>
+
+      <div style="text-align: center; margin: 24px 0;">
+        <a href="${practiceUrl}" style="display: inline-block; background: #EA580C; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px; padding: 14px 28px; border-radius: 999px;">
+          Write Your Prompt &amp; Get Instant Score →
+        </a>
+      </div>
+
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #57534E; text-align: center;">
+        Includes instant C1–C5 scoring, mistake detection, and the 100% Reference Solution after submission.
+      </p>
+    </div>
+  `;
+
+  // Send in BCC batches of 40 so student email addresses remain private
+  const batchSize = 40;
+  let sent = 0;
+  let failed = 0;
+  for (let i = 0; i < uniqueEmails.length; i += batchSize) {
+    const batch = uniqueEmails.slice(i, i + batchSize);
+    try {
+      await transporter.sendMail({
+        from: fromAddress,
+        to: smtpUser,
+        bcc: batch,
+        subject,
+        text: textBody,
+        html: htmlBody,
+      });
+      sent += batch.length;
+    } catch {
+      failed += batch.length;
+    }
+  }
+
+  return { sent, failed };
+}

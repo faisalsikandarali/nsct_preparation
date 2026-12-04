@@ -303,8 +303,8 @@ function PromptPracticeWorkspace() {
           <div>
             {aiStatus.configured ? (
               <span>
-                <strong>AI Practice Feedback Active ({aiStatus.provider}):</strong>{' '}
-                Submitted prompts receive C1–C5 practice estimates. All AI marks are practice estimates only and do not represent official HEC results.
+                <strong>Instant C1–C5 Scoring &amp; 100% Solution Active ({aiStatus.provider}):</strong>{' '}
+                Submit your prompt to receive an instant C1–C5 score (0–100), exact mistake breakdown, actionable improvements, and the 100% Ideal Reference Solution.
               </span>
             ) : (
               <span>
@@ -795,7 +795,7 @@ function PromptPracticeWorkspace() {
               </div>
               <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 space-y-2.5 shadow-sm">
                 <h3 className="font-heading text-base font-bold text-[#DC2626]">
-                  Weaknesses &amp; Missing Elements
+                  Mistakes &amp; Missing Elements Found
                 </h3>
                 <ul className="space-y-1.5 text-xs text-stone-700">
                   {[...fb.weaknesses, ...fb.missingElements].map((w) => (
@@ -830,11 +830,16 @@ function PromptPracticeWorkspace() {
             )}
 
             {fb.sampleImprovedResponse && (
-              <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 space-y-2 shadow-sm">
-                <h3 className="font-heading text-base font-bold text-[#1C1917]">
-                  Sample Improved Prompt
-                </h3>
-                <pre className="whitespace-pre-wrap rounded-xl bg-[#FAF6F0] p-4 font-sans text-xs sm:text-sm text-[#1C1917] border border-[#E7E0D6]">
+              <section className="rounded-[20px] border border-teal-200 bg-[#CCFBF1]/25 p-5 sm:p-6 space-y-2.5 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-heading text-base sm:text-lg font-bold text-[#115E59]">
+                    100% Ideal Reference Solution (Compare With Your Prompt)
+                  </h3>
+                  <span className="rounded-full bg-[#0D9488] px-3 py-0.5 font-mono text-[11px] font-bold text-white">
+                    100% MODEL PROMPT
+                  </span>
+                </div>
+                <pre className="whitespace-pre-wrap rounded-xl bg-white p-4 font-sans text-xs sm:text-sm text-[#1C1917] border border-teal-200 leading-relaxed">
                   {fb.sampleImprovedResponse}
                 </pre>
               </section>

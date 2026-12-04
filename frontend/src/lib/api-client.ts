@@ -888,3 +888,46 @@ export async function adminDeleteAdsterraAd(
     method: 'DELETE',
   });
 }
+
+export async function fetchAdminPartBScenarios(): Promise<{
+  scenarios: PartBScenario[];
+  studentCount: number;
+  smtpConfigured: boolean;
+}> {
+  return requestJson('/v1/admin/part-b/scenarios');
+}
+
+export async function adminCreatePartBScenario(payload: {
+  title: string;
+  theme: string;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  scenarioDescription: string;
+  writingTask: string;
+  expectedDeliverable?: string;
+  constraints: string[];
+  referenceSolution?: string;
+  notifyStudents: boolean;
+}): Promise<{
+  ok: boolean;
+  scenario: PartBScenario;
+  emailResult: { attempted: boolean; sent: number; failed: number; note?: string };
+}> {
+  return requestJson('/v1/admin/part-b/scenarios', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminDeletePartBScenario(id: string): Promise<{ ok: boolean; id: string }> {
+  return requestJson(`/v1/admin/part-b/scenarios/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function adminNotifyPartBScenario(
+  id: string
+): Promise<{ ok: boolean; sent: number; failed: number }> {
+  return requestJson(`/v1/admin/part-b/scenarios/${encodeURIComponent(id)}/notify`, {
+    method: 'POST',
+  });
+}

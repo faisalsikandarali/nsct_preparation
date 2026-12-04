@@ -2,24 +2,68 @@ import crypto from 'crypto';
 import { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import {
-  findPartBScenarioById,
   PART_B_CRITERIA_2027,
   PART_B_DURATION_SECONDS,
   PART_B_SCENARIOS,
   PART_B_SUGGESTED_WORDS,
+  PartBScenario,
+  ScenarioDifficulty,
 } from '../models/partB2027';
 import { PartBAttemptRecord } from '../models/userStore';
 import {
   createPartBAttempt,
   finalizePartBAttempt,
   getPartBAttemptById,
+  getSitePageBySlug,
+  listAllUsers,
   listPartBAttemptsByUser,
   updatePartBDraft,
+  upsertSitePage,
 } from '../repositories/nsctRepository';
+import {
+  isSmtpConfigured,
+  sendNewPromptScenarioEmail,
+} from '../services/emailService';
 import {
   evaluatePartBResponse,
   getAiProviderStatus,
 } from '../services/promptAssessmentService';
+
+const CUSTOM_SCENARIOS_SLUG = 'part-b-scenarios';
+
+async function loadCustomPartBScenarios(): Promise<PartBScenario[]> {
+  const page = await getSitePageBySlug(CUSTOM_SCENARIOS_SLUG);
+  if (!page) return [];
+  try {
+    const raw = page.sections?.[0]?.body;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as PartBScenario[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveCustomPartBScenarios(scenarios: PartBScenario[]): Promise<void> {
+  const now = new Date().toISOString();
+  await upsertSitePage({
+    slug: CUSTOM_SCENARIOS_SLUG,
+    title: 'Admin Prompt Engineering Scenarios',
+    subtitle: `${scenarios.length} custom scenarios`,
+    sections: [{ heading: 'scenarios', body: JSON.stringify(scenarios) }],
+    updatedAt: now,
+  });
+}
+
+async function getAllPartBScenarios(): Promise<PartBScenario[]> {
+  const custom = await loadCustomPartBScenarios();
+  return [...custom, ...PART_B_SCENARIOS];
+}
+
+async function findPartBScenarioAsync(id: string): Promise<PartBScenario | undefined> {
+  const all = await getAllPartBScenarios();
+  return all.find((s) => s.id === id);
+}
 
 const MAX_RESPONSE_CHARS = 25000;
 
@@ -37,13 +81,14 @@ export const partBAiLimiter = rateLimit({
   message: { error: 'Too many prompt evaluation requests. Please wait a few minutes.' },
 });
 
-export function listPartBScenarios(req: Request, res: Response): void {
+export async function listPartBScenarios(req: Request, res: Response): Promise<void> {
   const difficulty =
     typeof req.query.difficulty === 'string' ? req.query.difficulty.trim().toLowerCase() : '';
+  const all = await getAllPartBScenarios();
   const scenarios =
     difficulty && difficulty !== 'all'
-      ? PART_B_SCENARIOS.filter((s) => s.difficulty.toLowerCase() === difficulty)
-      : PART_B_SCENARIOS;
+      ? all.filter((s) => s.difficulty.toLowerCase() === difficulty)
+      : all;
 
   res.json({
     rubric: PART_B_CRITERIA_2027,
@@ -61,7 +106,7 @@ export async function startPartBAttempt(req: Request, res: Response): Promise<vo
   }
 
   const scenarioId = String(req.body?.scenarioId || '').trim();
-  const scenario = findPartBScenarioById(scenarioId);
+  const scenario = await findPartBScenarioAsync(scenarioId);
   if (!scenario) {
     res.status(400).json({ error: 'Please select a valid Part B scenario.' });
     return;
@@ -158,7 +203,7 @@ export async function submitPartBAttempt(req: Request, res: Response): Promise<v
     return;
   }
 
-  const scenario = findPartBScenarioById(attempt.scenarioId);
+  const scenario = await findPartBScenarioAsync(attempt.scenarioId);
   if (!scenario) {
     res.status(400).json({ error: 'Scenario definition not found.' });
     return;
@@ -293,5 +338,161 @@ export async function getPartBAttemptByIdController(
     return;
   }
 
-  res.json({ attempt, scenario: findPartBScenarioById(attempt.scenarioId) ?? null });
+  res.json({ attempt, scenario: (await findPartBScenarioAsync(attempt.scenarioId)) ?? null });
+}
+
+export async function getAdminPartBScenarios(_req: Request, res: Response): Promise<void> {
+  const scenarios = await getAllPartBScenarios();
+  const users = await listAllUsers();
+  const studentCount = users.filter((u) => u.role === 'student').length;
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    scenarios,
+    studentCount,
+    smtpConfigured: isSmtpConfigured(),
+  });
+}
+
+export async function createAdminPartBScenario(req: Request, res: Response): Promise<void> {
+  const body = (req.body ?? {}) as {
+    title?: string;
+    theme?: string;
+    difficulty?: ScenarioDifficulty;
+    scenarioDescription?: string;
+    writingTask?: string;
+    expectedDeliverable?: string;
+    constraints?: string[] | string;
+    referenceSolution?: string;
+    notifyStudents?: boolean;
+  };
+
+  const title = typeof body.title === 'string' ? body.title.trim().slice(0, 140) : '';
+  const theme = typeof body.theme === 'string' ? body.theme.trim().slice(0, 80) : 'Prompt Engineering';
+  const difficulty: ScenarioDifficulty =
+    body.difficulty === 'Beginner' || body.difficulty === 'Advanced'
+      ? body.difficulty
+      : 'Intermediate';
+  const scenarioDescription =
+    typeof body.scenarioDescription === 'string' ? body.scenarioDescription.trim().slice(0, 2000) : '';
+  const writingTask =
+    typeof body.writingTask === 'string' ? body.writingTask.trim().slice(0, 1000) : '';
+  const expectedDeliverable =
+    typeof body.expectedDeliverable === 'string'
+      ? body.expectedDeliverable.trim().slice(0, 1000)
+      : 'A structured C1–C5 prompt with role, decomposition, constraints, tool limits, and output format.';
+  const referenceSolution =
+    typeof body.referenceSolution === 'string' ? body.referenceSolution.trim().slice(0, 8000) : '';
+
+  const rawConstraints = Array.isArray(body.constraints)
+    ? body.constraints
+    : typeof body.constraints === 'string'
+    ? body.constraints.split(/\r?\n/)
+    : [];
+  const constraints = rawConstraints
+    .map((c) => String(c).trim())
+    .filter(Boolean)
+    .slice(0, 10);
+
+  if (!title || !scenarioDescription || !writingTask) {
+    res.status(400).json({
+      error: 'Title, Scenario Description, and Writing Task are required.',
+    });
+    return;
+  }
+
+  const newScenario: PartBScenario = {
+    id: `pb-admin-${crypto.randomUUID().slice(0, 8)}`,
+    title,
+    theme: theme || 'Prompt Engineering',
+    difficulty,
+    isOfficial: false,
+    sourceLabel: 'Daily NSCTPreparation Prompt Challenge (Admin Published)',
+    scenarioDescription,
+    writingTask,
+    expectedDeliverable,
+    constraints:
+      constraints.length > 0
+        ? constraints
+        : ['Include explicit role, constraints, edge cases, and verifiable output format.'],
+    assessmentCriteria: ['C1', 'C2', 'C3', 'C4', 'C5'],
+    ...(referenceSolution ? { referenceSolution } : {}),
+    isAdminCreated: true,
+    createdAt: new Date().toISOString(),
+  };
+
+  const existing = await loadCustomPartBScenarios();
+  await saveCustomPartBScenarios([newScenario, ...existing]);
+
+  let emailResult: { attempted: boolean; sent: number; failed: number; note?: string } = {
+    attempted: false,
+    sent: 0,
+    failed: 0,
+  };
+
+  if (body.notifyStudents) {
+    if (!isSmtpConfigured()) {
+      emailResult = {
+        attempted: true,
+        sent: 0,
+        failed: 0,
+        note: 'Scenario saved, but SMTP_USER / SMTP_PASS are not configured on the server so emails were not sent.',
+      };
+    } else {
+      const users = await listAllUsers();
+      const students = users.filter((u) => u.role === 'student' && u.email);
+      const stats = await sendNewPromptScenarioEmail({
+        recipients: students.map((s) => ({ email: s.email, name: s.name })),
+        scenario: newScenario,
+      });
+      emailResult = {
+        attempted: true,
+        sent: stats.sent,
+        failed: stats.failed,
+      };
+    }
+  }
+
+  res.status(201).json({
+    ok: true,
+    scenario: newScenario,
+    emailResult,
+  });
+}
+
+export async function deleteAdminPartBScenario(req: Request, res: Response): Promise<void> {
+  const id = String(req.params.id || '').trim();
+  const existing = await loadCustomPartBScenarios();
+  const next = existing.filter((s) => s.id !== id);
+  if (next.length === existing.length) {
+    res.status(404).json({
+      error: 'Custom scenario not found (built-in scenarios cannot be deleted).',
+    });
+    return;
+  }
+  await saveCustomPartBScenarios(next);
+  res.json({ ok: true, id });
+}
+
+export async function notifyStudentsPartBScenario(req: Request, res: Response): Promise<void> {
+  const id = String(req.params.id || '').trim();
+  const scenario = await findPartBScenarioAsync(id);
+  if (!scenario) {
+    res.status(404).json({ error: 'Scenario not found.' });
+    return;
+  }
+  if (!isSmtpConfigured()) {
+    res.status(400).json({
+      error: 'SMTP_USER and SMTP_PASS are not configured on the server.',
+    });
+    return;
+  }
+
+  const users = await listAllUsers();
+  const students = users.filter((u) => u.role === 'student' && u.email);
+  const stats = await sendNewPromptScenarioEmail({
+    recipients: students.map((s) => ({ email: s.email, name: s.name })),
+    scenario,
+  });
+
+  res.json({ ok: true, sent: stats.sent, failed: stats.failed });
 }

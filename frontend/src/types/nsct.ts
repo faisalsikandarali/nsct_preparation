@@ -399,6 +399,9 @@ export interface PartBScenario {
   expectedDeliverable: string;
   constraints: string[];
   assessmentCriteria: ('C1' | 'C2' | 'C3' | 'C4' | 'C5')[];
+  referenceSolution?: string;
+  isAdminCreated?: boolean;
+  createdAt?: string;
 }
 
 export interface PartBAIFeedback {

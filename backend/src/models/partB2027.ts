@@ -61,6 +61,9 @@ export interface PartBScenario {
   expectedDeliverable: string;
   constraints: string[];
   assessmentCriteria: ('C1' | 'C2' | 'C3' | 'C4' | 'C5')[];
+  referenceSolution?: string;
+  isAdminCreated?: boolean;
+  createdAt?: string;
 }
 
 export const PART_B_SCENARIOS: PartBScenario[] = [
@@ -188,4 +191,34 @@ export const PART_B_SCENARIOS: PartBScenario[] = [
 
 export function findPartBScenarioById(id: string): PartBScenario | undefined {
   return PART_B_SCENARIOS.find((s) => s.id === id);
+}
+
+export function getScenarioReferenceSolution(scenario: PartBScenario): string {
+  if (scenario.referenceSolution && scenario.referenceSolution.trim()) {
+    return scenario.referenceSolution.trim();
+  }
+  const constraintsText = scenario.constraints
+    .map((c, idx) => `  ${idx + 1}. ${c}`)
+    .join('\n');
+  return [
+    `Role & Context:`,
+    `Act as a Principal Systems & Software Architect specializing in ${scenario.theme}. ${scenario.scenarioDescription}`,
+    ``,
+    `Primary Objective (C2 — Problem Formulation):`,
+    `${scenario.writingTask} Clearly identify root-cause bottlenecks, conflicting stakeholder priorities, and failure modes before proposing solutions.`,
+    ``,
+    `Architecture & System Decomposition (C1 — Abstraction):`,
+    `Decompose the solution into modular sub-systems with clear data-flow boundaries, state transitions, and quantitative capacity/latency assumptions.`,
+    ``,
+    `Constraints, Degraded Modes & Evaluation (C3 — Design):`,
+    `Design the full end-to-end workflow satisfying all mandatory constraints:`,
+    constraintsText,
+    `Include degraded/offline fallback modes, alternative trade-off comparison (cost vs reliability vs latency), and measurable acceptance KPIs.`,
+    ``,
+    `Tools, Technology & Limitations (C4):`,
+    `Justify every chosen tool/technology, state explicit limitations and edge cases, and specify human-in-the-loop verification where automated/AI checks can fail.`,
+    ``,
+    `Output Format & Verification (C5):`,
+    `Present the response in structured Markdown sections with: (1) Architecture & State-Machine Summary Table, (2) Trade-off Matrix, (3) Risk & Mitigation Checklist, and (4) 3 Clarifying Questions/Assumptions before implementation.`,
+  ].join('\n');
 }

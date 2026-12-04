@@ -67,9 +67,13 @@ import {
   submitMockAttemptController,
 } from '../controllers/mockExamController';
 import {
+  createAdminPartBScenario as createAdminPartBScenarioCtrl,
+  deleteAdminPartBScenario as deleteAdminPartBScenarioCtrl,
+  getAdminPartBScenarios,
   getMyPartBAttempts,
   getPartBAttemptByIdController,
   listPartBScenarios,
+  notifyStudentsPartBScenario,
   partBAiLimiter,
   savePartBDraft,
   startPartBAttempt,
@@ -165,5 +169,9 @@ router.put('/v1/admin/adsterra-ads/toggle', asyncHandler(authenticate), requireR
 router.post('/v1/admin/adsterra-ads', asyncHandler(authenticate), requireRole('admin'), asyncHandler(createAdminAdsterraAd));
 router.patch('/v1/admin/adsterra-ads/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminAdsterraAd));
 router.delete('/v1/admin/adsterra-ads/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAdminAdsterraAd));
+router.get('/v1/admin/part-b/scenarios', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminPartBScenarios));
+router.post('/v1/admin/part-b/scenarios', asyncHandler(authenticate), requireRole('admin'), asyncHandler(createAdminPartBScenarioCtrl));
+router.delete('/v1/admin/part-b/scenarios/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAdminPartBScenarioCtrl));
+router.post('/v1/admin/part-b/scenarios/:id/notify', asyncHandler(authenticate), requireRole('admin'), asyncHandler(notifyStudentsPartBScenario));
 
 export default router;

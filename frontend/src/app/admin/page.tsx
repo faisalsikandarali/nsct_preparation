@@ -25,6 +25,7 @@ import {
   X,
   ArrowLeft,
   ChevronRight,
+  PenTool,
 } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { BrandMark } from '@/components/ui/BrandMark';
@@ -34,6 +35,7 @@ import { AdsManager } from '@/components/admin/AdsManager';
 import { HomePosterManager } from '@/components/admin/HomePosterManager';
 import { BlogManager } from '@/components/admin/BlogManager';
 import { PrivacyPolicyManager } from '@/components/admin/PrivacyPolicyManager';
+import { PromptWritingManager } from '@/components/admin/PromptWritingManager';
 import {
   ApiError,
   adminDeleteContact,
@@ -49,6 +51,7 @@ type AdminSectionId =
   | 'overview'
   | 'mcqs'
   | 'categories'
+  | 'prompt-writing'
   | 'blogs'
   | 'users'
   | 'rankings'
@@ -76,6 +79,7 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
     items: [
       { id: 'mcqs', label: 'Bulk Upload MCQs', icon: BookOpen },
       { id: 'categories', label: 'Categories', icon: Layers },
+      { id: 'prompt-writing', label: 'Prompt Writing', icon: PenTool },
       { id: 'blogs', label: 'Blog Posts', icon: FileText },
     ],
   },
@@ -823,6 +827,8 @@ export default function AdminDashboardPage() {
           )}
 
           {data && activeSection === 'poster' && <HomePosterManager />}
+
+          {data && activeSection === 'prompt-writing' && <PromptWritingManager />}
 
           {data && activeSection === 'ads' && (
             <AdsManager ads={data.ads} onRefresh={loadOverview} />

@@ -734,12 +734,12 @@ export function PartBView({
             <h2 className="font-heading text-xl font-bold text-[#1C1917]">
               Prompt Writing Practice (C1–C5)
             </h2>
-            <span className="rounded-full bg-[#FFEDD5] border border-orange-200 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#9A3412]">
-              In Development · Integrating Soon
+            <span className="rounded-full bg-[#CCFBF1] border border-teal-200 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#115E59]">
+              Instant Scoring + 100% Solution Live
             </span>
           </div>
           <p className="text-xs sm:text-sm text-stone-600">
-            Automated AI prompt evaluation is currently in the development phase and will be integrated soon. You can still draft and practice prompts in the 30-minute studio.
+            Write prompts for daily engineering scenarios and get instant C1–C5 scoring, exact mistake detection, and the 100% Reference Solution right after submitting.
           </p>
         </div>
         <Link
