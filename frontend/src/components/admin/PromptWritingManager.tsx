@@ -40,7 +40,7 @@ export function PromptWritingManager() {
   const [expectedDeliverable, setExpectedDeliverable] = useState('');
   const [constraintsText, setConstraintsText] = useState('');
   const [referenceSolution, setReferenceSolution] = useState('');
-  const [notifyStudents, setNotifyStudents] = useState(true);
+  const [notifyStudents, setNotifyStudents] = useState(false);
 
   const [saving, setSaving] = useState(false);
   const [notifyingId, setNotifyingId] = useState<string | null>(null);
@@ -295,15 +295,33 @@ export function PromptWritingManager() {
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-semibold text-[#1C1917] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={notifyStudents}
-              onChange={(e) => setNotifyStudents(e.target.checked)}
-              className="h-4 w-4 accent-[#EA580C]"
-            />
-            <span>Send professional email notification to all {studentCount} students</span>
-          </label>
+          <button
+            type="button"
+            onClick={() => setNotifyStudents((prev) => !prev)}
+            className={cn(
+              'w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-colors',
+              notifyStudents
+                ? 'border-teal-300 bg-[#CCFBF1]/60 text-[#115E59]'
+                : 'border-[#E7E0D6] bg-[#FAF6F0] text-stone-700 hover:border-[#EA580C]'
+            )}
+          >
+            <span className="inline-flex items-center gap-2">
+              <Mail className="h-4 w-4 shrink-0" />
+              <span>
+                {notifyStudents
+                  ? `Email Students: ON (Will email all ${studentCount} students on submit)`
+                  : 'Email Students: OFF (Publish only, no email)'}
+              </span>
+            </span>
+            <span
+              className={cn(
+                'rounded-full px-2.5 py-0.5 text-[10px] uppercase tracking-wider',
+                notifyStudents ? 'bg-[#0D9488] text-white' : 'bg-stone-200 text-stone-700'
+              )}
+            >
+              {notifyStudents ? 'ON' : 'OFF'}
+            </span>
+          </button>
 
           {msg && (
             <div
