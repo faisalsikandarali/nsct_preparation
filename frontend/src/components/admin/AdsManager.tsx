@@ -506,7 +506,7 @@ export function AdsManager({
               required
               value={adstContainerId}
               onChange={(e) => setAdstContainerId(e.target.value)}
-              placeholder="Container ID (e.g. container-e03b6d34...)"
+              placeholder="Container ID (e.g. container-xxxxxxxx)"
               className="w-full rounded-xl border border-[#E7E0D6] bg-[#FAF6F0] px-3.5 py-2.5 font-mono text-xs text-[#1C1917]"
             />
           )}

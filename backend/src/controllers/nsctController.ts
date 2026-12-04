@@ -2227,42 +2227,7 @@ const VALID_ADSTERRA_FORMATS: AdsterraFormat[] = [
 
 const DEFAULT_ADSTERRA_CONFIG: AdsterraConfigDoc = {
   adsEnabled: true,
-  ads: [
-    {
-      id: 'adst-home-banner',
-      name: 'Homepage Bottom Banner (320×50)',
-      placement: 'home-banner',
-      format: 'iframe-banner',
-      adKey: 'e06d933c44de0c1b7bf2bea126eae9cc',
-      width: 320,
-      height: 50,
-      scriptSrc: 'https://bauval.org/22/e06d933c44de0c1b7bf2bea126eae9cc',
-      isActive: true,
-      createdAt: '2026-12-01T00:00:00.000Z',
-    },
-    {
-      id: 'adst-practice-interstitial',
-      name: 'Practice 20-MCQ Interstitial (300×250)',
-      placement: 'practice-interstitial',
-      format: 'iframe-banner',
-      adKey: '6db96b6855a89c3fa36181d4fed9c681',
-      width: 300,
-      height: 250,
-      scriptSrc: 'https://bauval.org/22/6db96b6855a89c3fa36181d4fed9c681',
-      isActive: true,
-      createdAt: '2026-12-01T00:00:00.000Z',
-    },
-    {
-      id: 'adst-footer-native',
-      name: 'Footer Native Banner (Test Pages)',
-      placement: 'footer-native',
-      format: 'native-banner',
-      containerId: 'container-e03b6d34fd5901cd96a6084a5216cc06',
-      scriptSrc: 'https://bauval.org/21/e03b6d34fd5901cd96a6084a5216cc06',
-      isActive: true,
-      createdAt: '2026-12-01T00:00:00.000Z',
-    },
-  ],
+  ads: [],
   updatedAt: '2026-12-01T00:00:00.000Z',
 };
 

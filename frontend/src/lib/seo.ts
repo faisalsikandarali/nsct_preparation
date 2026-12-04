@@ -86,6 +86,11 @@ export const CORE_KEYWORDS = [
   'NSCT 2027 C1 C5 rubric',
   'NSCT 2027 subject weightage',
   'NSCT 2 hours 30 minutes',
+  'NSCT 2027 CBT simulator',
+  'HEC NSCT prompt writing C1 C5',
+  'NSCT preparation free MCQs Pakistan',
+  'NSCT BS CS SE AI DS CY syllabus',
+  'NSCT mock test with answers',
   'NSCT 2027 exam guide',
 
   // Practice, MCQs & Mock Tests
@@ -208,6 +213,11 @@ export function buildPageMetadata({
     keywords: [...CORE_KEYWORDS, ...keywords],
     alternates: {
       canonical: canonicalUrl,
+      languages: {
+        'en-PK': canonicalUrl,
+        en: canonicalUrl,
+        'x-default': canonicalUrl,
+      },
     },
     robots: noIndex
       ? { index: false, follow: false }

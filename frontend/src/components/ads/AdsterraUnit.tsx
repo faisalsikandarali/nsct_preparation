@@ -87,11 +87,11 @@ export function AdsterraIframeBanner({
 }
 
 export function AdsterraNativeBanner({
-  containerId = 'container-e03b6d34fd5901cd96a6084a5216cc06',
-  scriptSrc = 'https://bauval.org/21/e03b6d34fd5901cd96a6084a5216cc06',
+  containerId,
+  scriptSrc,
 }: {
-  containerId?: string;
-  scriptSrc?: string;
+  containerId: string;
+  scriptSrc: string;
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
 

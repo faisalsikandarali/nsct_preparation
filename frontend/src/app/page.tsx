@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     'NSCT Test Kya Hai & Tayari Kahan Se Karein? Free HEC NSCT 2027 preparation platform for Pakistani computing students: 10 Computing Core & 30 Domain Core courses, Part A CBT MCQs (50–70 Qs), Part B Prompt Writing (300–600 words, C1–C5), and Top 10 rankings.',
   alternates: {
     canonical: SITE_URL,
+    languages: {
+      'en-PK': SITE_URL,
+      en: SITE_URL,
+      'x-default': SITE_URL,
+    },
   },
 };
 
