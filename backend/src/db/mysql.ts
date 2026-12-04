@@ -3,6 +3,7 @@ import { enrichMcqWithMapping } from '../models/mcqMapping';
 import { SAMPLE_MCQS, SUBJECT_AREAS } from '../models/nsctData';
 import { buildDefaultPrivacyPage, buildDefaultSeedBlogs } from '../models/userStore';
 import { hashPassword } from '../utils/security';
+import { applyOneTimeMcqBankUpgrade } from './domainAndTopicMcqs';
 
 function getMysqlConfig() {
   return {
@@ -476,6 +477,7 @@ export async function initDatabase(): Promise<void> {
     await ensureMcqPhase2Columns(activePool, cfg.database);
     await ensureUserOtpColumns(activePool, cfg.database);
     await seedIfEmpty(activePool);
+    await applyOneTimeMcqBankUpgrade(activePool);
 
     dbConnected = true;
     lastDbError = null;

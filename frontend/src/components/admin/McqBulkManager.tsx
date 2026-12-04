@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   FileJson,
   Layers,
-  Scissors,
   Sparkles,
   Trash2,
   Upload,
@@ -17,7 +16,6 @@ import {
   adminClearMcqs,
   adminDeduplicateMcqs,
   adminDeleteMcq,
-  adminTrimMcqs,
 } from '@/lib/api-client';
 import { LEARNING_COURSES } from '@/lib/learn-curriculum';
 import { Difficulty, MCQItem, SubjectArea } from '@/types/nsct';
@@ -164,7 +162,6 @@ export function McqBulkManager({
 
   const [saving, setSaving] = useState(false);
   const [deduping, setDeduping] = useState(false);
-  const [trimming, setTrimming] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
@@ -365,33 +362,6 @@ export function McqBulkManager({
     }
   };
 
-  const handleTrimTo100 = async () => {
-    if (
-      !window.confirm(
-        'Trim every Computing Core category to 100 MCQs max (balanced across Easy, Moderate, Difficult — ~1,000 total)? Extra MCQs will be deleted permanently.'
-      )
-    ) {
-      return;
-    }
-    setTrimming(true);
-    setFeedback(null);
-    try {
-      const res = await adminTrimMcqs(100);
-      setFeedback({
-        type: 'ok',
-        text: `Trimmed ${res.removedCount} extra MCQ(s). Live bank now has ${res.totalMcqs} MCQs (max 100 per category).`,
-      });
-      await onRefresh();
-    } catch (err) {
-      setFeedback({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'Trim failed.',
-      });
-    } finally {
-      setTrimming(false);
-    }
-  };
-
   const handleDeduplicate = async () => {
     setDeduping(true);
     setFeedback(null);
@@ -491,21 +461,9 @@ export function McqBulkManager({
             Pro MCQ Control Center (Computing Core + Domain Core + Topic-Wise)
           </h2>
           <p className="text-xs text-stone-600">
-            Upload MCQs by Section, Course/BS Programme, Sub-Category/Topic, and Difficulty, or trim the Core bank to 100 MCQs/category (1,000 total).
+            Upload MCQs by Section, Course/BS Programme, Sub-Category/Topic, and Difficulty across Computing Core and Domain Core.
           </p>
         </div>
-
-        <button
-          type="button"
-          disabled={trimming}
-          onClick={handleTrimTo100}
-          className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-[#1C1917] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#EA580C] transition-colors disabled:opacity-50"
-        >
-          <Scissors className="h-3.5 w-3.5" />
-          <span>
-            {trimming ? 'Trimming...' : 'Trim Core Bank to 100/Category (1,000)'}
-          </span>
-        </button>
       </div>
 
       {/* Section II BS Programme Readiness Strip */}
