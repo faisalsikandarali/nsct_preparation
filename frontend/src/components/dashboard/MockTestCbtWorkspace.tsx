@@ -27,6 +27,7 @@ import {
   fetchActiveMockExamSession,
   fetchMockAttemptDetail,
   fetchMockExamAvailability,
+  fetchQuestionSegment,
   saveMockAttemptProgress,
   startMockExamSession,
   submitMockExamAttempt,
@@ -246,6 +247,95 @@ export function MockTestCbtWorkspace({
       setSubmitting(true);
       setConfirmSubmitOpen(false);
       try {
+        if (activeAttempt.id.startsWith('guest-')) {
+          const questions = activeAttempt.questions;
+          const totalQuestions = questions.length;
+          let correctCount = 0;
+          let attemptedCount = 0;
+          const questionResults = questions.map((q) => {
+            const selectedLabel = answers[q.id] ?? null;
+            if (selectedLabel) attemptedCount += 1;
+            const guestQ = q as unknown as { correctLabel: AnswerLabel; explanation: string };
+            const isCorrect = selectedLabel === guestQ.correctLabel;
+            if (isCorrect) correctCount += 1;
+            return {
+              id: q.id,
+              question: q.question,
+              options: q.options,
+              selectedLabel,
+              correctLabel: guestQ.correctLabel,
+              isCorrect,
+              explanation: guestQ.explanation,
+              section: 'section1' as const,
+              courseId: q.courseId || q.areaId,
+              courseName: q.courseName,
+              topic: q.topic,
+              topicName: q.topic,
+              difficulty: q.difficulty,
+            };
+          });
+          const incorrectCount = attemptedCount - correctCount;
+          const unansweredCount = totalQuestions - attemptedCount;
+          const percentage =
+            totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+          const timeTakenSeconds = Math.max(
+            1,
+            activeAttempt.durationSeconds - Math.max(0, secondsRemaining)
+          );
+          const guestResult = {
+            id: activeAttempt.id,
+            programmeCode: activeAttempt.programmeCode,
+            programmeName: activeAttempt.programmeName,
+            questionCountRequested: totalQuestions,
+            totalQuestions,
+            durationSeconds: activeAttempt.durationSeconds,
+            startedAt: activeAttempt.startedAt,
+            expiresAt: activeAttempt.expiresAt,
+            submittedAt: new Date().toISOString(),
+            timeTakenSeconds,
+            status: timedOut ? 'expired' : 'submitted',
+            difficultyFilter: difficulty,
+            answers,
+            markedForReview,
+            score: correctCount,
+            percentage,
+            analysis: {
+              disclaimer:
+                'Guest Practice CBT Result — Sign in anytime to save your scores and track readiness in your Dashboard.',
+              totalQuestions,
+              attemptedCount,
+              correctCount,
+              incorrectCount,
+              unansweredCount,
+              timeTakenSeconds,
+              sectionBreakdown: {
+                computingCore: {
+                  total: totalQuestions,
+                  correct: correctCount,
+                  incorrect: incorrectCount,
+                  percentage,
+                },
+                domainCore: {
+                  total: 0,
+                  correct: 0,
+                  incorrect: 0,
+                  percentage: 0,
+                },
+              },
+              courseBreakdown: [],
+              topicBreakdown: [],
+              weakCourses: [],
+              questionResults,
+            },
+          } as unknown as MockAttemptResult;
+          setResultAttempt(guestResult);
+          setActiveAttempt(null);
+          setActiveResume(null);
+          setReviewFilter('all');
+          setStage('result');
+          return;
+        }
+
         const res = await submitMockExamAttempt(activeAttempt.id, {
           answers,
           markedForReview,
@@ -296,6 +386,11 @@ export function MockTestCbtWorkspace({
       }
     }
 
+    if (activeAttempt.id.startsWith('guest-')) {
+      setSaveIndicator('saved');
+      return;
+    }
+
     setSaveIndicator('saving');
     const timer = window.setTimeout(() => {
       saveMockAttemptProgress(activeAttempt.id, { answers, markedForReview })
@@ -305,6 +400,51 @@ export function MockTestCbtWorkspace({
 
     return () => window.clearTimeout(timer);
   }, [stage, activeAttempt, answers, markedForReview]);
+
+  const handleStartGuestPractice = async () => {
+    setStarting(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetchQuestionSegment({
+        mode: 'practice',
+        area: 'all',
+        difficulty: difficulty === 'All' ? undefined : difficulty,
+        limit: selectedConfig.count,
+      });
+      if (!res.questions || res.questions.length === 0) {
+        setErrorMsg('No practice MCQs are currently available for this filter.');
+        return;
+      }
+      const now = Date.now();
+      const durationSeconds = selectedConfig.minutes * 60;
+      const guestAttempt = {
+        id: `guest-${now}`,
+        programmeCode: selectedCode,
+        programmeName: selectedProgramme.name,
+        questionCountRequested: selectedConfig.count,
+        totalQuestions: res.questions.length,
+        durationSeconds,
+        startedAt: new Date(now).toISOString(),
+        expiresAt: new Date(now + durationSeconds * 1000).toISOString(),
+        status: 'in_progress',
+        difficultyFilter: difficulty,
+        answers: {},
+        markedForReview: [],
+        questions: res.questions.map((q) => ({
+          ...q,
+          section: 'section1' as const,
+          courseId: q.courseId || q.areaId,
+          courseName: q.areaName,
+          topicName: q.topic,
+        })),
+      } as unknown as MockExamActiveAttempt;
+      enterActiveAttempt(guestAttempt);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to start practice CBT.');
+    } finally {
+      setStarting(false);
+    }
+  };
 
   const handleStartExam = async (allowPartial = false) => {
     if (!user) return;
@@ -642,13 +782,15 @@ export function MockTestCbtWorkspace({
               )}
 
               {!user ? (
-                <Link
-                  href="/login"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors"
+                <button
+                  type="button"
+                  disabled={starting}
+                  onClick={handleStartGuestPractice}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors disabled:opacity-60"
                 >
-                  <Lock className="h-4 w-4" />
-                  <span>Sign In to Start CBT</span>
-                </Link>
+                  <Play className="h-4 w-4" />
+                  <span>{starting ? 'Starting Practice CBT...' : 'Start Practice CBT'}</span>
+                </button>
               ) : availability && availability.totalSelectable === 0 ? (
                 <button
                   type="button"
