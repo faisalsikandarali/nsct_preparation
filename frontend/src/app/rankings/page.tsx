@@ -50,7 +50,7 @@ export default function RankingsPage() {
     myRank && totalCompetitors > 0 ? Math.max(0, totalCompetitors - myRank) : 0;
 
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12 sm:py-16 space-y-10">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-8">
       <SiteAdSlot placement="practice-inline" />
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E7E0D6]">

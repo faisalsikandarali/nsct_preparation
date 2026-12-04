@@ -17,7 +17,7 @@ import {
 
 export default function ExamGuidePage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-8 py-10 sm:py-16 space-y-10 sm:space-y-12">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-8">
       {/* Header */}
       <div className="space-y-4 pb-8 border-b border-[#E7E0D6]">
         <span className="inline-flex items-center gap-2 rounded-full bg-[#FFEDD5] border border-orange-200 px-3.5 py-1 text-xs font-bold text-[#9A3412]">

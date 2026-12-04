@@ -52,7 +52,7 @@ export default function SyllabusPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-8 py-10 sm:py-14 space-y-12">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-8">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E7E0D6]">
         <div className="space-y-3 max-w-3xl">

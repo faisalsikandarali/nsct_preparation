@@ -43,7 +43,7 @@ export default function PrivacyPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-3xl px-5 sm:px-8 py-14 sm:py-20 space-y-6">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-6">
       <div className="space-y-2">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#1C1917]">
           {page.title}

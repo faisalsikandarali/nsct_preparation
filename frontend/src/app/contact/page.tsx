@@ -42,7 +42,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-5 sm:px-8 py-12 sm:py-16">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
       <div className="grid gap-10 md:grid-cols-12">
         <div className="md:col-span-5 space-y-4">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#FFEDD5] border border-orange-200 px-3.5 py-1 text-xs font-bold text-[#9A3412]">

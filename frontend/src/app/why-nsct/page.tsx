@@ -107,7 +107,7 @@ export default function WhyNsctPage() {
   }, [cityQuery, province]);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12 sm:py-16 space-y-12">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }}
@@ -313,7 +313,7 @@ export default function WhyNsctPage() {
             .
           </p>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {filteredCities.map((item) => (
               <div
                 key={item.city}

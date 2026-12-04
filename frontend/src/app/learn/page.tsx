@@ -84,7 +84,7 @@ export default function LearnHubPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-8 py-8 sm:py-12 space-y-10">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-8">
       {/* Warm Terracotta Hero Header */}
       <section className="rounded-[24px] bg-gradient-to-br from-[#1C1917] via-[#292524] to-[#431407] p-6 sm:p-10 text-[#FAF6F0] shadow-elevated space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">

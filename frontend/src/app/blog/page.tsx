@@ -23,7 +23,7 @@ export default async function BlogIndexPage() {
   const blogs = await fetchInitialBlogs();
 
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12 sm:py-16 space-y-10">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-8">
       <section className="space-y-4 max-w-3xl">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#9A3412]">
           <Sparkles className="h-3.5 w-3.5" /> Study Guides & Notes
