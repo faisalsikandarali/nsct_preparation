@@ -4,6 +4,7 @@ import { SAMPLE_MCQS, SUBJECT_AREAS } from '../models/nsctData';
 import { buildDefaultPrivacyPage, buildDefaultSeedBlogs } from '../models/userStore';
 import { hashPassword } from '../utils/security';
 import { applyOneTimeMcqBankUpgrade } from './domainAndTopicMcqs';
+import { applyOneTimeTopRankersSeed } from './seedTopRankers';
 
 function getMysqlConfig() {
   return {
@@ -508,6 +509,15 @@ export async function initDatabase(): Promise<void> {
       console.error(
         '[MySQL] MCQ Bank upgrade failed:',
         upgradeErr instanceof Error ? upgradeErr.message : upgradeErr
+      );
+    }
+
+    try {
+      await applyOneTimeTopRankersSeed(activePool);
+    } catch (rankSeedErr) {
+      console.error(
+        '[MySQL] Top 10 rankers seed failed:',
+        rankSeedErr instanceof Error ? rankSeedErr.message : rankSeedErr
       );
     }
   } catch (err) {

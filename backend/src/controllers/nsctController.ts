@@ -208,7 +208,7 @@ export async function getQuestions(req: Request, res: Response): Promise<void> {
       : Promise.resolve({} as Awaited<ReturnType<typeof getUserAreaProgressMap>>),
   ]);
 
-  const TARGET_MCQS_PER_CATEGORY = 200;
+  const TARGET_MCQS_PER_CATEGORY = 100;
   const isSpecificArea = Boolean(area && area !== 'all');
   const relevantCategories = isSpecificArea
     ? categories.filter((c) => c.id === area)
@@ -461,7 +461,7 @@ export async function getDashboard(req: Request, res: Response): Promise<void> {
     listRankings({}),
   ]);
 
-  const TARGET_MCQS_PER_CATEGORY = 200;
+  const TARGET_MCQS_PER_CATEGORY = 100;
 
   const areas = categories.map((area) => {
     const stats = userProgress[area.id] ?? { answered: 0, correct: 0, topicsMastered: 0 };

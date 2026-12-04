@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { upgradeMcqBankArray } from '../db/domainAndTopicMcqs';
+import { seedTopRankersIntoLocalDb } from '../db/seedTopRankers';
 import { enrichMcqWithMapping } from '../models/mcqMapping';
 import { AdItem, MCQItem, SAMPLE_MCQS, SUBJECT_AREAS, SubjectArea } from '../models/nsctData';
 import {
@@ -128,6 +129,9 @@ function loadLocalDb(): LocalDatabase {
               updatedAt: new Date().toISOString(),
             },
           };
+          dirty = true;
+        }
+        if (seedTopRankersIntoLocalDb(cache)) {
           dirty = true;
         }
         if (dirty) saveLocalDb();

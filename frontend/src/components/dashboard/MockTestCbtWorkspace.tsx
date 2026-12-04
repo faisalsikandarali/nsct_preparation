@@ -286,7 +286,7 @@ export function MockTestCbtWorkspace({
             totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
           const timeTakenSeconds = Math.max(
             1,
-            activeAttempt.durationSeconds - Math.max(0, secondsRemaining)
+            Math.round((Date.now() - Date.parse(activeAttempt.startedAt)) / 1000)
           );
           const guestResult = {
             id: activeAttempt.id,
@@ -365,7 +365,7 @@ export function MockTestCbtWorkspace({
         setSubmitting(false);
       }
     },
-    [activeAttempt, answers, markedForReview, submitting]
+    [activeAttempt, answers, difficulty, markedForReview, submitting]
   );
 
   // Auto-submit on timer expiry
