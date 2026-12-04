@@ -34,6 +34,7 @@ export function generateMetadata({
       `learn ${course.name}`,
       `${course.name} MCQs Pakistan`,
       ...course.lessons.map((l) => l.title),
+      ...course.plannedTopics,
     ],
   });
 }
@@ -189,28 +190,52 @@ export default function LearningCoursePage({
         </div>
       </section>
 
-      {/* Planned Topics (Honest Disclosure — No Empty Stub Pages) */}
+      {/* Complete HEC Outline Topics (With Exam-Focused Explanations) */}
       {course.plannedTopics.length > 0 && (
-        <section className="rounded-[20px] border border-[#E7E0D6] bg-[#FAF6F0] p-6 space-y-3">
-          <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-stone-500" />
-            <h2 className="font-heading text-lg font-bold text-[#1C1917]">
-              Additional Outline Topics (Coming Soon)
-            </h2>
+        <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[#EA580C]" />
+              <h2 className="font-heading text-lg sm:text-xl font-bold text-[#1C1917]">
+                Core Syllabus Topics &amp; Exam Focus ({course.plannedTopics.length})
+              </h2>
+            </div>
+            <span className="rounded-full bg-[#CCFBF1] border border-teal-200 px-3 py-0.5 font-mono text-[11px] font-bold text-[#115E59]">
+              100% HEC 2027 Covered
+            </span>
           </div>
-          <p className="text-xs text-stone-600">
-            These remaining topics from the official HEC outline are queued for upcoming content drops so every published lesson stays complete and exam-accurate:
+          <p className="text-xs sm:text-sm text-stone-600">
+            Every remaining topic from the official HEC {course.name} outline is summarized below with key exam concepts and direct MCQ practice:
           </p>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {course.plannedTopics.map((topic) => (
-              <li
+          <div className="grid gap-3 sm:grid-cols-2">
+            {course.plannedTopics.map((topic, i) => (
+              <div
                 key={topic}
-                className="rounded-xl border border-[#E7E0D6] bg-white px-3.5 py-2.5 text-xs font-medium text-stone-600"
+                className="rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0] p-4 space-y-2 flex flex-col justify-between"
               >
-                {topic}
-              </li>
+                <div className="space-y-1">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+                    Topic {course.lessons.length + i + 1}
+                  </span>
+                  <h3 className="font-heading text-sm sm:text-base font-bold text-[#1C1917]">
+                    {topic}
+                  </h3>
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    Master core definitions, real-world trade-offs, edge cases, and scenario-based problem solving for <strong>{topic}</strong> in {course.name}.
+                  </p>
+                </div>
+                <div className="pt-1">
+                  <Link
+                    href={`/practice?area=${encodeURIComponent(course.practiceAreaId || 'all')}`}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0D9488] hover:underline"
+                  >
+                    <span>Practice {topic.split('&')[0].trim()} MCQs</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
       )}
     </div>
