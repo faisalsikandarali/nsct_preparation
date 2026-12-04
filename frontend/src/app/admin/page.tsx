@@ -36,6 +36,7 @@ import { HomePosterManager } from '@/components/admin/HomePosterManager';
 import { BlogManager } from '@/components/admin/BlogManager';
 import { PrivacyPolicyManager } from '@/components/admin/PrivacyPolicyManager';
 import { PromptWritingManager } from '@/components/admin/PromptWritingManager';
+import { EmailCenterManager } from '@/components/admin/EmailCenterManager';
 import {
   ApiError,
   adminDeleteContact,
@@ -57,6 +58,7 @@ type AdminSectionId =
   | 'rankings'
   | 'ads'
   | 'poster'
+  | 'emails'
   | 'privacy'
   | 'contacts';
 
@@ -95,6 +97,7 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
     items: [
       { id: 'poster', label: 'Home Poster', icon: ImageIcon },
       { id: 'ads', label: 'Ads Manager', icon: Megaphone },
+      { id: 'emails', label: 'Email Center', icon: Mail },
       { id: 'privacy', label: 'Privacy Policy', icon: ShieldAlert },
       { id: 'contacts', label: 'Contact Inbox', icon: Mail },
     ],
@@ -829,6 +832,8 @@ export default function AdminDashboardPage() {
           {data && activeSection === 'poster' && <HomePosterManager />}
 
           {data && activeSection === 'prompt-writing' && <PromptWritingManager />}
+
+          {data && activeSection === 'emails' && <EmailCenterManager />}
 
           {data && activeSection === 'ads' && (
             <AdsManager ads={data.ads} onRefresh={loadOverview} />

@@ -512,6 +512,37 @@ export interface AdminPartBSubmission {
   weaknesses: string[];
 }
 
+export type EmailLogCategory =
+  | 'prompt-scenario'
+  | 'study-reminder'
+  | 'inactivity-reminder'
+  | 'otp';
+
+export interface EmailLogEntry {
+  id: string;
+  category: EmailLogCategory;
+  recipient: string;
+  recipientCount: number;
+  subject: string;
+  status: 'sent' | 'failed';
+  error?: string;
+  sentAt: string;
+}
+
+export interface EmailLogsResponse {
+  smtpConfigured: boolean;
+  stats: {
+    total: number;
+    sent: number;
+    failed: number;
+    promptScenario: number;
+    studyReminder: number;
+    inactivityReminder: number;
+    otp: number;
+  };
+  logs: EmailLogEntry[];
+}
+
 export interface StudyPlannerTask {
   id: string;
   title: string;

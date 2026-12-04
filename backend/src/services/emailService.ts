@@ -1,5 +1,62 @@
+import crypto from 'crypto';
 import dns from 'dns/promises';
 import nodemailer from 'nodemailer';
+import { getSitePageBySlug, upsertSitePage } from '../repositories/nsctRepository';
+
+export type EmailLogCategory =
+  | 'prompt-scenario'
+  | 'study-reminder'
+  | 'inactivity-reminder'
+  | 'otp';
+
+export interface EmailLogEntry {
+  id: string;
+  category: EmailLogCategory;
+  recipient: string;
+  recipientCount: number;
+  subject: string;
+  status: 'sent' | 'failed';
+  error?: string;
+  sentAt: string;
+}
+
+const EMAIL_LOGS_SLUG = 'email-logs';
+
+export async function listEmailLogs(): Promise<EmailLogEntry[]> {
+  const page = await getSitePageBySlug(EMAIL_LOGS_SLUG);
+  if (!page) return [];
+  try {
+    const raw = page.sections?.[0]?.body;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as EmailLogEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function recordEmailLog(
+  entry: Omit<EmailLogEntry, 'id' | 'sentAt'>
+): Promise<void> {
+  try {
+    const existing = await listEmailLogs();
+    const nextEntry: EmailLogEntry = {
+      id: `em-${crypto.randomUUID().slice(0, 8)}`,
+      ...entry,
+      sentAt: new Date().toISOString(),
+    };
+    const updated = [nextEntry, ...existing].slice(0, 250);
+    await upsertSitePage({
+      slug: EMAIL_LOGS_SLUG,
+      title: 'System Email Activity Logs',
+      subtitle: `${updated.length} recent email events`,
+      sections: [{ heading: 'logs', body: JSON.stringify(updated) }],
+      updatedAt: nextEntry.sentAt,
+    });
+  } catch {
+    // Never fail an email operation if logging fails
+  }
+}
 
 const TYPO_DOMAIN_SUGGESTIONS: Record<string, string> = {
   'gamil.com': 'gmail.com',
@@ -127,29 +184,49 @@ export async function sendOtpEmail({
   });
 
   const safeName = name.replace(/[<>]/g, '').trim() || 'Student';
+  const subject = `${otp} is your NSCT Preparation verification code`;
 
-  await transporter.sendMail({
-    from: fromAddress,
-    to,
-    subject: `${otp} is your NSCT Preparation verification code`,
-    text: `Assalam-o-Alaikum ${safeName},\n\nYour 6-digit verification code for NSCT Preparation (nsctpreparation.com) is:\n\n${otp}\n\nThis code will expire in 2 minutes. If you did not request this, please ignore this email.\n\n— NSCT Preparation Team`,
-    html: `
-      <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 520px; margin: 0 auto; background: #FAF6F0; padding: 28px; border-radius: 16px; border: 1px solid #E7E0D6;">
-        <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #EA580C;">NSCT Preparation · Email Verification</p>
-        <h1 style="margin: 0 0 12px; font-size: 22px; color: #1C1917;">Verify your email address</h1>
-        <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #57534E;">
-          Assalam-o-Alaikum <strong>${safeName}</strong>,<br/>
-          Use the 6-digit OTP code below to verify your account on <strong>nsctpreparation.com</strong>:
-        </p>
-        <div style="background: #1C1917; color: #FFFFFF; font-family: monospace; font-size: 30px; font-weight: 700; letter-spacing: 8px; text-align: center; padding: 16px; border-radius: 12px; margin-bottom: 20px;">
-          ${otp}
+  try {
+    await transporter.sendMail({
+      from: fromAddress,
+      to,
+      subject,
+      text: `Assalam-o-Alaikum ${safeName},\n\nYour 6-digit verification code for NSCT Preparation (nsctpreparation.com) is:\n\n${otp}\n\nThis code will expire in 2 minutes. If you did not request this, please ignore this email.\n\n— NSCT Preparation Team`,
+      html: `
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 520px; margin: 0 auto; background: #FAF6F0; padding: 28px; border-radius: 16px; border: 1px solid #E7E0D6;">
+          <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #EA580C;">NSCT Preparation · Email Verification</p>
+          <h1 style="margin: 0 0 12px; font-size: 22px; color: #1C1917;">Verify your email address</h1>
+          <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #57534E;">
+            Assalam-o-Alaikum <strong>${safeName}</strong>,<br/>
+            Use the 6-digit OTP code below to verify your account on <strong>nsctpreparation.com</strong>:
+          </p>
+          <div style="background: #1C1917; color: #FFFFFF; font-family: monospace; font-size: 30px; font-weight: 700; letter-spacing: 8px; text-align: center; padding: 16px; border-radius: 12px; margin-bottom: 20px;">
+            ${otp}
+          </div>
+          <p style="margin: 0; font-size: 12px; color: #57534E;">
+            This code expires in <strong>2 minutes</strong>. Never share this code with anyone.
+          </p>
         </div>
-        <p style="margin: 0; font-size: 12px; color: #57534E;">
-          This code expires in <strong>2 minutes</strong>. Never share this code with anyone.
-        </p>
-      </div>
-    `,
-  });
+      `,
+    });
+    await recordEmailLog({
+      category: 'otp',
+      recipient: to,
+      recipientCount: 1,
+      subject,
+      status: 'sent',
+    });
+  } catch (err) {
+    await recordEmailLog({
+      category: 'otp',
+      recipient: to,
+      recipientCount: 1,
+      subject,
+      status: 'failed',
+      error: err instanceof Error ? err.message : 'SMTP error',
+    });
+    throw err;
+  }
 }
 
 export async function sendNewPromptScenarioEmail({
@@ -295,5 +372,149 @@ export async function sendNewPromptScenarioEmail({
     }
   }
 
+  await recordEmailLog({
+    category: 'prompt-scenario',
+    recipient: `${uniqueEmails.length} student(s)`,
+    recipientCount: sent > 0 ? sent : uniqueEmails.length,
+    subject,
+    status: sent > 0 ? 'sent' : 'failed',
+    ...(failed > 0 && sent === 0 ? { error: 'Batch SMTP delivery failed' } : {}),
+  });
+
   return { sent, failed };
+}
+
+export async function sendAutomatedStudyReminderEmail({
+  to,
+  name,
+  mode,
+  pendingTasksCount,
+  dailyGoalMinutes,
+}: {
+  to: string;
+  name: string;
+  mode: 'study-plan' | 'inactivity';
+  pendingTasksCount: number;
+  dailyGoalMinutes: number;
+}): Promise<void> {
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  if (!smtpUser || !smtpPass) {
+    throw new Error('SMTP_USER and SMTP_PASS are not configured.');
+  }
+
+  const host = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+  const port = Number(process.env.SMTP_PORT) || 587;
+  const secure = port === 465;
+  const fromAddress = process.env.SMTP_FROM?.trim() || `"NSCT Preparation" <${smtpUser}>`;
+  const siteUrl = (process.env.FRONTEND_URL?.trim() || 'https://nsctpreparation.com').replace(/\/+$/, '');
+  const targetUrl =
+    mode === 'study-plan'
+      ? `${siteUrl}/dashboard?tab=planner`
+      : `${siteUrl}/dashboard`;
+  const safeName = name.replace(/[<>]/g, '').trim() || 'Candidate';
+
+  const templates =
+    mode === 'study-plan'
+      ? [
+          {
+            subject: `Your NSCT 2027 Study Goal Needs You — ${pendingTasksCount} Task(s) Pending`,
+            badge: 'Study Plan · 3-Day Check-In',
+            heading: `Stay on track to clear HEC NSCT 2027, ${safeName}`,
+            body: `You set a ${dailyGoalMinutes}-minute daily study goal, and you currently have <strong>${pendingTasksCount} pending task(s)</strong> in your Study Planner. Just 25 minutes today will keep your momentum alive.`,
+            tip: 'Pro Tip: Complete 1 Computing Core lesson + 20 timed MCQs today to boost your readiness score.',
+            cta: 'Complete Today’s Study Goal →',
+          },
+          {
+            subject: `Don't Break Your NSCT Prep Momentum (${pendingTasksCount} Goal Tasks Left)`,
+            badge: 'Goal Reminder · HEC NSCT 2027',
+            heading: `Small daily sessions beat last-minute cramming`,
+            body: `Assalam-o-Alaikum <strong>${safeName}</strong>, your Study Planner has <strong>${pendingTasksCount} unfinished goal(s)</strong>. Candidates who practice consistently across all 10 Core courses score significantly higher in Part A & Part B.`,
+            tip: 'Focus on your weakest Computing Core topic first, then run a 20-MCQ drill.',
+            cta: 'Open My Study Planner →',
+          },
+        ]
+      : [
+          {
+            subject: `We Miss Your Progress on NSCT Preparation — Quick 15-Min Practice?`,
+            badge: 'Weekly Study Check-In',
+            heading: `Ready to jump back into HEC NSCT 2027 prep, ${safeName}?`,
+            body: `It has been a few days since your last session on <strong>nsctpreparation.com</strong>. Remember: HEC NSCT 2027 is mandatory for 7th & 8th semester BS computing students — consistent practice now guarantees confidence on exam day.`,
+            tip: 'Try today’s Part B Prompt Writing challenge or a 20-MCQ Computing Core sprint.',
+            cta: 'Resume My NSCT Prep →',
+          },
+          {
+            subject: `Keep Your HEC NSCT 2027 Readiness Sharp — New Practice Waiting`,
+            badge: 'Readiness Reminder',
+            heading: `15 minutes today keeps you ahead of 100,000+ candidates`,
+            body: `Assalam-o-Alaikum <strong>${safeName}</strong>, haven’t seen you in the Dashboard recently! Log in today to test your speed in Part A CBT Mock Exams and sharpen your C1–C5 Prompt Writing skills.`,
+            tip: 'Even 1 short mock session this week keeps your concepts fresh.',
+            cta: 'Go to Student Dashboard →',
+          },
+        ];
+
+  const picked = templates[Math.floor(Math.random() * templates.length)];
+  const category: EmailLogCategory =
+    mode === 'study-plan' ? 'study-reminder' : 'inactivity-reminder';
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: { user: smtpUser, pass: smtpPass },
+  });
+
+  const htmlBody = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 580px; margin: 0 auto; background: #FAF6F0; padding: 28px; border-radius: 18px; border: 1px solid #E7E0D6; color: #1C1917;">
+      <p style="margin: 0 0 10px;">
+        <span style="display: inline-block; background: #FFEDD5; color: #9A3412; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px;">
+          ${picked.badge}
+        </span>
+      </p>
+      <h1 style="margin: 0 0 12px; font-size: 21px; line-height: 1.3; color: #1C1917;">
+        ${picked.heading}
+      </h1>
+      <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #44403C;">
+        ${picked.body}
+      </p>
+      <div style="background: #FFFFFF; border: 1px solid #E7E0D6; border-left: 4px solid #0D9488; border-radius: 12px; padding: 14px 16px; margin-bottom: 22px; font-size: 13px; color: #115E59;">
+        ${picked.tip}
+      </div>
+      <div style="text-align: center; margin: 20px 0;">
+        <a href="${targetUrl}" style="display: inline-block; background: #EA580C; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px; padding: 13px 26px; border-radius: 999px;">
+          ${picked.cta}
+        </a>
+      </div>
+      <p style="margin: 0; font-size: 11px; color: #78716C; text-align: center;">
+        NSCT Preparation · Structured Prep for HEC NSCT 2027 (${siteUrl})
+      </p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: fromAddress,
+      to,
+      subject: picked.subject,
+      text: `${picked.heading}\n\n${picked.tip}\n\nOpen: ${targetUrl}`,
+      html: htmlBody,
+    });
+    await recordEmailLog({
+      category,
+      recipient: to,
+      recipientCount: 1,
+      subject: picked.subject,
+      status: 'sent',
+    });
+  } catch (err) {
+    await recordEmailLog({
+      category,
+      recipient: to,
+      recipientCount: 1,
+      subject: picked.subject,
+      status: 'failed',
+      error: err instanceof Error ? err.message : 'SMTP error',
+    });
+    throw err;
+  }
 }

@@ -13,6 +13,7 @@ import {
   BlogPost,
   DashboardData,
   Difficulty,
+  EmailLogsResponse,
   MCQItem,
   MockAttemptResult,
   MockExamActiveAttempt,
@@ -949,5 +950,24 @@ export async function adminDeletePartBSubmission(
 ): Promise<{ ok: boolean; id: string }> {
   return requestJson(`/v1/admin/part-b/submissions/${encodeURIComponent(id)}`, {
     method: 'DELETE',
+  });
+}
+
+export async function fetchAdminEmailLogs(): Promise<EmailLogsResponse> {
+  return requestJson('/v1/admin/emails/logs');
+}
+
+export async function adminRunStudyReminders(): Promise<{
+  ok: boolean;
+  smtpConfigured: boolean;
+  evaluated: number;
+  sent: number;
+  skippedActive: number;
+  skippedWeeklyCap: number;
+  failed: number;
+  note?: string;
+}> {
+  return requestJson('/v1/admin/emails/run-reminders', {
+    method: 'POST',
   });
 }

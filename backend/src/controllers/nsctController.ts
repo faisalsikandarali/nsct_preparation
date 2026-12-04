@@ -71,9 +71,11 @@ import {
 } from '../repositories/nsctRepository';
 import {
   isSmtpConfigured,
+  listEmailLogs,
   sendOtpEmail,
   validateEmailForOtp,
 } from '../services/emailService';
+import { runStudyAndInactivityReminders } from '../services/studyReminderService';
 import {
   AUTH_COOKIE_NAME,
   getAuthCookieOptions,
@@ -2454,4 +2456,28 @@ export async function deleteAdminAdsterraAd(req: Request, res: Response): Promis
   };
   await saveAdsterraConfig(updatedConfig);
   res.json({ ok: true, id, config: updatedConfig });
+}
+
+export async function getAdminEmailLogs(_req: Request, res: Response): Promise<void> {
+  const logs = await listEmailLogs();
+  const stats = {
+    total: logs.length,
+    sent: logs.filter((l) => l.status === 'sent').length,
+    failed: logs.filter((l) => l.status === 'failed').length,
+    promptScenario: logs.filter((l) => l.category === 'prompt-scenario').length,
+    studyReminder: logs.filter((l) => l.category === 'study-reminder').length,
+    inactivityReminder: logs.filter((l) => l.category === 'inactivity-reminder').length,
+    otp: logs.filter((l) => l.category === 'otp').length,
+  };
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    smtpConfigured: isSmtpConfigured(),
+    stats,
+    logs,
+  });
+}
+
+export async function triggerAdminStudyReminders(_req: Request, res: Response): Promise<void> {
+  const result = await runStudyAndInactivityReminders();
+  res.json(result);
 }

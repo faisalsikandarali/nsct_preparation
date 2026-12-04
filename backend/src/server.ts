@@ -11,6 +11,7 @@ import {
   sanitizeRequestInputs,
 } from './middleware';
 import { getDbStatus, initDatabase } from './db/mysql';
+import { startStudyReminderScheduler } from './services/studyReminderService';
 
 export { initDatabase };
 
@@ -75,6 +76,7 @@ async function start() {
   const app = createApiApp();
   app.listen(PORT, () => {
     console.log(`nsctpreparation backend running on http://localhost:${PORT}`);
+    startStudyReminderScheduler();
   });
 }
 

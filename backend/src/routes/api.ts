@@ -18,6 +18,7 @@ import {
   deleteMcq,
   getActiveAds,
   getAdminAdsterraConfig,
+  getAdminEmailLogs,
   getAdminOverview,
   getDashboard,
   getDashboardAchievements,
@@ -44,6 +45,7 @@ import {
   submitAttempt,
   submitContact,
   toggleMyBookmark,
+  triggerAdminStudyReminders,
   updateAd,
   updateAdminAdsterraAd,
   updateAdminAdsterraGlobalToggle,
@@ -179,5 +181,7 @@ router.delete('/v1/admin/part-b/scenarios/:id', asyncHandler(authenticate), requ
 router.post('/v1/admin/part-b/scenarios/:id/notify', asyncHandler(authenticate), requireRole('admin'), asyncHandler(notifyStudentsPartBScenario));
 router.get('/v1/admin/part-b/submissions', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminPartBSubmissions));
 router.delete('/v1/admin/part-b/submissions/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAdminPartBSubmission));
+router.get('/v1/admin/emails/logs', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminEmailLogs));
+router.post('/v1/admin/emails/run-reminders', asyncHandler(authenticate), requireRole('admin'), asyncHandler(triggerAdminStudyReminders));
 
 export default router;
