@@ -8,6 +8,7 @@ import {
   AdsterraPlacement,
   AdTheme,
   AdminOverviewData,
+  AdminPartBSubmission,
   AttemptRecord,
   BlogPost,
   DashboardData,
@@ -20,6 +21,7 @@ import {
   PartBAttempt,
   PartBCriterion,
   PartBHistoryResponse,
+  PartBLeaderboardResponse,
   PartBScenario,
   PolicySection,
   StudyPlannerData,
@@ -929,5 +931,23 @@ export async function adminNotifyPartBScenario(
 ): Promise<{ ok: boolean; sent: number; failed: number }> {
   return requestJson(`/v1/admin/part-b/scenarios/${encodeURIComponent(id)}/notify`, {
     method: 'POST',
+  });
+}
+
+export async function fetchPartBLeaderboard(): Promise<PartBLeaderboardResponse> {
+  return requestJson('/v1/part-b/leaderboard');
+}
+
+export async function fetchAdminPartBSubmissions(): Promise<{
+  submissions: AdminPartBSubmission[];
+}> {
+  return requestJson('/v1/admin/part-b/submissions');
+}
+
+export async function adminDeletePartBSubmission(
+  id: string
+): Promise<{ ok: boolean; id: string }> {
+  return requestJson(`/v1/admin/part-b/submissions/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
   });
 }

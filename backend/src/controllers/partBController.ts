@@ -12,9 +12,11 @@ import {
 import { PartBAttemptRecord } from '../models/userStore';
 import {
   createPartBAttempt,
+  deletePartBAttemptById,
   finalizePartBAttempt,
   getPartBAttemptById,
   getSitePageBySlug,
+  listAllSubmittedPartBAttempts,
   listAllUsers,
   listPartBAttemptsByUser,
   updatePartBDraft,
@@ -31,33 +33,107 @@ import {
 
 const CUSTOM_SCENARIOS_SLUG = 'part-b-scenarios';
 
-async function loadCustomPartBScenarios(): Promise<PartBScenario[]> {
+interface ScenarioStoreDoc {
+  custom: PartBScenario[];
+  hiddenBuiltInIds: string[];
+}
+
+async function loadScenarioStore(): Promise<ScenarioStoreDoc> {
   const page = await getSitePageBySlug(CUSTOM_SCENARIOS_SLUG);
-  if (!page) return [];
+  if (!page) return { custom: [], hiddenBuiltInIds: [] };
   try {
     const raw = page.sections?.[0]?.body;
-    if (!raw) return [];
+    if (!raw) return { custom: [], hiddenBuiltInIds: [] };
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as PartBScenario[]) : [];
+    if (Array.isArray(parsed)) {
+      return { custom: parsed as PartBScenario[], hiddenBuiltInIds: [] };
+    }
+    if (parsed && typeof parsed === 'object') {
+      return {
+        custom: Array.isArray(parsed.custom) ? (parsed.custom as PartBScenario[]) : [],
+        hiddenBuiltInIds: Array.isArray(parsed.hiddenBuiltInIds)
+          ? (parsed.hiddenBuiltInIds as string[])
+          : [],
+      };
+    }
+    return { custom: [], hiddenBuiltInIds: [] };
   } catch {
-    return [];
+    return { custom: [], hiddenBuiltInIds: [] };
   }
 }
 
-async function saveCustomPartBScenarios(scenarios: PartBScenario[]): Promise<void> {
+async function saveScenarioStore(store: ScenarioStoreDoc): Promise<void> {
   const now = new Date().toISOString();
   await upsertSitePage({
     slug: CUSTOM_SCENARIOS_SLUG,
     title: 'Admin Prompt Engineering Scenarios',
-    subtitle: `${scenarios.length} custom scenarios`,
-    sections: [{ heading: 'scenarios', body: JSON.stringify(scenarios) }],
+    subtitle: `${store.custom.length} custom scenarios`,
+    sections: [{ heading: 'scenarios', body: JSON.stringify(store) }],
     updatedAt: now,
   });
 }
 
 async function getAllPartBScenarios(): Promise<PartBScenario[]> {
-  const custom = await loadCustomPartBScenarios();
-  return [...custom, ...PART_B_SCENARIOS];
+  const store = await loadScenarioStore();
+  const hidden = new Set(store.hiddenBuiltInIds);
+  const visibleBuiltIn = PART_B_SCENARIOS.filter((s) => !hidden.has(s.id));
+  return [...store.custom, ...visibleBuiltIn];
+}
+
+function toPktDateKey(iso: string): string {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return '';
+  const pkt = new Date(ms + 5 * 60 * 60 * 1000);
+  return pkt.toISOString().slice(0, 10);
+}
+
+function shiftDateKey(dateKey: string, deltaDays: number): string {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  return dt.toISOString().slice(0, 10);
+}
+
+export function computePromptStreak(attempts: PartBAttemptRecord[]): {
+  currentDays: number;
+  longestDays: number;
+  todayCompleted: boolean;
+} {
+  const daySet = new Set<string>();
+  for (const att of attempts) {
+    if (att.status !== 'submitted') continue;
+    const key = toPktDateKey(att.submittedAt || att.startedAt);
+    if (key) daySet.add(key);
+  }
+  if (daySet.size === 0) {
+    return { currentDays: 0, longestDays: 0, todayCompleted: false };
+  }
+
+  const todayKey = toPktDateKey(new Date().toISOString());
+  const yesterdayKey = shiftDateKey(todayKey, -1);
+  const todayCompleted = daySet.has(todayKey);
+
+  let currentDays = 0;
+  let cursor = todayCompleted ? todayKey : daySet.has(yesterdayKey) ? yesterdayKey : '';
+  while (cursor && daySet.has(cursor)) {
+    currentDays += 1;
+    cursor = shiftDateKey(cursor, -1);
+  }
+
+  const sortedDays = Array.from(daySet).sort();
+  let longestDays = 0;
+  let run = 0;
+  let prev = '';
+  for (const day of sortedDays) {
+    if (prev && shiftDateKey(prev, 1) === day) {
+      run += 1;
+    } else {
+      run = 1;
+    }
+    if (run > longestDays) longestDays = run;
+    prev = day;
+  }
+
+  return { currentDays, longestDays, todayCompleted };
 }
 
 async function findPartBScenarioAsync(id: string): Promise<PartBScenario | undefined> {
@@ -300,6 +376,22 @@ export async function getMyPartBAttempts(req: Request, res: Response): Promise<v
 
   const weakCriteria = criteriaAverages.filter((c) => c.avgPct < 60);
   const strongCriteria = criteriaAverages.filter((c) => c.avgPct >= 70);
+  const streak = computePromptStreak(submitted);
+
+  const allScenarios = await getAllPartBScenarios();
+  const latestScenario = allScenarios[0] ?? null;
+  const completedIds = new Set(submitted.map((a) => a.scenarioId));
+  const latestPromptNotification = latestScenario
+    ? {
+        scenarioId: latestScenario.id,
+        title: latestScenario.title,
+        theme: latestScenario.theme,
+        difficulty: latestScenario.difficulty,
+        isAdminCreated: Boolean(latestScenario.isAdminCreated),
+        createdAt: latestScenario.createdAt || null,
+        alreadyAttempted: completedIds.has(latestScenario.id),
+      }
+    : null;
 
   res.json({
     summary: {
@@ -313,7 +405,9 @@ export async function getMyPartBAttempts(req: Request, res: Response): Promise<v
           : null,
       strongCriteria,
       weakCriteria,
+      streak,
     },
+    latestPromptNotification,
     attempts: all,
   });
 }
@@ -420,8 +514,11 @@ export async function createAdminPartBScenario(req: Request, res: Response): Pro
     createdAt: new Date().toISOString(),
   };
 
-  const existing = await loadCustomPartBScenarios();
-  await saveCustomPartBScenarios([newScenario, ...existing]);
+  const store = await loadScenarioStore();
+  await saveScenarioStore({
+    ...store,
+    custom: [newScenario, ...store.custom],
+  });
 
   let emailResult: { attempted: boolean; sent: number; failed: number; note?: string } = {
     attempted: false,
@@ -461,15 +558,134 @@ export async function createAdminPartBScenario(req: Request, res: Response): Pro
 
 export async function deleteAdminPartBScenario(req: Request, res: Response): Promise<void> {
   const id = String(req.params.id || '').trim();
-  const existing = await loadCustomPartBScenarios();
-  const next = existing.filter((s) => s.id !== id);
-  if (next.length === existing.length) {
-    res.status(404).json({
-      error: 'Custom scenario not found (built-in scenarios cannot be deleted).',
-    });
+  const store = await loadScenarioStore();
+
+  const nextCustom = store.custom.filter((s) => s.id !== id);
+  if (nextCustom.length !== store.custom.length) {
+    await saveScenarioStore({ ...store, custom: nextCustom });
+    res.json({ ok: true, id });
     return;
   }
-  await saveCustomPartBScenarios(next);
+
+  const isBuiltIn = PART_B_SCENARIOS.some((s) => s.id === id);
+  if (isBuiltIn && !store.hiddenBuiltInIds.includes(id)) {
+    await saveScenarioStore({
+      ...store,
+      hiddenBuiltInIds: [...store.hiddenBuiltInIds, id],
+    });
+    res.json({ ok: true, id });
+    return;
+  }
+
+  res.status(404).json({ error: 'Scenario not found.' });
+}
+
+export async function getPartBLeaderboard(req: Request, res: Response): Promise<void> {
+  const [attempts, users] = await Promise.all([
+    listAllSubmittedPartBAttempts(),
+    listAllUsers(),
+  ]);
+
+  const userMap = new Map(users.map((u) => [u.id, u]));
+  const byUser = new Map<string, PartBAttemptRecord[]>();
+  for (const att of attempts) {
+    const arr = byUser.get(att.userId) ?? [];
+    arr.push(att);
+    byUser.set(att.userId, arr);
+  }
+
+  const rows = Array.from(byUser.entries())
+    .map(([userId, userAttempts]) => {
+      const user = userMap.get(userId);
+      const scores = userAttempts
+        .map((a) => a.estimatedScore)
+        .filter((s): s is number => typeof s === 'number');
+      const bestScore = scores.length > 0 ? Math.max(...scores) : 0;
+      const avgScore =
+        scores.length > 0
+          ? Math.round(scores.reduce((sum, s) => sum + s, 0) / scores.length)
+          : 0;
+      const streak = computePromptStreak(userAttempts);
+      const latestAt =
+        userAttempts[0]?.submittedAt || userAttempts[0]?.startedAt || new Date(0).toISOString();
+
+      return {
+        userId,
+        name: user?.name || 'NSCT Student',
+        university: user?.university || 'Pakistan',
+        semester: user?.semester || '',
+        bestScore,
+        avgScore,
+        totalSubmissions: userAttempts.length,
+        currentStreak: streak.currentDays,
+        longestStreak: streak.longestDays,
+        latestAt,
+      };
+    })
+    .sort((a, b) => {
+      if (b.bestScore !== a.bestScore) return b.bestScore - a.bestScore;
+      if (b.avgScore !== a.avgScore) return b.avgScore - a.avgScore;
+      if (b.currentStreak !== a.currentStreak) return b.currentStreak - a.currentStreak;
+      return b.totalSubmissions - a.totalSubmissions;
+    });
+
+  const ranked = rows.map((r, idx) => ({ rank: idx + 1, ...r }));
+  const myEntry = req.authUser
+    ? ranked.find((r) => r.userId === req.authUser!.id) ?? null
+    : null;
+
+  res.json({
+    totalCompetitors: ranked.length,
+    toppers: ranked.slice(0, 15),
+    myRank: myEntry?.rank ?? null,
+    myEntry,
+  });
+}
+
+export async function getAdminPartBSubmissions(_req: Request, res: Response): Promise<void> {
+  const [attempts, users] = await Promise.all([
+    listAllSubmittedPartBAttempts(),
+    listAllUsers(),
+  ]);
+  const userMap = new Map(users.map((u) => [u.id, u]));
+
+  const submissions = attempts
+    .map((att) => {
+      const u = userMap.get(att.userId);
+      return {
+        id: att.id,
+        userId: att.userId,
+        studentName: u?.name || 'Unknown Student',
+        studentEmail: u?.email || '',
+        university: u?.university || '',
+        scenarioId: att.scenarioId,
+        scenarioTitle: att.scenarioTitle,
+        theme: att.theme,
+        estimatedScore: att.estimatedScore ?? 0,
+        wordCount: att.wordCount,
+        timeTakenSeconds: att.timeTakenSeconds,
+        submittedAt: att.submittedAt || att.startedAt,
+        responseText: att.responseText,
+        strengths: att.feedback?.strengths ?? [],
+        weaknesses: att.feedback?.weaknesses ?? [],
+      };
+    })
+    .sort((a, b) => {
+      if (b.estimatedScore !== a.estimatedScore) return b.estimatedScore - a.estimatedScore;
+      return b.submittedAt.localeCompare(a.submittedAt);
+    });
+
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ submissions });
+}
+
+export async function deleteAdminPartBSubmission(req: Request, res: Response): Promise<void> {
+  const id = String(req.params.id || '').trim();
+  const deleted = await deletePartBAttemptById(id);
+  if (!deleted) {
+    res.status(404).json({ error: 'Submission not found.' });
+    return;
+  }
   res.json({ ok: true, id });
 }
 

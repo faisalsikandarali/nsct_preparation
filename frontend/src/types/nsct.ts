@@ -442,6 +442,22 @@ export interface PartBAttempt {
   feedback?: PartBAIFeedback;
 }
 
+export interface PartBStreak {
+  currentDays: number;
+  longestDays: number;
+  todayCompleted: boolean;
+}
+
+export interface PartBPromptNotification {
+  scenarioId: string;
+  title: string;
+  theme: string;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  isAdminCreated: boolean;
+  createdAt: string | null;
+  alreadyAttempted: boolean;
+}
+
 export interface PartBHistoryResponse {
   summary: {
     totalAttempts: number;
@@ -451,8 +467,49 @@ export interface PartBHistoryResponse {
     improvement: number | null;
     strongCriteria: { code: string; name: string; avgPct: number }[];
     weakCriteria: { code: string; name: string; avgPct: number }[];
+    streak?: PartBStreak;
   };
+  latestPromptNotification?: PartBPromptNotification | null;
   attempts: PartBAttempt[];
+}
+
+export interface PartBLeaderboardEntry {
+  rank: number;
+  userId: string;
+  name: string;
+  university: string;
+  semester: string;
+  bestScore: number;
+  avgScore: number;
+  totalSubmissions: number;
+  currentStreak: number;
+  longestStreak: number;
+  latestAt: string;
+}
+
+export interface PartBLeaderboardResponse {
+  totalCompetitors: number;
+  toppers: PartBLeaderboardEntry[];
+  myRank: number | null;
+  myEntry: PartBLeaderboardEntry | null;
+}
+
+export interface AdminPartBSubmission {
+  id: string;
+  userId: string;
+  studentName: string;
+  studentEmail: string;
+  university: string;
+  scenarioId: string;
+  scenarioTitle: string;
+  theme: string;
+  estimatedScore: number;
+  wordCount: number;
+  timeTakenSeconds: number;
+  submittedAt: string;
+  responseText: string;
+  strengths: string[];
+  weaknesses: string[];
 }
 
 export interface StudyPlannerTask {

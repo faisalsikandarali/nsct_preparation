@@ -1,10 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
   ArrowRight,
+  Bell,
   BookOpen,
   ClipboardCheck,
   Flame,
@@ -14,7 +15,9 @@ import {
   Sparkles,
   Target,
   TrendingUp,
+  Trophy,
 } from 'lucide-react';
+import { fetchPartBLeaderboard } from '@/lib/api-client';
 import { LEARNING_COURSES } from '@/lib/learn-curriculum';
 import { BS_PROGRAMMES_2027 } from '@/lib/nsct-2027-data';
 import { LearnProgressState, makeLessonKey } from '@/lib/learn-progress';
@@ -23,6 +26,7 @@ import {
   MockExamActiveAttempt,
   MockHistoryResponse,
   PartBHistoryResponse,
+  PartBLeaderboardResponse,
   UserProfile,
 } from '@/types/nsct';
 import { DashboardTab } from './DashboardShell';
@@ -140,9 +144,42 @@ export function OverviewView({
   ];
 
   const profileCompletion = computeProfileCompletion(user);
+  const promptNotif = partBHistory?.latestPromptNotification;
 
   return (
     <div className="space-y-6">
+      {promptNotif && !promptNotif.alreadyAttempted && (
+        <section className="rounded-[18px] border border-teal-200 bg-[#CCFBF1]/50 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0D9488] text-white">
+              <Bell className="h-4 w-4" />
+            </span>
+            <div className="space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-[#0D9488] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+                  New Prompt Today
+                </span>
+                <span className="text-[11px] font-semibold text-[#115E59]">
+                  {promptNotif.theme} · {promptNotif.difficulty}
+                </span>
+              </div>
+              <p className="font-heading text-sm sm:text-base font-bold text-[#1C1917]">
+                {promptNotif.title}
+              </p>
+              <p className="text-xs text-stone-600">
+                Write today&apos;s prompt to build your daily streak, get your C1–C5 score, and unlock the 100% Reference Solution.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/prompt-practice"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#C2410C] transition-colors shrink-0"
+          >
+            <span>Write Today&apos;s Prompt →</span>
+          </Link>
+        </section>
+      )}
+
       {!profileCompletion.isComplete && (
         <section className="rounded-[18px] border border-[#EA580C]/40 bg-[#FFEDD5]/60 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1 flex-1">
@@ -726,8 +763,46 @@ export function PartBView({
 }: {
   partBHistory: PartBHistoryResponse | null;
 }) {
+  const [leaderboard, setLeaderboard] = useState<PartBLeaderboardResponse | null>(null);
+
+  useEffect(() => {
+    fetchPartBLeaderboard()
+      .then((res) => setLeaderboard(res))
+      .catch(() => {});
+  }, []);
+
+  const streak = partBHistory?.summary.streak;
+  const promptNotif = partBHistory?.latestPromptNotification;
+
   return (
     <div className="space-y-6">
+      {promptNotif && !promptNotif.alreadyAttempted && (
+        <section className="rounded-[18px] border border-teal-200 bg-[#CCFBF1]/50 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0D9488] text-white">
+              <Bell className="h-4 w-4" />
+            </span>
+            <div className="space-y-0.5">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0D9488]">
+                New Daily Prompt Notification
+              </p>
+              <p className="font-heading text-sm sm:text-base font-bold text-[#1C1917]">
+                {promptNotif.title}
+              </p>
+              <p className="text-xs text-stone-600">
+                Complete this prompt today to extend your streak and compare with the 100% Reference Solution.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/prompt-practice"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#C2410C] shrink-0"
+          >
+            <span>Attempt Now →</span>
+          </Link>
+        </section>
+      )}
+
       <section className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -753,28 +828,35 @@ export function PartBView({
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {[
-          { label: 'Submitted Prompts', val: String(partBHistory?.summary.totalAttempts ?? 0) },
-          { label: 'Drafts', val: String(partBHistory?.summary.draftCount ?? 0) },
           {
-            label: 'Best Practice Est.',
+            label: 'Daily Streak',
+            val: `${streak?.currentDays ?? 0}d`,
+            sub: `Best: ${streak?.longestDays ?? 0}d · ${streak?.todayCompleted ? 'Today Done ✓' : 'Write Today!'}`,
+          },
+          {
+            label: 'Submitted Prompts',
+            val: String(partBHistory?.summary.totalAttempts ?? 0),
+            sub: `${partBHistory?.summary.draftCount ?? 0} saved drafts`,
+          },
+          {
+            label: 'Best Score',
             val:
               partBHistory?.summary.bestEstimatedScore !== null &&
               partBHistory?.summary.bestEstimatedScore !== undefined
                 ? `${partBHistory.summary.bestEstimatedScore}/100`
                 : '—',
+            sub: 'Highest C1–C5 mark',
           },
           {
-            label: 'Latest Practice Est.',
-            val:
-              partBHistory?.summary.latestEstimatedScore !== null &&
-              partBHistory?.summary.latestEstimatedScore !== undefined
-                ? `${partBHistory.summary.latestEstimatedScore}/100`
-                : '—',
+            label: 'Prompt Rank',
+            val: leaderboard?.myRank ? `#${leaderboard.myRank}` : '—',
+            sub: leaderboard ? `of ${leaderboard.totalCompetitors} writers` : 'Submit to rank',
           },
         ].map((s) => (
           <div key={s.label} className="h-full flex flex-col justify-between rounded-[18px] border border-[#E7E0D6] bg-white p-5 shadow-sm space-y-1.5">
             <p className="text-xs font-bold uppercase tracking-wider text-stone-500">{s.label}</p>
             <p className="font-mono text-2xl sm:text-3xl font-bold text-[#1C1917]">{s.val}</p>
+            <p className="text-[11px] font-semibold text-stone-500">{s.sub}</p>
           </div>
         ))}
       </div>
@@ -845,6 +927,61 @@ export function PartBView({
               </table>
             </div>
           </>
+        )}
+      </div>
+
+      {/* Prompt Engineering Leaderboard */}
+      <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-heading text-lg font-bold text-[#1C1917] flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-[#EA580C]" />
+            <span>Prompt Engineering Rankings (Top Writers)</span>
+          </h3>
+          {leaderboard?.myRank && (
+            <span className="rounded-full bg-[#FFEDD5] border border-orange-200 px-3 py-1 font-mono text-xs font-bold text-[#9A3412]">
+              Your Rank: #{leaderboard.myRank}
+            </span>
+          )}
+        </div>
+
+        {!leaderboard || leaderboard.toppers.length === 0 ? (
+          <p className="text-sm text-stone-500">
+            No ranked prompt submissions yet. Be the first to submit today&apos;s prompt!
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E7E0D6] text-xs uppercase tracking-wider text-stone-500">
+                  <th className="py-2.5 pr-4">Rank</th>
+                  <th className="py-2.5 pr-4">Student</th>
+                  <th className="py-2.5 pr-4">Best Score</th>
+                  <th className="py-2.5 pr-4">Avg Score</th>
+                  <th className="py-2.5 pr-4">Streak</th>
+                  <th className="py-2.5">Prompts</th>
+                </tr>
+              </thead>
+              <tbody>
+                {leaderboard.toppers.map((row) => (
+                  <tr key={row.userId} className="border-b border-[#E7E0D6]/50">
+                    <td className="py-3 pr-4 font-mono font-bold text-[#EA580C]">#{row.rank}</td>
+                    <td className="py-3 pr-4">
+                      <p className="font-semibold text-[#1C1917]">{row.name}</p>
+                      <p className="text-[11px] text-stone-500">{row.university}</p>
+                    </td>
+                    <td className="py-3 pr-4 font-mono font-bold text-[#0D9488]">
+                      {row.bestScore}/100
+                    </td>
+                    <td className="py-3 pr-4 font-mono text-stone-700">{row.avgScore}/100</td>
+                    <td className="py-3 pr-4 font-mono font-bold text-[#1C1917]">
+                      {row.currentStreak}d
+                    </td>
+                    <td className="py-3 font-mono text-stone-600">{row.totalSubmissions}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

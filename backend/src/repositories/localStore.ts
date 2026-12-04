@@ -654,6 +654,31 @@ export const localStore = {
     saveLocalDb();
     return target;
   },
+  listAllSubmittedPartBAttempts(): PartBAttemptRecord[] {
+    const byUser = loadLocalDb().partBAttemptsByUser ?? {};
+    const all: PartBAttemptRecord[] = [];
+    for (const list of Object.values(byUser)) {
+      for (const item of list) {
+        if (item.status === 'submitted') all.push(item);
+      }
+    }
+    return all.sort((a, b) =>
+      (b.submittedAt || b.startedAt).localeCompare(a.submittedAt || a.startedAt)
+    );
+  },
+  deletePartBAttemptById(id: string): boolean {
+    const db = loadLocalDb();
+    const byUser = db.partBAttemptsByUser ?? {};
+    for (const [uid, list] of Object.entries(byUser)) {
+      const idx = list.findIndex((a) => a.id === id);
+      if (idx !== -1) {
+        byUser[uid] = list.filter((a) => a.id !== id);
+        saveLocalDb();
+        return true;
+      }
+    }
+    return false;
+  },
   getStudyPlanner(userId: string): StudyPlannerRecord {
     const existing = loadLocalDb().studyPlannerByUser?.[userId];
     if (existing) return existing;

@@ -1388,6 +1388,21 @@ export async function finalizePartBAttempt(
   return getPartBAttemptById(id);
 }
 
+export async function listAllSubmittedPartBAttempts(): Promise<PartBAttemptRecord[]> {
+  if (!useMysql()) return localStore.listAllSubmittedPartBAttempts();
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    `SELECT * FROM part_b_attempts WHERE status = 'submitted' ORDER BY submitted_at DESC LIMIT 500`
+  );
+  return rows.map(mapPartBRow);
+}
+
+export async function deletePartBAttemptById(id: string): Promise<boolean> {
+  if (!useMysql()) return localStore.deletePartBAttemptById(id);
+  const [result] = await getPool().execute('DELETE FROM part_b_attempts WHERE id = ?', [id]);
+  const info = result as { affectedRows?: number };
+  return (info.affectedRows ?? 0) > 0;
+}
+
 export async function getStudyPlannerByUserId(
   userId: string
 ): Promise<StudyPlannerRecord> {

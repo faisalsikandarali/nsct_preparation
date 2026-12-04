@@ -69,9 +69,12 @@ import {
 import {
   createAdminPartBScenario as createAdminPartBScenarioCtrl,
   deleteAdminPartBScenario as deleteAdminPartBScenarioCtrl,
+  deleteAdminPartBSubmission,
   getAdminPartBScenarios,
+  getAdminPartBSubmissions,
   getMyPartBAttempts,
   getPartBAttemptByIdController,
+  getPartBLeaderboard,
   listPartBScenarios,
   notifyStudentsPartBScenario,
   partBAiLimiter,
@@ -136,6 +139,7 @@ router.post('/v1/mock-exam/attempts/:id/submit', asyncHandler(authenticate), asy
 
 // NSCT 2027 Part B Prompt Writing Studio
 router.get('/v1/part-b/scenarios', asyncHandler(listPartBScenarios));
+router.get('/v1/part-b/leaderboard', asyncHandler(optionalAuthenticate), asyncHandler(getPartBLeaderboard));
 router.post('/v1/part-b/attempts/start', asyncHandler(authenticate), asyncHandler(startPartBAttempt));
 router.get('/v1/part-b/attempts', asyncHandler(authenticate), asyncHandler(getMyPartBAttempts));
 router.get('/v1/part-b/attempts/:id', asyncHandler(authenticate), asyncHandler(getPartBAttemptByIdController));
@@ -173,5 +177,7 @@ router.get('/v1/admin/part-b/scenarios', asyncHandler(authenticate), requireRole
 router.post('/v1/admin/part-b/scenarios', asyncHandler(authenticate), requireRole('admin'), asyncHandler(createAdminPartBScenarioCtrl));
 router.delete('/v1/admin/part-b/scenarios/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAdminPartBScenarioCtrl));
 router.post('/v1/admin/part-b/scenarios/:id/notify', asyncHandler(authenticate), requireRole('admin'), asyncHandler(notifyStudentsPartBScenario));
+router.get('/v1/admin/part-b/submissions', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminPartBSubmissions));
+router.delete('/v1/admin/part-b/submissions/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAdminPartBSubmission));
 
 export default router;

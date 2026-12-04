@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   FileText,
+  Flame,
   Lock,
   PenTool,
   Play,
@@ -27,7 +28,7 @@ import {
 } from '@/lib/api-client';
 import { PART_B_BANDS_2027, PART_B_CRITERIA_2027 } from '@/lib/nsct-2027-data';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { PartBAttempt, PartBScenario } from '@/types/nsct';
+import { PartBAttempt, PartBScenario, PartBStreak } from '@/types/nsct';
 import { cn } from '@/lib/cn';
 
 type Stage = 'hub' | 'editor' | 'result';
@@ -76,6 +77,7 @@ function PromptPracticeWorkspace() {
 
   // Result state
   const [resultAttempt, setResultAttempt] = useState<PartBAttempt | null>(null);
+  const [streak, setStreak] = useState<PartBStreak | null>(null);
 
   // Load scenarios & AI status
   useEffect(() => {
@@ -124,7 +126,9 @@ function PromptPracticeWorkspace() {
 
     fetchMyPartBHistory()
       .then((res) => {
-        if (active) setHistory(res.attempts);
+        if (!active) return;
+        setHistory(res.attempts);
+        if (res.summary?.streak) setStreak(res.summary.streak);
       })
       .catch(() => {});
 
@@ -257,7 +261,10 @@ function PromptPracticeWorkspace() {
       setActiveAttempt(null);
       setStage('result');
       fetchMyPartBHistory()
-        .then((h) => setHistory(h.attempts))
+        .then((h) => {
+          setHistory(h.attempts);
+          if (h.summary?.streak) setStreak(h.summary.streak);
+        })
         .catch(() => {});
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to submit response.');
@@ -281,6 +288,12 @@ function PromptPracticeWorkspace() {
             <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-teal-300">
               30 Minutes · 100 Marks · C1–C5 Rubric
             </span>
+            {streak && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-orange-400/40 px-3 py-1 font-mono text-xs font-bold text-orange-300">
+                <Flame className="h-3.5 w-3.5 text-[#EA580C]" />
+                {streak.currentDays}d Streak {streak.todayCompleted ? '· Today Done ✓' : '· Write Today'}
+              </span>
+            )}
           </div>
           <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight leading-[1.1]">
             Part B Prompt Writing Practice Studio
