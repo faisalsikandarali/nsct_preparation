@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { fetchPartBLeaderboard } from '@/lib/api-client';
 import { MockTestCbtWorkspace } from './MockTestCbtWorkspace';
+import { PromptPracticeWorkspace } from './PromptPracticeWorkspace';
 import { LEARNING_COURSES } from '@/lib/learn-curriculum';
 import { BS_PROGRAMMES_2027 } from '@/lib/nsct-2027-data';
 import { LearnProgressState, makeLessonKey } from '@/lib/learn-progress';
@@ -173,7 +174,7 @@ export function OverviewView({
             </div>
           </div>
           <Link
-            href="/prompt-practice"
+            href="/dashboard?tab=part-b"
             className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#C2410C] transition-colors shrink-0"
           >
             <span>Write Today&apos;s Prompt →</span>
@@ -773,12 +774,17 @@ export function PartBView({
   partBHistory: PartBHistoryResponse | null;
 }) {
   const [leaderboard, setLeaderboard] = useState<PartBLeaderboardResponse | null>(null);
+  const [showStudio, setShowStudio] = useState(false);
 
   useEffect(() => {
     fetchPartBLeaderboard()
       .then((res) => setLeaderboard(res))
       .catch(() => {});
   }, []);
+
+  if (showStudio) {
+    return <PromptPracticeWorkspace embedded onExit={() => setShowStudio(false)} />;
+  }
 
   const streak = partBHistory?.summary.streak;
   const promptNotif = partBHistory?.latestPromptNotification;
@@ -803,12 +809,13 @@ export function PartBView({
               </p>
             </div>
           </div>
-          <Link
-            href="/prompt-practice"
+          <button
+            type="button"
+            onClick={() => setShowStudio(true)}
             className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#C2410C] shrink-0"
           >
             <span>Attempt Now →</span>
-          </Link>
+          </button>
         </section>
       )}
 
@@ -826,13 +833,14 @@ export function PartBView({
             Write prompts for daily engineering scenarios and get instant C1–C5 scoring, exact mistake detection, and the 100% Reference Solution right after submitting.
           </p>
         </div>
-        <Link
-          href="/prompt-practice"
+        <button
+          type="button"
+          onClick={() => setShowStudio(true)}
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-5 py-3 text-xs font-bold text-white hover:bg-[#C2410C] shrink-0"
         >
           <span>Start Prompt Writing</span>
           <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+        </button>
       </section>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
