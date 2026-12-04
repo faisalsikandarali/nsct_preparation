@@ -499,7 +499,7 @@ export function PromptPracticeWorkspace({
   if (stage === 'editor' && activeAttempt) {
     const isLowTime = secondsRemaining <= 300;
     return (
-      <div className="mx-auto max-w-6xl px-4 sm:px-8 py-6 sm:py-8 space-y-6">
+      <div className={embedded ? 'space-y-5' : 'mx-auto max-w-6xl px-4 sm:px-8 py-6 sm:py-8 space-y-6'}>
         <header className="sticky top-2 z-20 rounded-[18px] border border-[#E7E0D6] bg-white/95 backdrop-blur px-4 sm:px-6 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
@@ -683,7 +683,7 @@ export function PromptPracticeWorkspace({
   if (stage === 'result' && resultAttempt) {
     const fb = resultAttempt.feedback;
     return (
-      <div className="mx-auto max-w-4xl px-4 sm:px-8 py-8 sm:py-12 space-y-8">
+      <div className={embedded ? 'space-y-6' : 'mx-auto max-w-4xl px-4 sm:px-8 py-8 sm:py-12 space-y-8'}>
         <div className="rounded-xl border border-orange-200 bg-[#FFEDD5]/60 px-4 py-3 text-xs sm:text-sm font-medium text-[#9A3412] flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 shrink-0" />
           <span>
