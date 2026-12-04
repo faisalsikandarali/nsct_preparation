@@ -172,7 +172,7 @@ export const SUBJECT_AREAS: SubjectArea[] = [
       'Mutexes, Semaphores & Condition Variables',
       'Classic Synchronization Problems',
       'Deadlock Conditions (Coffman) & Avoidance',
-      'Bankerâ€™s Algorithm Basics',
+      'Banker’s Algorithm Basics',
       'Paging, Page Tables & TLB',
       'Page Replacement (FIFO, LRU, Optimal)',
       'Thrashing & Working Set Model',
@@ -269,7 +269,7 @@ export const SUBJECT_AREAS: SubjectArea[] = [
       'Propositional logic, set theory, combinatorics, modular arithmetic, relations, and graph theory.',
     topics: [
       'Propositional Logic & Truth Tables',
-      'Logical Equivalences & De Morganâ€™s Laws',
+      'Logical Equivalences & De Morgan’s Laws',
       'Predicate Logic & Quantifiers',
       'Set Operations & Power Sets',
       'Relations: Reflexive, Symmetric, Transitive',

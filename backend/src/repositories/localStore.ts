@@ -115,14 +115,14 @@ function loadLocalDb(): LocalDatabase {
           };
           dirty = true;
         }
-        if (!cache.sitePages?.['mcq-bank-v3-upgrade']) {
+        if (!cache.sitePages?.['mcq-bank-v4-upgrade']) {
           const upgraded = upgradeMcqBankArray(cache.mcqs ?? []);
           cache.mcqs = upgraded.mcqs;
           cache.sitePages = {
             ...(cache.sitePages ?? {}),
-            'mcq-bank-v3-upgrade': {
-              slug: 'mcq-bank-v3-upgrade',
-              title: 'MCQ Bank v3 Upgrade Applied',
+            'mcq-bank-v4-upgrade': {
+              slug: 'mcq-bank-v4-upgrade',
+              title: 'MCQ Bank v4 Upgrade Applied',
               subtitle: `Trimmed ${upgraded.trimmedCount}, Inserted ${upgraded.insertedCount} Domain MCQs`,
               sections: [{ heading: 'status', body: 'completed' }],
               updatedAt: new Date().toISOString(),

@@ -704,7 +704,7 @@ export function MockTestCbtWorkspace({
                     Full NSCT Blueprint (75% Computing Core + 25% BS {selectedProgramme.code} Domain)
                   </option>
                   {availability?.programme?.courses?.some((c) => Boolean(c.id)) && (
-                    <optgroup label={`BS ${selectedProgramme.code} Domain Core (20 MCQs each)`}>
+                    <optgroup label={`BS ${selectedProgramme.code} Domain Core (60 MCQs each)`}>
                       {availability.programme.courses
                         .filter((c) => Boolean(c.id))
                         .map((c) => (

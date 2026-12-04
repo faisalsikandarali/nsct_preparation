@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   XCircle,
   RotateCcw,
+  ArrowLeft,
   ArrowRight,
   SlidersHorizontal,
   Trophy,
@@ -953,7 +954,7 @@ function PracticeWorkspace() {
                 onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
                 className="flex-1 sm:flex-none rounded-full border border-[#E7E0D6] px-4 sm:px-5 py-2.5 sm:py-2 text-sm font-semibold text-[#1C1917] disabled:opacity-40 text-center"
               >
-                Ã¢â€ Â Previous
+                <ArrowLeft className="h-4 w-4 inline-block mr-1.5 -mt-0.5" /><span>Previous</span>
               </button>
 
               {currentIdx < questions.length - 1 ? (

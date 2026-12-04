@@ -162,7 +162,76 @@ const DOMAIN_CORE_CONCEPTS: Record<string, Array<{ topic: string; fact: string; 
   ],
 };
 
-function build20DomainMcqs(courseId: string, courseName: string): Array<{
+const EASY_STEMS: string[] = [
+  'In %COURSE% (%TOPIC%), which statement accurately defines the core concept?',
+  'Which foundational principle correctly describes %TOPIC% in %COURSE%?',
+  'When studying %TOPIC% in %COURSE%, which statement is technically true?',
+  'In the HEC %COURSE% syllabus, what does %TOPIC% primarily establish?',
+  'Which option best summarizes the basic mechanism of %TOPIC% in %COURSE%?',
+  'Identify the accurate textbook definition of %TOPIC% in %COURSE%:',
+  'For an introductory %COURSE% review of %TOPIC%, which statement holds?',
+  'Which characteristic is directly associated with %TOPIC% in %COURSE%?',
+  'In %COURSE%, what is the primary purpose of %TOPIC%?',
+  'Which statement correctly introduces %TOPIC% within %COURSE%?',
+  'When learning %TOPIC% in %COURSE%, which fact should you rely on?',
+  'Select the valid foundational rule for %TOPIC% in %COURSE%:',
+  'In %COURSE%, which description matches the standard role of %TOPIC%?',
+  'Which property is a verified baseline fact of %TOPIC% in %COURSE%?',
+  'Regarding %TOPIC% in %COURSE%, which statement is factually correct?',
+  'What is a key takeaway about %TOPIC% in %COURSE%?',
+  'Which of the following correctly explains %TOPIC% for %COURSE%?',
+  'In standard %COURSE% terminology, how is %TOPIC% characterized?',
+  'Which option states an essential truth about %TOPIC% in %COURSE%?',
+  'For %COURSE% Part A preparation on %TOPIC%, which statement is correct?',
+];
+
+const MODERATE_STEMS: string[] = [
+  'When applying %TOPIC% in a %COURSE% system, which engineering choice is valid?',
+  'In %COURSE%, how does %TOPIC% behave under practical design constraints?',
+  'Which comparison or trade-off accurately reflects %TOPIC% in %COURSE%?',
+  'During %COURSE% implementation of %TOPIC%, which statement holds true?',
+  'Which scenario outcome aligns with %TOPIC% principles in %COURSE%?',
+  'When evaluating %TOPIC% alternatives in %COURSE%, which claim is accurate?',
+  'In %COURSE% design reviews, what is the correct implication of %TOPIC%?',
+  'Which operational rule governs %TOPIC% in real-world %COURSE% workloads?',
+  'How should an engineer reason about %TOPIC% when building %COURSE% modules?',
+  'Which practical distinction is accurate for %TOPIC% in %COURSE%?',
+  'In %COURSE%, what happens when %TOPIC% is properly configured?',
+  'Which statement correctly links %TOPIC% to system behavior in %COURSE%?',
+  'When troubleshooting %TOPIC% in %COURSE%, which technical fact applies?',
+  'Which intermediate-level statement best describes %TOPIC% in %COURSE%?',
+  'In %COURSE%, which approach is consistent with %TOPIC% theory?',
+  'Which design rule must be respected when using %TOPIC% in %COURSE%?',
+  'How does %TOPIC% affect correctness or efficiency in %COURSE%?',
+  'Which statement accurately contrasts %TOPIC% with invalid assumptions in %COURSE%?',
+  'When analyzing %TOPIC% workflows in %COURSE%, which conclusion is sound?',
+  'Which technical guarantee is associated with %TOPIC% in %COURSE%?',
+];
+
+const DIFFICULT_STEMS: string[] = [
+  'In an advanced %COURSE% architecture audit of %TOPIC%, which statement remains invariants-safe?',
+  'Under edge-case or scale stress in %COURSE%, what holds true for %TOPIC%?',
+  'Which rigorous theoretical or engineering claim about %TOPIC% in %COURSE% is accurate?',
+  'When diagnosing subtle failure modes in %TOPIC% (%COURSE%), which analysis is correct?',
+  'Which non-obvious constraint governs %TOPIC% in high-reliability %COURSE% systems?',
+  'In formal %COURSE% evaluation of %TOPIC%, which assertion is strictly defensible?',
+  'Which complex interaction involving %TOPIC% is correctly stated for %COURSE%?',
+  'When optimizing %TOPIC% at production scale in %COURSE%, which principle applies?',
+  'Which deep architectural property distinguishes %TOPIC% in %COURSE%?',
+  'In adversarial or boundary conditions of %TOPIC% (%COURSE%), which statement holds?',
+  'Which statement avoids common misconceptions about %TOPIC% in %COURSE%?',
+  'When proving correctness or bounds for %TOPIC% in %COURSE%, which fact is valid?',
+  'Which trade-off analysis for %TOPIC% in %COURSE% is technically exact?',
+  'Under strict %COURSE% specification of %TOPIC%, which invariant must hold?',
+  'Which high-difficulty %COURSE% assertion regarding %TOPIC% is true?',
+  'When integrating %TOPIC% across %COURSE% subsystems, which rule cannot be violated?',
+  'Which subtle behavior of %TOPIC% in %COURSE% is accurately described below?',
+  'In graduate-readiness %COURSE% testing of %TOPIC%, which answer is completely sound?',
+  'Which formal boundary condition applies to %TOPIC% within %COURSE%?',
+  'Evaluating %TOPIC% under strict performance and safety criteria in %COURSE%, which is true?',
+];
+
+function build60DomainMcqs(courseId: string, courseName: string): Array<{
   id: string;
   areaId: string;
   areaName: string;
@@ -198,47 +267,46 @@ function build20DomainMcqs(courseId: string, courseName: string): Array<{
     explanation: string;
   }> = [];
 
-  const diffs: Difficulty[] = ['Easy', 'Moderate', 'Difficult'];
   const labels: Array<'A' | 'B' | 'C' | 'D'> = ['A', 'B', 'C', 'D'];
+  const tiers: Array<{ diff: Difficulty; stems: string[]; offset: number }> = [
+    { diff: 'Easy', stems: EASY_STEMS, offset: 0 },
+    { diff: 'Moderate', stems: MODERATE_STEMS, offset: 1 },
+    { diff: 'Difficult', stems: DIFFICULT_STEMS, offset: 2 },
+  ];
 
-  for (let i = 0; i < 20; i++) {
-    const base = seeds[i % seeds.length];
-    const variant = Math.floor(i / seeds.length);
-    const diff = diffs[i % 3];
-    const correctIdx = (i + variant) % 4;
+  for (const tier of tiers) {
+    for (let j = 0; j < 20; j++) {
+      const base = seeds[(j + tier.offset) % seeds.length];
+      const stem = tier.stems[j];
+      const qText = stem
+        .replace(/%COURSE%/g, courseName)
+        .replace(/%TOPIC%/g, base.topic);
 
-    const stems = [
-      `In ${courseName} (${base.topic}), which statement accurately describes a core principle?`,
-      `When designing or analyzing ${base.topic} in ${courseName}, which option is technically correct?`,
-      `Which of the following best characterizes ${base.topic} in the HEC ${courseName} syllabus?`,
-      `During a ${courseName} review of ${base.topic}, which engineering statement holds true?`,
-      `Identify the accurate concept regarding ${base.topic} in ${courseName}:`,
-    ];
-    const qText = stems[variant % stems.length] + (variant >= 5 ? ` [Set ${variant + 1}]` : '');
-
-    const rawOpts = [base.wrong1, base.wrong2, base.wrong3];
-    const opts: [string, string, string, string] = ['', '', '', ''];
-    let wPtr = 0;
-    for (let k = 0; k < 4; k++) {
-      if (k === correctIdx) {
-        opts[k] = base.fact;
-      } else {
-        opts[k] = rawOpts[wPtr++];
+      const correctIdx = (j + tier.offset) % 4;
+      const rawOpts = [base.wrong1, base.wrong2, base.wrong3];
+      const opts: [string, string, string, string] = ['', '', '', ''];
+      let wPtr = 0;
+      for (let k = 0; k < 4; k++) {
+        if (k === correctIdx) {
+          opts[k] = base.fact;
+        } else {
+          opts[k] = rawOpts[wPtr++];
+        }
       }
-    }
 
-    items.push({
-      id: `mcq-dom-${courseId.slice(0, 8)}-${String(i + 1).padStart(2, '0')}-${crypto.randomUUID().slice(0, 4)}`,
-      areaId: courseId,
-      areaName: courseName,
-      courseId,
-      topic: base.topic,
-      difficulty: diff,
-      question: qText,
-      options: opts,
-      correctLabel: labels[correctIdx],
-      explanation: `${base.topic}: ${base.fact}.`,
-    });
+      items.push({
+        id: `mcq-dom-${courseId.slice(0, 8)}-${tier.diff[0].toLowerCase()}${String(j + 1).padStart(2, '0')}-${crypto.randomUUID().slice(0, 4)}`,
+        areaId: courseId,
+        areaName: courseName,
+        courseId,
+        topic: base.topic,
+        difficulty: tier.diff,
+        question: qText,
+        options: opts,
+        correctLabel: labels[correctIdx],
+        explanation: `${base.topic} (${tier.diff}): ${base.fact}.`,
+      });
+    }
   }
   return items;
 }
@@ -281,16 +349,25 @@ export function upgradeMcqBankArray(existingMcqs: MCQItem[]): {
   let insertedCount = 0;
   for (const prog of BS_PROGRAMMES_2027) {
     for (const dc of prog.courses) {
-      const existingForCourse = kept.filter(
+      const courseRows = kept.filter(
         (r) => r.courseId === dc.id || r.areaId === dc.id
-      ).length;
-      if (existingForCourse >= 20) continue;
+      );
+      const countByDiff: Record<Difficulty, number> = {
+        Easy: courseRows.filter((r) => r.difficulty === 'Easy').length,
+        Moderate: courseRows.filter((r) => r.difficulty === 'Moderate').length,
+        Difficult: courseRows.filter((r) => r.difficulty === 'Difficult').length,
+      };
+      if (countByDiff.Easy >= 20 && countByDiff.Moderate >= 20 && countByDiff.Difficult >= 20) {
+        continue;
+      }
 
-      const generated = build20DomainMcqs(dc.id, dc.name);
+      const generated = build60DomainMcqs(dc.id, dc.name);
       for (const m of generated) {
+        if (countByDiff[m.difficulty] >= 20) continue;
         const key = `${m.areaId}::${m.question.trim().toLowerCase()}`;
         if (existingKeys.has(key)) continue;
         existingKeys.add(key);
+        countByDiff[m.difficulty] += 1;
         kept.push({
           id: m.id,
           areaId: m.areaId,
@@ -317,7 +394,7 @@ export function upgradeMcqBankArray(existingMcqs: MCQItem[]): {
 }
 
 export async function applyOneTimeMcqBankUpgrade(pool: Pool): Promise<void> {
-  const MIGRATION_SLUG = 'mcq-bank-v3-upgrade';
+  const MIGRATION_SLUG = 'mcq-bank-v4-upgrade';
   const [existingFlag] = await pool.query<RowDataPacket[]>(
     'SELECT slug FROM site_pages WHERE slug = ? LIMIT 1',
     [MIGRATION_SLUG]
@@ -326,7 +403,7 @@ export async function applyOneTimeMcqBankUpgrade(pool: Pool): Promise<void> {
     return;
   }
 
-  console.log('[MySQL] Running one-time MCQ Bank v3 upgrade (Trim Core to 100/cat + Populate Domain Core)...');
+  console.log('[MySQL] Running one-time MCQ Bank v4 upgrade (Keep Core 100/cat + 20/difficulty per Domain Core course)...');
 
   // 1. Trim Computing Core categories to 100 MCQs each (1,000 total)
   const [allRows] = await pool.query<RowDataPacket[]>(
@@ -377,16 +454,25 @@ export async function applyOneTimeMcqBankUpgrade(pool: Pool): Promise<void> {
 
   for (const prog of BS_PROGRAMMES_2027) {
     for (const dc of prog.courses) {
-      const existingForCourse = allRows.filter(
+      const courseRows = allRows.filter(
         (r) => r.course_id === dc.id || r.area_id === dc.id
-      ).length;
-      if (existingForCourse >= 20) continue;
+      );
+      const countByDiff: Record<Difficulty, number> = {
+        Easy: courseRows.filter((r) => r.difficulty === 'Easy').length,
+        Moderate: courseRows.filter((r) => r.difficulty === 'Moderate').length,
+        Difficult: courseRows.filter((r) => r.difficulty === 'Difficult').length,
+      };
+      if (countByDiff.Easy >= 20 && countByDiff.Moderate >= 20 && countByDiff.Difficult >= 20) {
+        continue;
+      }
 
-      const mcqs = build20DomainMcqs(dc.id, dc.name);
+      const mcqs = build60DomainMcqs(dc.id, dc.name);
       for (const m of mcqs) {
+        if (countByDiff[m.difficulty] >= 20) continue;
         const key = `${m.areaId}::${m.question.trim().toLowerCase()}`;
         if (existingQuestions.has(key)) continue;
         existingQuestions.add(key);
+        countByDiff[m.difficulty] += 1;
 
         await pool.execute(
           `INSERT INTO mcqs (id, area_id, area_name, topic, difficulty, question, option_a, option_b, option_c, option_d, correct_label, explanation, course_id, topic_id, cognitive_level, graduate_attribute, created_at)
