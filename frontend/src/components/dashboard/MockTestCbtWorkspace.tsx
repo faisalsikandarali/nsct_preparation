@@ -995,7 +995,7 @@ export function MockTestCbtWorkspace({
     });
 
     return (
-      <div className="mx-auto max-w-5xl px-4 sm:px-8 py-8 sm:py-12 space-y-8">
+      <div className={embedded ? 'space-y-6' : 'mx-auto max-w-5xl px-4 sm:px-8 py-8 sm:py-12 space-y-8'}>
         <div className="rounded-xl border border-orange-200 bg-[#FFEDD5]/60 px-4 py-3 text-xs sm:text-sm font-medium text-[#9A3412] flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 shrink-0" />
           <span>{a.disclaimer}</span>
