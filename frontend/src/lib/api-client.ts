@@ -2,6 +2,10 @@ import {
   AchievementsResponse,
   AdItem,
   AdPlacement,
+  AdsterraAdUnit,
+  AdsterraConfig,
+  AdsterraFormat,
+  AdsterraPlacement,
   AdTheme,
   AdminOverviewData,
   AttemptRecord,
@@ -820,6 +824,67 @@ export async function adminDeleteHomePoster(): Promise<{
   poster: HomePosterConfig;
 }> {
   return requestJson('/v1/admin/poster', {
+    method: 'DELETE',
+  });
+}
+
+export async function fetchPublicAdsterraAds(
+  placement?: AdsterraPlacement
+): Promise<{ adsEnabled: boolean; ads: AdsterraAdUnit[] }> {
+  try {
+    const query = placement ? `?placement=${encodeURIComponent(placement)}` : '';
+    return await requestJson<{ adsEnabled: boolean; ads: AdsterraAdUnit[] }>(
+      `/v1/adsterra-ads${query}`
+    );
+  } catch {
+    return { adsEnabled: true, ads: [] };
+  }
+}
+
+export async function fetchAdminAdsterraConfig(): Promise<AdsterraConfig> {
+  return requestJson('/v1/admin/adsterra-ads');
+}
+
+export async function adminToggleGlobalAds(
+  adsEnabled: boolean
+): Promise<{ ok: boolean } & AdsterraConfig> {
+  return requestJson('/v1/admin/adsterra-ads/toggle', {
+    method: 'PUT',
+    body: JSON.stringify({ adsEnabled }),
+  });
+}
+
+export async function adminCreateAdsterraAd(payload: {
+  name: string;
+  placement: AdsterraPlacement;
+  format: AdsterraFormat;
+  scriptSrc: string;
+  adKey?: string;
+  width?: number;
+  height?: number;
+  containerId?: string;
+  isActive?: boolean;
+}): Promise<{ ok: boolean; ad: AdsterraAdUnit; config: AdsterraConfig }> {
+  return requestJson('/v1/admin/adsterra-ads', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminUpdateAdsterraAd(
+  id: string,
+  payload: Partial<AdsterraAdUnit>
+): Promise<{ ok: boolean; ad: AdsterraAdUnit; config: AdsterraConfig }> {
+  return requestJson(`/v1/admin/adsterra-ads/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminDeleteAdsterraAd(
+  id: string
+): Promise<{ ok: boolean; id: string; config: AdsterraConfig }> {
+  return requestJson(`/v1/admin/adsterra-ads/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
 }

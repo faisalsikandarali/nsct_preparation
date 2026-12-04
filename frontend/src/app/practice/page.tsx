@@ -15,14 +15,15 @@ import {
   Megaphone,
 } from 'lucide-react';
 import {
+  fetchPublicAdsterraAds,
   fetchQuestionSegment,
   fetchSyllabus,
   QuestionUserStats,
   submitAttempt,
 } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { SiteAdSlot } from '@/components/ads/SiteAdSlot';
-import { AdsterraIframeBanner } from '@/components/ads/AdsterraUnit';
+import { ADS_UPDATED_EVENT, SiteAdSlot } from '@/components/ads/SiteAdSlot';
+import { DynamicAdsterraSlot } from '@/components/ads/AdsterraUnit';
 import { SUBJECT_AREAS } from '@/lib/nsct-data';
 import { Difficulty, MCQItem, SubjectArea } from '@/types/nsct';
 import { cn } from '@/lib/cn';
@@ -90,6 +91,7 @@ function PracticeWorkspace() {
   const [isRepeatSession, setIsRepeatSession] = useState<boolean>(false);
   const [confirmFinishOpen, setConfirmFinishOpen] = useState<boolean>(false);
   const [interstitialAdOpen, setInterstitialAdOpen] = useState<boolean>(false);
+  const [hasInterstitialAd, setHasInterstitialAd] = useState<boolean>(false);
   const [adCountdown, setAdCountdown] = useState<number>(2);
   const [pendingNextAction, setPendingNextAction] = useState<(() => void) | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -318,7 +320,26 @@ function PracticeWorkspace() {
     handleFinishSession();
   };
 
+  useEffect(() => {
+    let active = true;
+    const checkAd = () => {
+      fetchPublicAdsterraAds('practice-interstitial').then((res) => {
+        if (active) setHasInterstitialAd(res.adsEnabled && res.ads.length > 0);
+      });
+    };
+    checkAd();
+    window.addEventListener(ADS_UPDATED_EVENT, checkAd);
+    return () => {
+      active = false;
+      window.removeEventListener(ADS_UPDATED_EVENT, checkAd);
+    };
+  }, []);
+
   const openInterstitialWithAction = (action: () => void) => {
+    if (!hasInterstitialAd) {
+      action();
+      return;
+    }
     setPendingNextAction(() => action);
     setAdCountdown(2);
     setInterstitialAdOpen(true);
@@ -497,6 +518,7 @@ function PracticeWorkspace() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-8 py-5 sm:py-12 space-y-5 sm:space-y-8">
       <SiteAdSlot placement="practice-inline" />
+      <DynamicAdsterraSlot placement="practice-inline" className="empty:hidden" />
 
       {/* Top Control Bar */}
       <div className="rounded-[20px] border border-[#E7E0D6] bg-white p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
@@ -1066,13 +1088,7 @@ function PracticeWorkspace() {
             </div>
 
             <div className="rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0] p-3 flex flex-col items-center justify-center gap-2">
-              <AdsterraIframeBanner
-                adKey="6db96b6855a89c3fa36181d4fed9c681"
-                width={300}
-                height={250}
-                scriptSrc="https://bauval.org/22/6db96b6855a89c3fa36181d4fed9c681"
-                title="Practice Sponsored Ad"
-              />
+              <DynamicAdsterraSlot placement="practice-interstitial" />
             </div>
 
             <button

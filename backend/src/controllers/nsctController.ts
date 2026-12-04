@@ -266,9 +266,16 @@ export async function getQuestions(req: Request, res: Response): Promise<void> {
 }
 
 export async function getActiveAds(req: Request, res: Response): Promise<void> {
+  const adConfig = await loadAdsterraConfig();
+  if (!adConfig.adsEnabled) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ads: [], adsEnabled: false });
+    return;
+  }
   const placement = typeof req.query.placement === 'string' ? req.query.placement.trim() : undefined;
   const ads = await listAds(true, placement || undefined);
-  res.json({ ads });
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ads, adsEnabled: true });
 }
 
 export async function submitAttempt(req: Request, res: Response): Promise<void> {
@@ -2154,4 +2161,297 @@ export async function deleteAdminHomePoster(_req: Request, res: Response): Promi
   });
 
   res.json({ ok: true, poster });
+}
+
+export type AdsterraPlacement =
+  | 'home-banner'
+  | 'practice-interstitial'
+  | 'footer-native'
+  | 'top-banner'
+  | 'practice-inline'
+  | 'global-head';
+
+export type AdsterraFormat = 'iframe-banner' | 'native-banner' | 'script-tag';
+
+export interface AdsterraAdUnit {
+  id: string;
+  name: string;
+  placement: AdsterraPlacement;
+  format: AdsterraFormat;
+  scriptSrc: string;
+  adKey?: string;
+  width?: number;
+  height?: number;
+  containerId?: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface AdsterraConfigDoc {
+  adsEnabled: boolean;
+  ads: AdsterraAdUnit[];
+  updatedAt: string;
+}
+
+const VALID_ADSTERRA_PLACEMENTS: AdsterraPlacement[] = [
+  'home-banner',
+  'practice-interstitial',
+  'footer-native',
+  'top-banner',
+  'practice-inline',
+  'global-head',
+];
+
+const VALID_ADSTERRA_FORMATS: AdsterraFormat[] = [
+  'iframe-banner',
+  'native-banner',
+  'script-tag',
+];
+
+const DEFAULT_ADSTERRA_CONFIG: AdsterraConfigDoc = {
+  adsEnabled: true,
+  ads: [
+    {
+      id: 'adst-home-banner',
+      name: 'Homepage Bottom Banner (320×50)',
+      placement: 'home-banner',
+      format: 'iframe-banner',
+      adKey: 'e06d933c44de0c1b7bf2bea126eae9cc',
+      width: 320,
+      height: 50,
+      scriptSrc: 'https://bauval.org/22/e06d933c44de0c1b7bf2bea126eae9cc',
+      isActive: true,
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'adst-practice-interstitial',
+      name: 'Practice 20-MCQ Interstitial (300×250)',
+      placement: 'practice-interstitial',
+      format: 'iframe-banner',
+      adKey: '6db96b6855a89c3fa36181d4fed9c681',
+      width: 300,
+      height: 250,
+      scriptSrc: 'https://bauval.org/22/6db96b6855a89c3fa36181d4fed9c681',
+      isActive: true,
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'adst-footer-native',
+      name: 'Footer Native Banner (Test Pages)',
+      placement: 'footer-native',
+      format: 'native-banner',
+      containerId: 'container-e03b6d34fd5901cd96a6084a5216cc06',
+      scriptSrc: 'https://bauval.org/21/e03b6d34fd5901cd96a6084a5216cc06',
+      isActive: true,
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+  ],
+  updatedAt: '2026-12-01T00:00:00.000Z',
+};
+
+function parseAdsterraConfigFromPage(
+  page: Awaited<ReturnType<typeof getSitePageBySlug>>
+): AdsterraConfigDoc {
+  if (!page) return DEFAULT_ADSTERRA_CONFIG;
+  try {
+    const raw = page.sections?.[0]?.body;
+    if (!raw) return DEFAULT_ADSTERRA_CONFIG;
+    const parsed = JSON.parse(raw) as Partial<AdsterraConfigDoc>;
+    return {
+      adsEnabled: parsed.adsEnabled !== false,
+      ads: Array.isArray(parsed.ads) ? parsed.ads : DEFAULT_ADSTERRA_CONFIG.ads,
+      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : page.updatedAt,
+    };
+  } catch {
+    return DEFAULT_ADSTERRA_CONFIG;
+  }
+}
+
+async function loadAdsterraConfig(): Promise<AdsterraConfigDoc> {
+  const page = await getSitePageBySlug('adsterra-config');
+  return parseAdsterraConfigFromPage(page);
+}
+
+async function saveAdsterraConfig(config: AdsterraConfigDoc): Promise<void> {
+  await upsertSitePage({
+    slug: 'adsterra-config',
+    title: 'Adsterra & Website Ads Configuration',
+    subtitle: config.adsEnabled ? 'Ads Enabled' : 'Ads Paused Globally',
+    sections: [{ heading: 'config', body: JSON.stringify(config) }],
+    updatedAt: config.updatedAt,
+  });
+}
+
+function normalizeScriptSrc(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('//')) return `https:${trimmed}`;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return '';
+}
+
+export async function getPublicAdsterraAds(req: Request, res: Response): Promise<void> {
+  const config = await loadAdsterraConfig();
+  const placement = typeof req.query.placement === 'string' ? req.query.placement.trim() : undefined;
+
+  res.setHeader('Cache-Control', 'no-store');
+  if (!config.adsEnabled) {
+    res.json({ adsEnabled: false, ads: [] });
+    return;
+  }
+
+  const activeAds = config.ads.filter(
+    (ad) => ad.isActive && (!placement || ad.placement === placement)
+  );
+  res.json({ adsEnabled: true, ads: activeAds });
+}
+
+export async function getAdminAdsterraConfig(_req: Request, res: Response): Promise<void> {
+  const config = await loadAdsterraConfig();
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(config);
+}
+
+export async function updateAdminAdsterraGlobalToggle(req: Request, res: Response): Promise<void> {
+  const { adsEnabled } = (req.body ?? {}) as { adsEnabled?: boolean };
+  const current = await loadAdsterraConfig();
+  const updated: AdsterraConfigDoc = {
+    ...current,
+    adsEnabled: Boolean(adsEnabled),
+    updatedAt: new Date().toISOString(),
+  };
+  await saveAdsterraConfig(updated);
+  res.json({ ok: true, ...updated });
+}
+
+export async function createAdminAdsterraAd(req: Request, res: Response): Promise<void> {
+  const body = (req.body ?? {}) as Partial<AdsterraAdUnit>;
+  const name = typeof body.name === 'string' ? body.name.trim().slice(0, 120) : '';
+  const scriptSrc = normalizeScriptSrc(body.scriptSrc);
+  const format: AdsterraFormat = VALID_ADSTERRA_FORMATS.includes(body.format as AdsterraFormat)
+    ? (body.format as AdsterraFormat)
+    : 'iframe-banner';
+  const placement: AdsterraPlacement = VALID_ADSTERRA_PLACEMENTS.includes(
+    body.placement as AdsterraPlacement
+  )
+    ? (body.placement as AdsterraPlacement)
+    : 'home-banner';
+
+  if (!name) {
+    res.status(400).json({ error: 'Ad name is required.' });
+    return;
+  }
+  if (!scriptSrc) {
+    res.status(400).json({ error: 'A valid Adsterra HTTPS script URL is required.' });
+    return;
+  }
+
+  const adKey =
+    typeof body.adKey === 'string' && body.adKey.trim()
+      ? body.adKey.trim().slice(0, 80)
+      : undefined;
+  const containerId =
+    typeof body.containerId === 'string' && body.containerId.trim()
+      ? body.containerId.trim().slice(0, 120)
+      : undefined;
+
+  if (format === 'iframe-banner' && !adKey) {
+    res.status(400).json({ error: 'Adsterra Banner Key (atOptions.key) is required for iframe banners.' });
+    return;
+  }
+  if (format === 'native-banner' && !containerId) {
+    res.status(400).json({ error: 'Container ID (e.g. container-...) is required for native banners.' });
+    return;
+  }
+
+  const newUnit: AdsterraAdUnit = {
+    id: `adst-${crypto.randomUUID().slice(0, 8)}`,
+    name,
+    placement,
+    format,
+    scriptSrc: scriptSrc.slice(0, 500),
+    ...(adKey ? { adKey } : {}),
+    ...(format === 'iframe-banner'
+      ? {
+          width: Math.max(120, Math.min(1200, Number(body.width) || 320)),
+          height: Math.max(40, Math.min(900, Number(body.height) || 50)),
+        }
+      : {}),
+    ...(containerId ? { containerId } : {}),
+    isActive: body.isActive !== false,
+    createdAt: new Date().toISOString(),
+  };
+
+  const current = await loadAdsterraConfig();
+  const updated: AdsterraConfigDoc = {
+    ...current,
+    ads: [newUnit, ...current.ads],
+    updatedAt: new Date().toISOString(),
+  };
+  await saveAdsterraConfig(updated);
+  res.status(201).json({ ok: true, ad: newUnit, config: updated });
+}
+
+export async function updateAdminAdsterraAd(req: Request, res: Response): Promise<void> {
+  const id = String(req.params.id);
+  const body = (req.body ?? {}) as Partial<AdsterraAdUnit>;
+  const current = await loadAdsterraConfig();
+  const idx = current.ads.findIndex((a) => a.id === id);
+
+  if (idx === -1) {
+    res.status(404).json({ error: 'Adsterra ad unit not found.' });
+    return;
+  }
+
+  const existing = current.ads[idx];
+  const nextScript = body.scriptSrc !== undefined ? normalizeScriptSrc(body.scriptSrc) : existing.scriptSrc;
+  if (body.scriptSrc !== undefined && !nextScript) {
+    res.status(400).json({ error: 'A valid HTTPS script URL is required.' });
+    return;
+  }
+
+  const updatedUnit: AdsterraAdUnit = {
+    ...existing,
+    ...(typeof body.name === 'string' && body.name.trim()
+      ? { name: body.name.trim().slice(0, 120) }
+      : {}),
+    ...(body.placement && VALID_ADSTERRA_PLACEMENTS.includes(body.placement)
+      ? { placement: body.placement }
+      : {}),
+    ...(body.format && VALID_ADSTERRA_FORMATS.includes(body.format)
+      ? { format: body.format }
+      : {}),
+    scriptSrc: nextScript,
+    ...(typeof body.isActive === 'boolean' ? { isActive: body.isActive } : {}),
+  };
+
+  const nextAds = [...current.ads];
+  nextAds[idx] = updatedUnit;
+
+  const updatedConfig: AdsterraConfigDoc = {
+    ...current,
+    ads: nextAds,
+    updatedAt: new Date().toISOString(),
+  };
+  await saveAdsterraConfig(updatedConfig);
+  res.json({ ok: true, ad: updatedUnit, config: updatedConfig });
+}
+
+export async function deleteAdminAdsterraAd(req: Request, res: Response): Promise<void> {
+  const id = String(req.params.id);
+  const current = await loadAdsterraConfig();
+  const nextAds = current.ads.filter((a) => a.id !== id);
+  if (nextAds.length === current.ads.length) {
+    res.status(404).json({ error: 'Adsterra ad unit not found.' });
+    return;
+  }
+
+  const updatedConfig: AdsterraConfigDoc = {
+    ...current,
+    ads: nextAds,
+    updatedAt: new Date().toISOString(),
+  };
+  await saveAdsterraConfig(updatedConfig);
+  res.json({ ok: true, id, config: updatedConfig });
 }

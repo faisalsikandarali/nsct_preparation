@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { HeaderNavigationBar } from '@/components/layout/HeaderNavigationBar';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteAdSlot, WelcomePopupAd } from '@/components/ads/SiteAdSlot';
-import { AdsterraIframeBanner } from '@/components/ads/AdsterraUnit';
+import { DynamicAdsterraSlot, GlobalAdsterraHeadScripts } from '@/components/ads/AdsterraUnit';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { DashboardShell, DashboardTab } from '@/components/dashboard/DashboardShell';
 
@@ -74,20 +74,14 @@ export function AppChromeShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <GlobalAdsterraHeadScripts />
       <WelcomePopupAd />
       <SiteAdSlot placement="top-banner" />
+      <DynamicAdsterraSlot placement="top-banner" className="mx-auto w-full max-w-6xl px-5 sm:px-8 pt-2 empty:hidden" />
       <HeaderNavigationBar />
       <main className="flex-1">{children}</main>
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 pb-8 space-y-6 empty:hidden">
-        {isHomePage && (
-          <AdsterraIframeBanner
-            adKey="e06d933c44de0c1b7bf2bea126eae9cc"
-            width={320}
-            height={50}
-            scriptSrc="https://bauval.org/22/e06d933c44de0c1b7bf2bea126eae9cc"
-            title="Sponsored Banner"
-          />
-        )}
+        {isHomePage && <DynamicAdsterraSlot placement="home-banner" className="flex justify-center" />}
         <SiteAdSlot placement="footer-spotlight" />
       </div>
       <SiteFooter />

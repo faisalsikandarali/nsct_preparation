@@ -1,6 +1,9 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { fetchPublicAdsterraAds } from '@/lib/api-client';
+import { AdsterraAdUnit, AdsterraPlacement } from '@/types/nsct';
+import { ADS_UPDATED_EVENT } from '@/components/ads/SiteAdSlot';
 
 // Serialize atOptions banner script loads so concurrent banners on the same page
 // do not overwrite window.atOptions before the script reads it.
@@ -83,7 +86,13 @@ export function AdsterraIframeBanner({
   );
 }
 
-export function AdsterraNativeBanner() {
+export function AdsterraNativeBanner({
+  containerId = 'container-e03b6d34fd5901cd96a6084a5216cc06',
+  scriptSrc = 'https://bauval.org/21/e03b6d34fd5901cd96a6084a5216cc06',
+}: {
+  containerId?: string;
+  scriptSrc?: string;
+}) {
   const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -92,20 +101,125 @@ export function AdsterraNativeBanner() {
     host.innerHTML = '';
 
     const container = document.createElement('div');
-    container.id = 'container-e03b6d34fd5901cd96a6084a5216cc06';
+    container.id = containerId;
     host.appendChild(container);
 
     const script = document.createElement('script');
     script.async = true;
     script.setAttribute('fetchpriority', 'high');
     script.setAttribute('data-cfasync', 'false');
-    script.src = 'https://bauval.org/21/e03b6d34fd5901cd96a6084a5216cc06';
+    script.src = scriptSrc;
     host.appendChild(script);
 
     return () => {
       host.innerHTML = '';
     };
-  }, []);
+  }, [containerId, scriptSrc]);
 
   return <div ref={hostRef} className="w-full overflow-hidden" />;
+}
+
+export function AdsterraScriptUnit({ scriptSrc }: { scriptSrc: string }) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || !scriptSrc) return;
+    host.innerHTML = '';
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.setAttribute('data-cfasync', 'false');
+    script.src = scriptSrc;
+    host.appendChild(script);
+
+    return () => {
+      host.innerHTML = '';
+    };
+  }, [scriptSrc]);
+
+  return <div ref={hostRef} className="w-full overflow-hidden" />;
+}
+
+export function DynamicAdsterraSlot({
+  placement,
+  className,
+}: {
+  placement: AdsterraPlacement;
+  className?: string;
+}) {
+  const [adsEnabled, setAdsEnabled] = useState(true);
+  const [ads, setAds] = useState<AdsterraAdUnit[]>([]);
+
+  const load = useCallback(async () => {
+    const res = await fetchPublicAdsterraAds(placement);
+    setAdsEnabled(res.adsEnabled);
+    setAds(res.ads);
+  }, [placement]);
+
+  useEffect(() => {
+    load();
+    const handler = () => load();
+    window.addEventListener(ADS_UPDATED_EVENT, handler);
+    return () => window.removeEventListener(ADS_UPDATED_EVENT, handler);
+  }, [load]);
+
+  if (!adsEnabled || ads.length === 0) return null;
+
+  return (
+    <div className={className}>
+      {ads.map((ad) => {
+        if (ad.format === 'iframe-banner' && ad.adKey) {
+          return (
+            <AdsterraIframeBanner
+              key={ad.id}
+              adKey={ad.adKey}
+              width={ad.width || 320}
+              height={ad.height || 50}
+              scriptSrc={ad.scriptSrc}
+              title={ad.name}
+            />
+          );
+        }
+        if (ad.format === 'native-banner') {
+          return (
+            <AdsterraNativeBanner
+              key={ad.id}
+              containerId={ad.containerId || `container-${ad.id}`}
+              scriptSrc={ad.scriptSrc}
+            />
+          );
+        }
+        return <AdsterraScriptUnit key={ad.id} scriptSrc={ad.scriptSrc} />;
+      })}
+    </div>
+  );
+}
+
+export function GlobalAdsterraHeadScripts() {
+  const [adsEnabled, setAdsEnabled] = useState(true);
+  const [ads, setAds] = useState<AdsterraAdUnit[]>([]);
+
+  const load = useCallback(async () => {
+    const res = await fetchPublicAdsterraAds('global-head');
+    setAdsEnabled(res.adsEnabled);
+    setAds(res.ads);
+  }, []);
+
+  useEffect(() => {
+    load();
+    const handler = () => load();
+    window.addEventListener(ADS_UPDATED_EVENT, handler);
+    return () => window.removeEventListener(ADS_UPDATED_EVENT, handler);
+  }, [load]);
+
+  if (!adsEnabled || ads.length === 0) return null;
+
+  return (
+    <div className="hidden" aria-hidden="true">
+      {ads.map((ad) => (
+        <AdsterraScriptUnit key={ad.id} scriptSrc={ad.scriptSrc} />
+      ))}
+    </div>
+  );
 }

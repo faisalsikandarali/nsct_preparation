@@ -4,10 +4,12 @@ import {
   changeMyPassword,
   clearMcqs,
   createAd,
+  createAdminAdsterraAd,
   createBlog,
   createCategory,
   deduplicateMcqs,
   deleteAd,
+  deleteAdminAdsterraAd,
   deleteAdminHomePoster,
   deleteAdminRanking,
   deleteBlog,
@@ -15,12 +17,14 @@ import {
   deleteContact,
   deleteMcq,
   getActiveAds,
+  getAdminAdsterraConfig,
   getAdminOverview,
   getDashboard,
   getDashboardAchievements,
   getLearningProgress,
   getMe,
   getMyBookmarks,
+  getPublicAdsterraAds,
   getPublicBlogBySlug,
   getPublicBlogs,
   getPublicHomePoster,
@@ -41,11 +45,13 @@ import {
   submitContact,
   toggleMyBookmark,
   updateAd,
+  updateAdminAdsterraAd,
+  updateAdminAdsterraGlobalToggle,
+  updateAdminHomePoster,
   updateAdminUserPassword,
   updateAdminUserRole,
   updateBlog,
   updateCategory,
-  updateAdminHomePoster,
   updateMyProfile,
   upsertAdminSitePage,
   verifyEmailOtp,
@@ -85,6 +91,7 @@ router.get('/v1/syllabus', asyncHandler(getSyllabus));
 router.get('/v1/questions', asyncHandler(optionalAuthenticate), asyncHandler(getQuestions));
 router.get('/v1/rankings', asyncHandler(optionalAuthenticate), asyncHandler(getRankings));
 router.get('/v1/ads', asyncHandler(getActiveAds));
+router.get('/v1/adsterra-ads', asyncHandler(getPublicAdsterraAds));
 router.get('/v1/blogs', asyncHandler(getPublicBlogs));
 router.get('/v1/blogs/:slug', asyncHandler(getPublicBlogBySlug));
 router.get('/v1/pages/:slug', asyncHandler(getPublicSitePage));
@@ -153,5 +160,10 @@ router.delete('/v1/admin/blogs/:id', asyncHandler(authenticate), requireRole('ad
 router.put('/v1/admin/pages/:slug', asyncHandler(authenticate), requireRole('admin'), asyncHandler(upsertAdminSitePage));
 router.put('/v1/admin/poster', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminHomePoster));
 router.delete('/v1/admin/poster', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAdminHomePoster));
+router.get('/v1/admin/adsterra-ads', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminAdsterraConfig));
+router.put('/v1/admin/adsterra-ads/toggle', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminAdsterraGlobalToggle));
+router.post('/v1/admin/adsterra-ads', asyncHandler(authenticate), requireRole('admin'), asyncHandler(createAdminAdsterraAd));
+router.patch('/v1/admin/adsterra-ads/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminAdsterraAd));
+router.delete('/v1/admin/adsterra-ads/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAdminAdsterraAd));
 
 export default router;

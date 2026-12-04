@@ -7,6 +7,36 @@ export type AdPlacement =
   | 'popup-interstitial';
 export type AdTheme = 'lime' | 'dark' | 'cream';
 
+export type AdsterraPlacement =
+  | 'home-banner'
+  | 'practice-interstitial'
+  | 'footer-native'
+  | 'top-banner'
+  | 'practice-inline'
+  | 'global-head';
+
+export type AdsterraFormat = 'iframe-banner' | 'native-banner' | 'script-tag';
+
+export interface AdsterraAdUnit {
+  id: string;
+  name: string;
+  placement: AdsterraPlacement;
+  format: AdsterraFormat;
+  scriptSrc: string;
+  adKey?: string;
+  width?: number;
+  height?: number;
+  containerId?: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface AdsterraConfig {
+  adsEnabled: boolean;
+  ads: AdsterraAdUnit[];
+  updatedAt: string;
+}
+
 export interface SubjectArea {
   id: string;
   slug: string;

@@ -24,6 +24,8 @@ export const apiLimiter = rateLimit({
     req.path.startsWith('/v1/auth') ||
     (req.method === 'GET' &&
       (req.path === '/v1/ads' ||
+        req.path === '/v1/adsterra-ads' ||
+        req.path === '/v1/poster' ||
         req.path === '/v1/syllabus' ||
         req.path.startsWith('/v1/dashboard') ||
         req.path.startsWith('/v1/learn') ||

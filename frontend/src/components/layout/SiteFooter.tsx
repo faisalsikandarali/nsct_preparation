@@ -1,10 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BrandMark } from '@/components/ui/BrandMark';
-import { AdsterraNativeBanner } from '@/components/ads/AdsterraUnit';
+import { DynamicAdsterraSlot } from '@/components/ads/AdsterraUnit';
+import { ADS_UPDATED_EVENT } from '@/components/ads/SiteAdSlot';
+import { fetchPublicAdsterraAds } from '@/lib/api-client';
 
 export function SiteFooter() {
   const pathname = usePathname();
@@ -14,6 +16,26 @@ export function SiteFooter() {
     pathname?.startsWith('/exam-guide') ||
     pathname?.startsWith('/syllabus') ||
     pathname?.startsWith('/why-nsct');
+  const [hasFooterAd, setHasFooterAd] = useState(false);
+
+  useEffect(() => {
+    if (!isTestPage) {
+      setHasFooterAd(false);
+      return;
+    }
+    let active = true;
+    const check = () => {
+      fetchPublicAdsterraAds('footer-native').then((res) => {
+        if (active) setHasFooterAd(res.adsEnabled && res.ads.length > 0);
+      });
+    };
+    check();
+    window.addEventListener(ADS_UPDATED_EVENT, check);
+    return () => {
+      active = false;
+      window.removeEventListener(ADS_UPDATED_EVENT, check);
+    };
+  }, [isTestPage]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -143,13 +165,13 @@ export function SiteFooter() {
           </button>
         </div>
 
-        {isTestPage && (
+        {isTestPage && hasFooterAd && (
           <div className="mt-6 pt-5 border-t border-white/10">
             <p className="text-[10px] uppercase tracking-widest text-stone-500 mb-2">
               Sponsored
             </p>
             <div className="max-w-2xl rounded-xl bg-white/5 border border-white/10 p-2.5 overflow-hidden text-xs">
-              <AdsterraNativeBanner />
+              <DynamicAdsterraSlot placement="footer-native" />
             </div>
           </div>
         )}
