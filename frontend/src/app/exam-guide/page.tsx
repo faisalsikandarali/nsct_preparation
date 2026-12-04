@@ -14,10 +14,72 @@ import {
   PART_B_BANDS_2027,
   PART_B_CRITERIA_2027,
 } from '@/lib/nsct-2027-data';
+import { SITE_URL } from '@/lib/seo';
+
+const EXAM_GUIDE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'NSCT 2027 Exam Guide', item: `${SITE_URL}/exam-guide` },
+      ],
+    },
+    {
+      '@type': 'HowTo',
+      name: 'How to Prepare for HEC NSCT 2027 in Pakistan',
+      description:
+        'Step-by-step preparation workflow for the HEC National Skill Competency Test (NSCT 2027) covering Part A (Computing Core + BS Domain Core MCQs) and Part B (Prompt Writing).',
+      totalTime: 'P6W',
+      step: [
+        {
+          '@type': 'HowToStep',
+          position: 1,
+          name: 'Review Official Syllabus & Domain Core Weights',
+          url: `${SITE_URL}/syllabus`,
+          text: 'Check the 10 Computing Core courses (75% of Part A) and your BS programme’s 3 Domain Core courses (25% of Part A).',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 2,
+          name: 'Study Core Lessons in the Learning Center',
+          url: `${SITE_URL}/learn`,
+          text: 'Master high-yield concepts, code snippets, and formulas across all 10 Computing Core subjects.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 3,
+          name: 'Drill Subject-Wise & Difficulty-Filtered MCQs',
+          url: `${SITE_URL}/practice`,
+          text: 'Practice Easy, Moderate, and Difficult MCQs with instant verified explanations.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 4,
+          name: 'Attempt Weighted 2-Hour CBT Mock Exams',
+          url: `${SITE_URL}/mock-test`,
+          text: 'Simulate the real Virtual University CBT exam environment tailored to your BS degree programme.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 5,
+          name: 'Practice Part B Prompt Writing (C1–C5 Rubric)',
+          url: `${SITE_URL}/prompt-practice`,
+          text: 'Write 300–600 word technical engineering prompts in 30 minutes and review instant C1–C5 feedback.',
+        },
+      ],
+    },
+  ],
+};
 
 export default function ExamGuidePage() {
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(EXAM_GUIDE_SCHEMA) }}
+      />
       {/* Header */}
       <div className="space-y-4 pb-8 border-b border-[#E7E0D6]">
         <span className="inline-flex items-center gap-2 rounded-full bg-[#FFEDD5] border border-orange-200 px-3.5 py-1 text-xs font-bold text-[#9A3412]">
