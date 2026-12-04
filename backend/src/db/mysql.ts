@@ -87,8 +87,7 @@ const DDL_STATEMENTS = [
     cognitive_level VARCHAR(24) NULL,
     graduate_attribute VARCHAR(16) NULL,
     created_at DATETIME(3) NOT NULL,
-    INDEX idx_mcqs_course_topic (course_id, topic_id),
-    CONSTRAINT fk_mcqs_category FOREIGN KEY (area_id) REFERENCES categories(id) ON DELETE CASCADE
+    INDEX idx_mcqs_course_topic (course_id, topic_id)
   ) ENGINE=InnoDB`,
   `CREATE TABLE IF NOT EXISTS attempts (
     id VARCHAR(64) PRIMARY KEY,
@@ -447,6 +446,26 @@ async function ensureUserOtpColumns(
   }
 }
 
+async function ensureMcqsDropCategoryFk(
+  activePool: mysql.Pool,
+  databaseName: string
+): Promise<void> {
+  try {
+    const [rows] = await activePool.query<mysql.RowDataPacket[]>(
+      `SELECT CONSTRAINT_NAME
+       FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'mcqs' AND CONSTRAINT_TYPE = 'FOREIGN KEY' AND CONSTRAINT_NAME = 'fk_mcqs_category'`,
+      [databaseName]
+    );
+    if (rows.length > 0) {
+      await activePool.query('ALTER TABLE mcqs DROP FOREIGN KEY fk_mcqs_category');
+      console.log('[MySQL] Dropped fk_mcqs_category so Domain Core course MCQs can be stored.');
+    }
+  } catch (err) {
+    console.warn('[MySQL] Could not drop fk_mcqs_category:', err instanceof Error ? err.message : err);
+  }
+}
+
 export async function initDatabase(): Promise<void> {
   const cfg = getMysqlConfig();
   try {
@@ -476,12 +495,21 @@ export async function initDatabase(): Promise<void> {
     }
     await ensureMcqPhase2Columns(activePool, cfg.database);
     await ensureUserOtpColumns(activePool, cfg.database);
+    await ensureMcqsDropCategoryFk(activePool, cfg.database);
     await seedIfEmpty(activePool);
-    await applyOneTimeMcqBankUpgrade(activePool);
 
     dbConnected = true;
     lastDbError = null;
     console.log(`[MySQL] Connected to ${cfg.host}:${cfg.port}/${cfg.database}`);
+
+    try {
+      await applyOneTimeMcqBankUpgrade(activePool);
+    } catch (upgradeErr) {
+      console.error(
+        '[MySQL] MCQ Bank upgrade failed:',
+        upgradeErr instanceof Error ? upgradeErr.message : upgradeErr
+      );
+    }
   } catch (err) {
     dbConnected = false;
     lastDbError = err instanceof Error ? err.message : 'Unable to connect to MySQL';

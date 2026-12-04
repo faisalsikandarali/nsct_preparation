@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { upgradeMcqBankArray } from '../db/domainAndTopicMcqs';
 import { enrichMcqWithMapping } from '../models/mcqMapping';
 import { AdItem, MCQItem, SAMPLE_MCQS, SUBJECT_AREAS, SubjectArea } from '../models/nsctData';
 import {
@@ -111,6 +112,21 @@ function loadLocalDb(): LocalDatabase {
           cache.sitePages = {
             ...(cache.sitePages ?? {}),
             privacy: buildDefaultPrivacyPage(),
+          };
+          dirty = true;
+        }
+        if (!cache.sitePages?.['mcq-bank-v3-upgrade']) {
+          const upgraded = upgradeMcqBankArray(cache.mcqs ?? []);
+          cache.mcqs = upgraded.mcqs;
+          cache.sitePages = {
+            ...(cache.sitePages ?? {}),
+            'mcq-bank-v3-upgrade': {
+              slug: 'mcq-bank-v3-upgrade',
+              title: 'MCQ Bank v3 Upgrade Applied',
+              subtitle: `Trimmed ${upgraded.trimmedCount}, Inserted ${upgraded.insertedCount} Domain MCQs`,
+              sections: [{ heading: 'status', body: 'completed' }],
+              updatedAt: new Date().toISOString(),
+            },
           };
           dirty = true;
         }

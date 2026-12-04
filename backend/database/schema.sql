@@ -39,8 +39,7 @@ CREATE TABLE IF NOT EXISTS mcqs (
   option_d TEXT NOT NULL,
   correct_label ENUM('A', 'B', 'C', 'D') NOT NULL,
   explanation TEXT NOT NULL,
-  created_at DATETIME(3) NOT NULL,
-  CONSTRAINT fk_mcqs_category FOREIGN KEY (area_id) REFERENCES categories(id) ON DELETE CASCADE
+  created_at DATETIME(3) NOT NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS attempts (

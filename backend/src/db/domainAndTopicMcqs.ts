@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { Pool, RowDataPacket } from 'mysql2/promise';
 import { BS_PROGRAMMES_2027 } from '../models/nsct2027';
-import { Difficulty, SUBJECT_AREAS } from '../models/nsctData';
+import { Difficulty, MCQItem, SUBJECT_AREAS } from '../models/nsctData';
 
 interface CompactMcqSeed {
   q: string;
@@ -243,8 +243,81 @@ function build20DomainMcqs(courseId: string, courseName: string): Array<{
   return items;
 }
 
+export function upgradeMcqBankArray(existingMcqs: MCQItem[]): {
+  mcqs: MCQItem[];
+  trimmedCount: number;
+  insertedCount: number;
+} {
+  const coreAreaIds = new Set(SUBJECT_AREAS.map((a) => a.id));
+  const dropIds = new Set<string>();
+
+  for (const areaId of coreAreaIds) {
+    const rows = existingMcqs.filter((r) => r.areaId === areaId);
+    if (rows.length <= 100) continue;
+
+    const easy = rows.filter((r) => r.difficulty === 'Easy');
+    const moderate = rows.filter((r) => r.difficulty === 'Moderate');
+    const difficult = rows.filter((r) => r.difficulty === 'Difficult');
+
+    const keep = new Set<string>();
+    for (const q of easy.slice(0, 34)) keep.add(q.id);
+    for (const q of moderate.slice(0, 33)) keep.add(q.id);
+    for (const q of difficult.slice(0, 33)) keep.add(q.id);
+
+    for (const q of rows) {
+      if (keep.size >= 100) break;
+      keep.add(q.id);
+    }
+    for (const q of rows) {
+      if (!keep.has(q.id)) dropIds.add(q.id);
+    }
+  }
+
+  const kept = existingMcqs.filter((r) => !dropIds.has(r.id));
+  const existingKeys = new Set(
+    kept.map((r) => `${r.areaId}::${r.question.trim().toLowerCase()}`)
+  );
+
+  let insertedCount = 0;
+  for (const prog of BS_PROGRAMMES_2027) {
+    for (const dc of prog.courses) {
+      const existingForCourse = kept.filter(
+        (r) => r.courseId === dc.id || r.areaId === dc.id
+      ).length;
+      if (existingForCourse >= 20) continue;
+
+      const generated = build20DomainMcqs(dc.id, dc.name);
+      for (const m of generated) {
+        const key = `${m.areaId}::${m.question.trim().toLowerCase()}`;
+        if (existingKeys.has(key)) continue;
+        existingKeys.add(key);
+        kept.push({
+          id: m.id,
+          areaId: m.areaId,
+          areaName: m.areaName,
+          courseId: m.courseId,
+          topic: m.topic,
+          difficulty: m.difficulty,
+          question: m.question,
+          options: [
+            { label: 'A', text: m.options[0] },
+            { label: 'B', text: m.options[1] },
+            { label: 'C', text: m.options[2] },
+            { label: 'D', text: m.options[3] },
+          ],
+          correctLabel: m.correctLabel,
+          explanation: m.explanation,
+        });
+        insertedCount += 1;
+      }
+    }
+  }
+
+  return { mcqs: kept, trimmedCount: dropIds.size, insertedCount };
+}
+
 export async function applyOneTimeMcqBankUpgrade(pool: Pool): Promise<void> {
-  const MIGRATION_SLUG = 'mcq-bank-v2-upgrade';
+  const MIGRATION_SLUG = 'mcq-bank-v3-upgrade';
   const [existingFlag] = await pool.query<RowDataPacket[]>(
     'SELECT slug FROM site_pages WHERE slug = ? LIMIT 1',
     [MIGRATION_SLUG]
@@ -253,7 +326,7 @@ export async function applyOneTimeMcqBankUpgrade(pool: Pool): Promise<void> {
     return;
   }
 
-  console.log('[MySQL] Running one-time MCQ Bank v2 upgrade (Trim Core to 100/cat + Populate Domain Core)...');
+  console.log('[MySQL] Running one-time MCQ Bank v3 upgrade (Trim Core to 100/cat + Populate Domain Core)...');
 
   // 1. Trim Computing Core categories to 100 MCQs each (1,000 total)
   const [allRows] = await pool.query<RowDataPacket[]>(
@@ -316,8 +389,9 @@ export async function applyOneTimeMcqBankUpgrade(pool: Pool): Promise<void> {
         existingQuestions.add(key);
 
         await pool.execute(
-          `INSERT IGNORE INTO mcqs (id, area_id, area_name, topic, difficulty, question, option_a, option_b, option_c, option_d, correct_label, explanation, course_id, topic_id, cognitive_level, graduate_attribute, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO mcqs (id, area_id, area_name, topic, difficulty, question, option_a, option_b, option_c, option_d, correct_label, explanation, course_id, topic_id, cognitive_level, graduate_attribute, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE id = VALUES(id)`,
           [
             m.id,
             m.areaId,
