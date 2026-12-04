@@ -32,7 +32,7 @@ export function PracticeGuestConfigurator({
     const matched = COMPUTING_CORE_COURSES.find((c) => c.id === initialArea);
     return matched ? matched.id : COMPUTING_CORE_COURSES[0].id;
   });
-  const [questionCount, setQuestionCount] = useState<10 | 20>(10);
+  const [questionCount, setQuestionCount] = useState<20 | 40>(20);
   const [programmeCode, setProgrammeCode] = useState<string>('CS');
   const [difficulty, setDifficulty] = useState<Difficulty | 'All'>('All');
 
@@ -51,7 +51,7 @@ export function PracticeGuestConfigurator({
   );
 
   const totalQuestions =
-    mode === 'course' ? questionCount : mode === 'mix' ? 13 : 60;
+    mode === 'course' ? questionCount : mode === 'mix' ? 50 : 100;
   const modeLabel =
     mode === 'course'
       ? 'Course practice'
@@ -94,19 +94,19 @@ export function PracticeGuestConfigurator({
                   id: 'course' as PracticeModeOption,
                   badge: 'UNTIMED',
                   title: 'Course practice',
-                  desc: '10 or 20 questions from one course. See the answer after each question.',
+                  desc: '20 or 40 questions from one course. See the answer after each question.',
                 },
                 {
                   id: 'mix' as PracticeModeOption,
                   badge: 'UNTIMED',
                   title: 'Quick Mix',
-                  desc: '13 questions: one from each Section I course and each of your three Section II courses.',
+                  desc: '50 questions mixed across all Section I Computing Core & Section II Domain courses.',
                 },
                 {
                   id: 'mock' as PracticeModeOption,
                   badge: '2 HOURS',
                   title: 'Full mock',
-                  desc: '60 questions built like Part A: 45 from Section I, 15 from your programme. Answers at the end.',
+                  desc: '100 questions built like HEC NSCT Part A: 75% Computing Core + 25% Domain Core. Answers at the end.',
                 },
               ].map((opt) => {
                 const active = mode === opt.id;
@@ -155,7 +155,7 @@ export function PracticeGuestConfigurator({
                 <span className="text-xs font-bold text-stone-500">
                   Set Size:
                 </span>
-                {([10, 20] as const).map((cnt) => (
+                {([20, 40] as const).map((cnt) => (
                   <button
                     key={cnt}
                     type="button"
