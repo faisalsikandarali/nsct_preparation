@@ -806,15 +806,30 @@ export function MockTestCbtWorkspace({
               )}
 
               {!user ? (
-                <button
-                  type="button"
-                  disabled={starting}
-                  onClick={handleStartGuestPractice}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors disabled:opacity-60"
-                >
-                  <Play className="h-4 w-4" />
-                  <span>{starting ? 'Starting Practice CBT...' : 'Start Practice CBT'}</span>
-                </button>
+                <div className="space-y-3 rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0] p-4">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#1C1917]">
+                    <Lock className="h-4 w-4 text-[#EA580C] shrink-0" />
+                    <span>Sign In Required to Start CBT Mock Test</span>
+                  </div>
+                  <p className="text-[11px] text-stone-600 leading-relaxed">
+                    Mock CBT exams are available exclusively to signed-in students from your Dashboard so scores, weak-area analytics, and Top 10 rankings are saved accurately.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Link
+                      href="/login?redirect=/dashboard"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#C2410C] transition-colors"
+                    >
+                      <Lock className="h-3.5 w-3.5" />
+                      <span>Sign In</span>
+                    </Link>
+                    <Link
+                      href="/signup?redirect=/dashboard"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#1C1917] bg-white px-4 py-2.5 text-xs font-bold text-[#1C1917] hover:bg-[#1C1917] hover:text-white transition-colors"
+                    >
+                      <span>Sign Up Free</span>
+                    </Link>
+                  </div>
+                </div>
               ) : availability && availability.totalSelectable === 0 ? (
                 <button
                   type="button"

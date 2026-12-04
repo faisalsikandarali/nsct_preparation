@@ -156,7 +156,7 @@ router.put('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(saveLe
 // NSCT 2027 Part A CBT Mock Exam Engine
 router.get('/v1/mock-exam/availability', asyncHandler(getMockExamAvailability));
 router.get('/v1/mock-exam/audit', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getQuestionBankAudit));
-router.post('/v1/mock-exam/guest-start', guestMockLimiter, asyncHandler(startGuestMockPreview));
+router.post('/v1/mock-exam/guest-start', asyncHandler(authenticate), guestMockLimiter, asyncHandler(startGuestMockPreview));
 router.post('/v1/mock-exam/start', asyncHandler(authenticate), asyncHandler(startMockExam));
 router.get('/v1/mock-exam/active', asyncHandler(authenticate), asyncHandler(getActiveMockExam));
 router.get('/v1/mock-exam/attempts', asyncHandler(authenticate), asyncHandler(getMyMockAttempts));
