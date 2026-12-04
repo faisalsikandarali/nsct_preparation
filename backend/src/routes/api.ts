@@ -1,4 +1,7 @@
 import { NextFunction, Request, RequestHandler, Response, Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import { getClientIp } from '../middleware';
+import { auditAdminActions, getAdminAuditLogs } from '../middleware/adminAudit';
 import {
   bulkUploadMcqs,
   changeMyPassword,
@@ -108,7 +111,25 @@ router.get('/v1/blogs', asyncHandler(getPublicBlogs));
 router.get('/v1/blogs/:slug', asyncHandler(getPublicBlogBySlug));
 router.get('/v1/pages/:slug', asyncHandler(getPublicSitePage));
 router.get('/v1/poster', asyncHandler(getPublicHomePoster));
-router.post('/v1/contact', asyncHandler(submitContact));
+const contactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => getClientIp(req),
+  message: { error: 'Too many contact submissions. Please wait 15 minutes.' },
+});
+
+const guestMockLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => getClientIp(req),
+  message: { error: 'Too many guest mock sessions. Please wait shortly or sign in.' },
+});
+
+router.post('/v1/contact', contactLimiter, asyncHandler(submitContact));
 
 // Authentication routes (brute-force protected)
 router.post('/v1/auth/signup', authIpBurstLimiter, authLimiter, asyncHandler(signup));
@@ -134,8 +155,8 @@ router.put('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(saveLe
 
 // NSCT 2027 Part A CBT Mock Exam Engine
 router.get('/v1/mock-exam/availability', asyncHandler(getMockExamAvailability));
-router.get('/v1/mock-exam/audit', asyncHandler(getQuestionBankAudit));
-router.post('/v1/mock-exam/guest-start', asyncHandler(startGuestMockPreview));
+router.get('/v1/mock-exam/audit', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getQuestionBankAudit));
+router.post('/v1/mock-exam/guest-start', guestMockLimiter, asyncHandler(startGuestMockPreview));
 router.post('/v1/mock-exam/start', asyncHandler(authenticate), asyncHandler(startMockExam));
 router.get('/v1/mock-exam/active', asyncHandler(authenticate), asyncHandler(getActiveMockExam));
 router.get('/v1/mock-exam/attempts', asyncHandler(authenticate), asyncHandler(getMyMockAttempts));
@@ -152,7 +173,9 @@ router.get('/v1/part-b/attempts/:id', asyncHandler(authenticate), asyncHandler(g
 router.patch('/v1/part-b/attempts/:id', asyncHandler(authenticate), asyncHandler(savePartBDraft));
 router.post('/v1/part-b/attempts/:id/submit', asyncHandler(authenticate), partBAiLimiter, asyncHandler(submitPartBAttempt));
 
-// Protected admin-only routes (RBAC)
+// Protected admin-only routes (RBAC + Audit Logging)
+router.use('/v1/admin', asyncHandler(authenticate), requireRole('admin'), auditAdminActions);
+router.get('/v1/admin/audit-logs', getAdminAuditLogs);
 router.get('/v1/admin/overview', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminOverview));
 router.post('/v1/admin/mcqs/bulk', asyncHandler(authenticate), requireRole('admin'), asyncHandler(bulkUploadMcqs));
 router.post('/v1/admin/mcqs/deduplicate', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deduplicateMcqs));

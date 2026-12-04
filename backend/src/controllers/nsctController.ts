@@ -2220,6 +2220,16 @@ export async function updateAdminHomePoster(req: Request, res: Response): Promis
       ? body.title.trim().slice(0, 140)
       : DEFAULT_HOME_POSTER.title;
   const targetUrl = typeof body.targetUrl === 'string' ? body.targetUrl.trim().slice(0, 240) : '';
+  if (targetUrl && !targetUrl.startsWith('/') && !/^https?:\/\//i.test(targetUrl)) {
+    res.status(400).json({ error: 'Target URL must be a relative path or http(s) URL.' });
+    return;
+  }
+
+  const MAX_POSTER_DATA_CHARS = 4 * 1024 * 1024;
+  if (imageUrl.startsWith('data:') && imageUrl.length > MAX_POSTER_DATA_CHARS) {
+    res.status(413).json({ error: 'Uploaded poster image exceeds the 4 MB size limit.' });
+    return;
+  }
 
   const validImage =
     imageUrl.startsWith('/') ||

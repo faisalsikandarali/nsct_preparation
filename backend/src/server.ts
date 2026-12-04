@@ -32,6 +32,10 @@ export function createApiApp() {
       frameguard: { action: 'deny' },
       referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
       crossOriginResourcePolicy: { policy: 'same-site' },
+      hsts:
+        process.env.NODE_ENV === 'production'
+          ? { maxAge: 31536000, includeSubDomains: true }
+          : false,
     })
   );
   app.use(
@@ -47,10 +51,18 @@ export function createApiApp() {
     })
   );
   app.use(cookieParser());
-  app.use(express.json({ limit: '8mb' }));
+  // Tight default JSON body limit (512kb); only poster upload & bulk MCQ upload accept up to 5mb.
+  app.use('/api/v1/admin/poster', express.json({ limit: '5mb' }));
+  app.use('/api/v1/admin/mcqs/bulk', express.json({ limit: '5mb' }));
+  app.use(express.json({ limit: '512kb' }));
   app.use(sanitizeRequestInputs);
   app.use(enforceSameOriginForMutations(allowedOrigins));
   app.use('/api', apiLimiter);
+  app.use(['/api/v1/admin', '/api/v1/auth', '/api/v1/dashboard'], (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    next();
+  });
 
   app.get('/health', (_req, res) => {
     const mysql = getDbStatus();
