@@ -11,16 +11,19 @@ import { hoverScale } from '@/lib/motion';
 import { NsctCountdownTimer } from '@/components/sections/NsctCountdownTimer';
 
 const CORE_2027_TICKER = [
-  { id: 'pf', name: 'Programming Fundamentals', tag: '10% Core' },
-  { id: 'oop', name: 'Object Oriented Programming', tag: '10% Core' },
-  { id: 'db', name: 'Database Systems', tag: '10% Core' },
-  { id: 'ds', name: 'Data Structures', tag: '10% Core' },
-  { id: 'infosec', name: 'Information Security', tag: '10% Core' },
-  { id: 'ai', name: 'Artificial Intelligence', tag: '10% Core' },
-  { id: 'cn', name: 'Computer Networks', tag: '10% Core' },
-  { id: 'se', name: 'Software Engineering', tag: '10% Core' },
-  { id: 'os', name: 'Operating Systems', tag: '10% Core' },
-  { id: 'algo', name: 'Analysis of Algorithms', tag: '10% Core' },
+  { id: 'feat-prompt', name: 'NEW: Instant Prompt Writing C1–C5 Scoring + 100% Solution', tag: 'LIVE', highlight: true },
+  { id: 'feat-cbt', name: 'NSCT 2027 Part A CBT Simulator (75% Core + 25% Domain)', tag: 'NEW', highlight: true },
+  { id: 'feat-streak', name: 'Daily Prompt Streak & Top Writers Leaderboard', tag: 'HOT', highlight: true },
+  { id: 'pf', name: 'Programming Fundamentals', tag: '10% Core', highlight: false },
+  { id: 'oop', name: 'Object Oriented Programming', tag: '10% Core', highlight: false },
+  { id: 'db', name: 'Database Systems', tag: '10% Core', highlight: false },
+  { id: 'ds', name: 'Data Structures', tag: '10% Core', highlight: false },
+  { id: 'infosec', name: 'Information Security', tag: '10% Core', highlight: false },
+  { id: 'ai', name: 'Artificial Intelligence', tag: '10% Core', highlight: false },
+  { id: 'cn', name: 'Computer Networks', tag: '10% Core', highlight: false },
+  { id: 'se', name: 'Software Engineering', tag: '10% Core', highlight: false },
+  { id: 'os', name: 'Operating Systems', tag: '10% Core', highlight: false },
+  { id: 'algo', name: 'Analysis of Algorithms', tag: '10% Core', highlight: false },
 ];
 
 const HERO_WORDS = ['Master', 'the', 'Upcoming', 'NSCT', '2027'];
@@ -254,18 +257,32 @@ export function HeroBannerValueProposition() {
         </div>
       </div>
 
-      {/* Continuous 2027 Computing Core Ticker */}
-      <div className="border-t border-stone-800 bg-[#1C1917] text-[#FAF6F0] py-3 overflow-hidden">
-        <div className="flex w-max items-center gap-8 anim-tk-scroll">
-          {[...CORE_2027_TICKER, ...CORE_2027_TICKER].map((area, idx) => (
-            <div key={`${area.id}-${idx}`} className="flex items-center gap-3 whitespace-nowrap text-sm">
-              <span className="inline-block h-2 w-2 rounded-full bg-[#0D9488]" />
-              <span className="font-medium text-stone-200">{area.name}</span>
-              <span className="rounded-full bg-[#EA580C]/25 border border-orange-400/35 px-2.5 py-0.5 font-mono text-xs font-bold text-orange-200">
-                {area.tag}
-              </span>
-            </div>
-          ))}
+      {/* Modern Tilted News & Feature Ticker */}
+      <div className="relative overflow-hidden py-2">
+        <div className="-rotate-[0.6deg] scale-[1.01] border-y border-orange-500/35 bg-gradient-to-r from-[#1C1917] via-[#292524] to-[#431407] text-[#FAF6F0] py-3 shadow-md">
+          <div className="flex w-max items-center gap-8 anim-tk-scroll">
+            {[...CORE_2027_TICKER, ...CORE_2027_TICKER].map((area, idx) => (
+              <div key={`${area.id}-${idx}`} className="flex items-center gap-3 whitespace-nowrap text-sm">
+                <span
+                  className={`inline-block h-2 w-2 rounded-full ${
+                    area.highlight ? 'bg-[#EA580C] animate-pulse' : 'bg-[#0D9488]'
+                  }`}
+                />
+                <span className={area.highlight ? 'font-bold text-white' : 'font-medium text-stone-200'}>
+                  {area.name}
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold ${
+                    area.highlight
+                      ? 'bg-[#EA580C] text-white'
+                      : 'bg-[#0D9488]/20 border border-teal-400/35 text-teal-200'
+                  }`}
+                >
+                  {area.tag}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
