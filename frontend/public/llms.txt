@@ -2,7 +2,7 @@
 
 > Free, comprehensive online preparation platform for the **HEC National Skill Competency Test (NSCT 2027)** for Pakistani BS Computing students (CS, SE, AI, DS, CY, BI, ISY, MG, IT, CE).
 
-NSCT Preparation provides structured lessons, 1,800+ subject-wise MCQs with detailed explanations, a full **Part A Computer-Based Test (CBT) Simulator** (75% Computing Core + 25% BS Domain Core), and a **Part B Prompt Writing Studio** with instant C1–C5 rubric scoring, mistake detection, and 100% ideal reference solutions.
+NSCT Preparation provides structured lessons, 1,600+ subject-wise MCQs (1,000 Computing Core + 600 BS Domain Core) with detailed explanations, a full **Part A Computer-Based Test (CBT) Simulator** (75% Computing Core + 25% BS Domain Core), and a **Part B Prompt Writing Studio** with instant C1–C5 rubric scoring, mistake detection, and 100% ideal reference solutions.
 
 ## Key Platform Modules
 

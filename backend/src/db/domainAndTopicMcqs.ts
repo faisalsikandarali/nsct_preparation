@@ -204,7 +204,7 @@ function build20DomainMcqs(courseId: string, courseName: string): Array<{
   for (let i = 0; i < 20; i++) {
     const base = seeds[i % seeds.length];
     const variant = Math.floor(i / seeds.length);
-    const diff = i < seeds.length ? base.diff : diffs[i % 3];
+    const diff = diffs[i % 3];
     const correctIdx = (i + variant) % 4;
 
     const stems = [

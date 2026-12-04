@@ -251,6 +251,8 @@ export async function getMockExamAvailability(
   const difficulty = (
     typeof req.query.difficulty === 'string' ? req.query.difficulty.trim() : 'All'
   ) as Difficulty | 'All';
+  const courseId =
+    typeof req.query.courseId === 'string' ? req.query.courseId.trim() : undefined;
 
   const programme = findProgrammeByCode(programmeCode);
   if (!programme) {
@@ -264,6 +266,7 @@ export async function getMockExamAvailability(
     programme,
     requestedCount,
     difficulty,
+    courseId,
   });
 
   res.json({
@@ -299,6 +302,7 @@ export async function startMockExam(req: Request, res: Response): Promise<void> 
     questionCount?: number;
     durationMinutes?: number;
     difficulty?: Difficulty | 'All';
+    courseId?: string;
     allowPartial?: boolean;
   };
 
@@ -314,6 +318,7 @@ export async function startMockExam(req: Request, res: Response): Promise<void> 
       ? Math.min(180, Math.max(10, Math.round(Number(body.durationMinutes)))) * 60
       : OFFICIAL_MOCK_DURATION_SECONDS;
   const difficulty: Difficulty | 'All' = body.difficulty || 'All';
+  const courseId = typeof body.courseId === 'string' ? body.courseId.trim() : undefined;
 
   const allMcqs = await listMcqs();
   const selection = selectMockExamQuestions({
@@ -321,6 +326,7 @@ export async function startMockExam(req: Request, res: Response): Promise<void> 
     programme,
     requestedCount,
     difficulty,
+    courseId,
   });
 
   if (selection.questions.length === 0) {
@@ -373,6 +379,67 @@ export async function startMockExam(req: Request, res: Response): Promise<void> 
 
   res.status(201).json({
     attempt: sanitizeActiveAttempt(record),
+    warning: selection.insufficientWarning,
+  });
+}
+
+export async function startGuestMockPreview(req: Request, res: Response): Promise<void> {
+  const body = (req.body ?? {}) as {
+    programmeCode?: string;
+    questionCount?: number;
+    durationMinutes?: number;
+    difficulty?: Difficulty | 'All';
+    courseId?: string;
+  };
+
+  const programme = findProgrammeByCode(String(body.programmeCode || 'CS'));
+  if (!programme) {
+    res.status(400).json({ error: 'Please select a valid BS programme.' });
+    return;
+  }
+
+  const requestedCount = Math.min(70, Math.max(10, Number(body.questionCount) || 60));
+  const durationSeconds =
+    body.durationMinutes && Number(body.durationMinutes) > 0
+      ? Math.min(180, Math.max(10, Math.round(Number(body.durationMinutes)))) * 60
+      : OFFICIAL_MOCK_DURATION_SECONDS;
+  const difficulty: Difficulty | 'All' = body.difficulty || 'All';
+  const courseId = typeof body.courseId === 'string' ? body.courseId.trim() : undefined;
+
+  const allMcqs = await listMcqs();
+  const selection = selectMockExamQuestions({
+    allMcqs,
+    programme,
+    requestedCount,
+    difficulty,
+    courseId,
+  });
+
+  if (selection.questions.length === 0) {
+    res.status(400).json({
+      error: 'No mapped MCQs are currently available for this programme/category filter.',
+    });
+    return;
+  }
+
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + durationSeconds * 1000);
+  res.json({
+    attempt: {
+      id: `guest-${crypto.randomUUID().slice(0, 8)}`,
+      programmeCode: programme.code,
+      programmeName: programme.name,
+      configLabel: `Guest CBT (${selection.questions.length} MCQs · ${Math.round(durationSeconds / 60)} min)`,
+      targetQuestions: requestedCount,
+      durationSeconds,
+      startedAt: now.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+      status: 'in_progress',
+      questions: selection.questions,
+      answers: {},
+      markedForReview: [],
+      totalQuestions: selection.questions.length,
+    },
     warning: selection.insufficientWarning,
   });
 }

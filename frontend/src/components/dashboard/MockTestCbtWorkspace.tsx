@@ -27,12 +27,12 @@ import {
   fetchActiveMockExamSession,
   fetchMockAttemptDetail,
   fetchMockExamAvailability,
-  fetchQuestionSegment,
   saveMockAttemptProgress,
+  startGuestMockSession,
   startMockExamSession,
   submitMockExamAttempt,
 } from '@/lib/api-client';
-import { BS_PROGRAMMES_2027 } from '@/lib/nsct-2027-data';
+import { BS_PROGRAMMES_2027, COMPUTING_CORE_2027 } from '@/lib/nsct-2027-data';
 import { useAuth } from '@/components/providers/AuthProvider';
 import {
   Difficulty,
@@ -81,6 +81,7 @@ export function MockTestCbtWorkspace({
 
   const [stage, setStage] = useState<Stage>('setup');
   const [selectedCode, setSelectedCode] = useState<string>('CS');
+  const [selectedCourseId, setSelectedCourseId] = useState<string>('all');
   const [selectedConfigIdx, setSelectedConfigIdx] = useState<number>(0);
   const [difficulty, setDifficulty] = useState<Difficulty | 'All'>('All');
 
@@ -120,6 +121,7 @@ export function MockTestCbtWorkspace({
       programme: selectedCode,
       count: selectedConfig.count,
       difficulty,
+      courseId: selectedCourseId,
     })
       .then((res) => {
         if (active) setAvailability(res);
@@ -133,7 +135,7 @@ export function MockTestCbtWorkspace({
     return () => {
       active = false;
     };
-  }, [stage, selectedCode, selectedConfig.count, difficulty]);
+  }, [stage, selectedCode, selectedConfig.count, difficulty, selectedCourseId]);
 
   // Check for active resumable attempt or ?attemptId=... detail
   useEffect(() => {
@@ -255,7 +257,11 @@ export function MockTestCbtWorkspace({
           const questionResults = questions.map((q) => {
             const selectedLabel = answers[q.id] ?? null;
             if (selectedLabel) attemptedCount += 1;
-            const guestQ = q as unknown as { correctLabel: AnswerLabel; explanation: string };
+            const guestQ = q as unknown as {
+              correctLabel: AnswerLabel;
+              explanation: string;
+              section?: 'section1' | 'section2';
+            };
             const isCorrect = selectedLabel === guestQ.correctLabel;
             if (isCorrect) correctCount += 1;
             return {
@@ -266,7 +272,7 @@ export function MockTestCbtWorkspace({
               correctLabel: guestQ.correctLabel,
               isCorrect,
               explanation: guestQ.explanation,
-              section: 'section1' as const,
+              section: guestQ.section ?? ('section1' as const),
               courseId: q.courseId || q.areaId,
               courseName: q.courseName,
               topic: q.topic,
@@ -405,40 +411,14 @@ export function MockTestCbtWorkspace({
     setStarting(true);
     setErrorMsg(null);
     try {
-      const res = await fetchQuestionSegment({
-        mode: 'practice',
-        area: 'all',
-        difficulty: difficulty === 'All' ? undefined : difficulty,
-        limit: selectedConfig.count,
-      });
-      if (!res.questions || res.questions.length === 0) {
-        setErrorMsg('No practice MCQs are currently available for this filter.');
-        return;
-      }
-      const now = Date.now();
-      const durationSeconds = selectedConfig.minutes * 60;
-      const guestAttempt = {
-        id: `guest-${now}`,
+      const res = await startGuestMockSession({
         programmeCode: selectedCode,
-        programmeName: selectedProgramme.name,
-        questionCountRequested: selectedConfig.count,
-        totalQuestions: res.questions.length,
-        durationSeconds,
-        startedAt: new Date(now).toISOString(),
-        expiresAt: new Date(now + durationSeconds * 1000).toISOString(),
-        status: 'in_progress',
-        difficultyFilter: difficulty,
-        answers: {},
-        markedForReview: [],
-        questions: res.questions.map((q) => ({
-          ...q,
-          section: 'section1' as const,
-          courseId: q.courseId || q.areaId,
-          courseName: q.areaName,
-          topicName: q.topic,
-        })),
-      } as unknown as MockExamActiveAttempt;
-      enterActiveAttempt(guestAttempt);
+        questionCount: selectedConfig.count,
+        durationMinutes: selectedConfig.minutes,
+        difficulty,
+        courseId: selectedCourseId,
+      });
+      enterActiveAttempt(res.attempt);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to start practice CBT.');
     } finally {
@@ -456,6 +436,7 @@ export function MockTestCbtWorkspace({
         questionCount: selectedConfig.count,
         durationMinutes: selectedConfig.minutes,
         difficulty,
+        courseId: selectedCourseId,
         allowPartial,
       });
       enterActiveAttempt(res.attempt);
@@ -598,7 +579,10 @@ export function MockTestCbtWorkspace({
                 <select
                   id="mock-programme-select"
                   value={selectedCode}
-                  onChange={(e) => setSelectedCode(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedCode(e.target.value);
+                    setSelectedCourseId('all');
+                  }}
                   className="w-full appearance-none rounded-2xl border-2 border-[#E7E0D6] bg-[#FAF6F0] pl-12 pr-10 py-4 font-heading text-base sm:text-lg font-bold text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none transition-colors cursor-pointer"
                 >
                   {BS_PROGRAMMES_2027.map((prog) => (
@@ -621,7 +605,10 @@ export function MockTestCbtWorkspace({
                   <button
                     key={prog.code}
                     type="button"
-                    onClick={() => setSelectedCode(prog.code)}
+                    onClick={() => {
+                      setSelectedCode(prog.code);
+                      setSelectedCourseId('all');
+                    }}
                     className={cn(
                       'rounded-full px-3.5 py-1.5 font-mono text-xs font-bold border transition-colors',
                       active
@@ -698,6 +685,43 @@ export function MockTestCbtWorkspace({
                     </button>
                   );
                 })}
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="mock-category-select"
+                  className="block text-xs font-bold uppercase tracking-wider text-stone-500"
+                >
+                  Category / Course Focus
+                </label>
+                <select
+                  id="mock-category-select"
+                  value={selectedCourseId}
+                  onChange={(e) => setSelectedCourseId(e.target.value)}
+                  className="w-full rounded-xl border border-[#E7E0D6] bg-[#FAF6F0] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none"
+                >
+                  <option value="all">
+                    Full NSCT Blueprint (75% Computing Core + 25% BS {selectedProgramme.code} Domain)
+                  </option>
+                  {availability?.programme?.courses?.some((c) => Boolean(c.id)) && (
+                    <optgroup label={`BS ${selectedProgramme.code} Domain Core (20 MCQs each)`}>
+                      {availability.programme.courses
+                        .filter((c) => Boolean(c.id))
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            Domain: {c.name}
+                          </option>
+                        ))}
+                    </optgroup>
+                  )}
+                  <optgroup label="Computing Core Categories (100 MCQs each)">
+                    {COMPUTING_CORE_2027.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        Core: {c.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
               </div>
 
               <div className="space-y-2">

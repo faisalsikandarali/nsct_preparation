@@ -650,12 +650,16 @@ export async function fetchMockExamAvailability(params: {
   programme: string;
   count: number;
   difficulty?: Difficulty | 'All';
+  courseId?: string;
 }): Promise<MockExamAvailability> {
   const qs = new URLSearchParams({
     programme: params.programme,
     count: String(params.count),
     difficulty: params.difficulty || 'All',
   });
+  if (params.courseId && params.courseId !== 'all') {
+    qs.set('courseId', params.courseId);
+  }
   return requestJson(`/v1/mock-exam/availability?${qs.toString()}`);
 }
 
@@ -664,9 +668,23 @@ export async function startMockExamSession(payload: {
   questionCount: number;
   durationMinutes?: number;
   difficulty?: Difficulty | 'All';
+  courseId?: string;
   allowPartial?: boolean;
 }): Promise<{ attempt: MockExamActiveAttempt; warning: string | null }> {
   return requestJson('/v1/mock-exam/start', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function startGuestMockSession(payload: {
+  programmeCode: string;
+  questionCount: number;
+  durationMinutes?: number;
+  difficulty?: Difficulty | 'All';
+  courseId?: string;
+}): Promise<{ attempt: MockExamActiveAttempt; warning: string | null }> {
+  return requestJson('/v1/mock-exam/guest-start', {
     method: 'POST',
     body: JSON.stringify(payload),
   });

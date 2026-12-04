@@ -244,28 +244,56 @@ export function selectMockExamQuestions(params: {
   programme: BsProgramme2027;
   requestedCount: number;
   difficulty?: Difficulty | 'All';
+  courseId?: string;
 }): SelectionSummary {
-  const { allMcqs, programme, requestedCount, difficulty = 'All' } = params;
-  const targetSection1 = Math.round(requestedCount * SECTION_1_WEIGHT);
-  const targetSection2 = Math.max(0, requestedCount - targetSection1);
+  const { allMcqs, programme, requestedCount, difficulty = 'All', courseId } = params;
+  const focusedCourseId = courseId && courseId !== 'all' ? courseId.trim() : undefined;
 
   const domainCourseIds = new Set(programme.courses.map((c) => c.id));
   const domainCourseNameById = new Map(programme.courses.map((c) => [c.id, c.name]));
+
+  let targetSection1 = Math.round(requestedCount * SECTION_1_WEIGHT);
+  let targetSection2 = Math.max(0, requestedCount - targetSection1);
+
+  if (focusedCourseId) {
+    if (CORE_COURSE_IDS.has(focusedCourseId)) {
+      targetSection1 = requestedCount;
+      targetSection2 = 0;
+    } else if (domainCourseIds.has(focusedCourseId)) {
+      targetSection1 = 0;
+      targetSection2 = requestedCount;
+    } else {
+      targetSection1 = 0;
+      targetSection2 = 0;
+    }
+  }
 
   const difficultyFiltered =
     difficulty && difficulty !== 'All'
       ? allMcqs.filter((q) => q.difficulty.toLowerCase() === difficulty.toLowerCase())
       : allMcqs;
 
-  // Section I: Computing Core only
-  const section1Pool = difficultyFiltered.filter(
-    (q) => q.courseId && CORE_COURSE_IDS.has(q.courseId)
-  );
+  // Section I: Computing Core only (optionally filtered to a single core course)
+  const section1Pool =
+    targetSection1 > 0
+      ? difficultyFiltered.filter(
+          (q) =>
+            q.courseId &&
+            CORE_COURSE_IDS.has(q.courseId) &&
+            (!focusedCourseId || q.courseId === focusedCourseId)
+        )
+      : [];
 
-  // Section II: Selected Programme Domain Core only (never unrelated programmes)
-  const section2Pool = difficultyFiltered.filter(
-    (q) => q.courseId && domainCourseIds.has(q.courseId)
-  );
+  // Section II: Selected Programme Domain Core only (optionally filtered to a single domain course)
+  const section2Pool =
+    targetSection2 > 0
+      ? difficultyFiltered.filter(
+          (q) =>
+            q.courseId &&
+            domainCourseIds.has(q.courseId) &&
+            (!focusedCourseId || q.courseId === focusedCourseId)
+        )
+      : [];
 
   // Balanced selection across Section I core courses without duplicates
   const byCoreCourse = new Map<string, MCQItem[]>();
@@ -296,13 +324,30 @@ export function selectMockExamQuestions(params: {
     }
   }
 
-  // Section II selection (strictly selected programme's 3 domain courses)
-  const picked2: MCQItem[] = [];
+  // Section II selection (balanced round-robin across selected programme's domain courses)
+  const byDomainCourse = new Map<string, MCQItem[]>();
   for (const q of shuffleWithCrypto(section2Pool)) {
-    if (picked2.length >= targetSection2) break;
-    if (!usedIds.has(q.id)) {
-      usedIds.add(q.id);
-      picked2.push(q);
+    const cid = q.courseId!;
+    const list = byDomainCourse.get(cid) ?? [];
+    list.push(q);
+    byDomainCourse.set(cid, list);
+  }
+  const picked2: MCQItem[] = [];
+  const domainKeys = shuffleWithCrypto(Array.from(byDomainCourse.keys()));
+  let domainProgress = true;
+  while (picked2.length < targetSection2 && domainProgress) {
+    domainProgress = false;
+    for (const cid of domainKeys) {
+      if (picked2.length >= targetSection2) break;
+      const bucket = byDomainCourse.get(cid);
+      if (bucket && bucket.length > 0) {
+        const next = bucket.pop()!;
+        if (!usedIds.has(next.id)) {
+          usedIds.add(next.id);
+          picked2.push(next);
+          domainProgress = true;
+        }
+      }
     }
   }
 
