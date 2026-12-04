@@ -24,6 +24,7 @@ import {
 import { useAuth } from '@/components/providers/AuthProvider';
 import { ADS_UPDATED_EVENT, SiteAdSlot } from '@/components/ads/SiteAdSlot';
 import { DynamicAdsterraSlot } from '@/components/ads/AdsterraUnit';
+import { PracticeGuestConfigurator } from '@/components/practice/PracticeGuestConfigurator';
 import { SUBJECT_AREAS } from '@/lib/nsct-data';
 import { Difficulty, MCQItem, SubjectArea } from '@/types/nsct';
 import { cn } from '@/lib/cn';
@@ -127,11 +128,7 @@ function PracticeWorkspace() {
     setSegmentNumber(urlSegment);
   }, [urlArea, urlCourseId, urlTopicId, urlTopicTitle, urlSegment]);
 
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.replace('/login');
-    }
-  }, [authLoading, user, router]);
+  // Guests stay on /practice and see the PracticeGuestConfigurator instead of redirecting to /login
 
   const loadSession = async (
     nextMode: 'practice' | 'mock',
@@ -507,12 +504,16 @@ function PracticeWorkspace() {
     }
   };
 
-  if (authLoading || !user) {
+  if (authLoading) {
     return (
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 py-16 text-sm text-stone-500">
-        Checking account session... Redirecting to Sign In.
-    </div>
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-16 text-sm text-stone-500">
+        Loading practice workspace...
+      </div>
     );
+  }
+
+  if (!user) {
+    return <PracticeGuestConfigurator initialArea={urlArea} />;
   }
 
   return (
