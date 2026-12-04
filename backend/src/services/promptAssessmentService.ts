@@ -169,11 +169,115 @@ function countPatternMatches(text: string, patterns: RegExp[]): number {
   return count;
 }
 
+function detectInvalidSubmission(
+  scenario: PartBScenario,
+  text: string
+): { invalid: true; reason: string } | { invalid: false } {
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const studentNorm = norm(text);
+  const scenarioNorm = norm(
+    `${scenario.title} ${scenario.scenarioDescription} ${scenario.writingTask} ${scenario.expectedDeliverable} ${scenario.constraints.join(' ')}`
+  );
+
+  // 1. Repeated character spam or gibberish (e.g. "aaaaaa", "asdfghjkl", "123456")
+  if (/(.)\1{5,}/.test(text)) {
+    return {
+      invalid: true,
+      reason:
+        'Random / Repeated Characters Detected: Your submission contains repeated character spam instead of a valid prompt. Score set to 0.',
+    };
+  }
+
+  const alphaWords = text
+    .split(/\s+/)
+    .map((w) => w.replace(/[^a-zA-Z]/g, ''))
+    .filter((w) => w.length >= 2);
+  const uniqueAlpha = new Set(alphaWords.map((w) => w.toLowerCase()));
+
+  if (alphaWords.length < 10 || uniqueAlpha.size < 7) {
+    return {
+      invalid: true,
+      reason:
+        'Random or Too-Short Submission: Please write a real engineering prompt (at least 10+ meaningful words). Score set to 0.',
+    };
+  }
+
+  const noVowelWords = alphaWords.filter((w) => w.length >= 4 && !/[aeiouy]/i.test(w));
+  if (noVowelWords.length / alphaWords.length > 0.35) {
+    return {
+      invalid: true,
+      reason:
+        'Random / Gibberish Text Detected: Many words appear to be random keystrokes rather than valid English prompt instructions. Score set to 0.',
+    };
+  }
+
+  // 2. Question copy-paste detection
+  if (studentNorm.length >= 40 && scenarioNorm.includes(studentNorm)) {
+    return {
+      invalid: true,
+      reason:
+        'Question Copy-Paste Detected: You pasted the scenario question itself instead of writing an original AI prompt. Score set to 0.',
+    };
+  }
+
+  const studentTokens = studentNorm.split(' ').filter(Boolean);
+  if (studentTokens.length >= 12) {
+    let matchedShingles = 0;
+    const totalShingles = Math.max(1, studentTokens.length - 3);
+    for (let i = 0; i <= studentTokens.length - 4; i++) {
+      const shingle = studentTokens.slice(i, i + 4).join(' ');
+      if (scenarioNorm.includes(shingle)) matchedShingles += 1;
+    }
+    if (matchedShingles / totalShingles >= 0.65) {
+      return {
+        invalid: true,
+        reason:
+          'Question Copy-Paste Detected: Most of your response is copied directly from the scenario brief without original prompt instructions. Score set to 0.',
+      };
+    }
+  }
+
+  return { invalid: false };
+}
+
 export function evaluatePromptDeterministic(
   scenario: PartBScenario,
   studentResponse: string
 ): PartBAIFeedback {
   const text = studentResponse.trim();
+  const invalidCheck = detectInvalidSubmission(scenario, text);
+  if (invalidCheck.invalid) {
+    return {
+      disclaimer:
+        'Instant Smart Rubric Evaluation (Zero-API Engine) — Anti-cheat & quality check triggered.',
+      provider: 'NSCT Smart Rubric Engine',
+      totalEstimatedScore: 0,
+      criteria: PART_B_CRITERIA_2027.map((spec) => ({
+        code: spec.code,
+        name: spec.name,
+        maxMarks: spec.marks,
+        estimatedMarks: 0,
+        feedback: invalidCheck.reason,
+      })),
+      strengths: [],
+      weaknesses: [invalidCheck.reason],
+      missingElements: [
+        'Write an original prompt with Role, System Decomposition, Constraints, Tools/Limits, and Output Format.',
+      ],
+      clarityAndStructure: invalidCheck.reason,
+      actionableImprovements: [
+        'Do not copy-paste the question or type random text. Study the 100% Ideal Reference Solution below and write your own structured prompt.',
+      ],
+      sampleImprovedResponse: getScenarioReferenceSolution(scenario),
+    };
+  }
+
   const lower = text.toLowerCase();
   const words = text ? text.split(/\s+/).length : 0;
   const lines = text
@@ -187,6 +291,14 @@ export function evaluatePromptDeterministic(
   const weaknesses: string[] = [];
   const missingElements: string[] = [];
   const actionableImprovements: string[] = [];
+
+  // Basic grammar & readability suggestion
+  const sentencePunctuationCount = (text.match(/[.!?]/g) || []).length;
+  if (words >= 40 && sentencePunctuationCount < 2) {
+    actionableImprovements.push(
+      'Grammar & Readability: Use proper sentences, periods (.), and clear punctuation so the AI can parse your instructions accurately.'
+    );
+  }
 
   // Scenario keyword alignment
   const scenarioKeywords = extractDomainKeywords(

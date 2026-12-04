@@ -50,6 +50,63 @@ function getBackupKey(attemptId: string): string {
   return `nsctprep_partb_backup_${attemptId}`;
 }
 
+function renderInlineBold(text: string): React.ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-bold text-[#1C1917]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function FormattedPromptText({ content }: { content: string }) {
+  const lines = content.split(/\r?\n/);
+  return (
+    <div className="space-y-2 text-xs sm:text-sm text-[#1C1917] leading-relaxed">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={idx} className="h-1.5" />;
+
+        if (line.startsWith('### ')) {
+          return (
+            <h4 key={idx} className="font-heading text-sm sm:text-base font-bold text-[#1C1917] pt-2">
+              {renderInlineBold(line.slice(4))}
+            </h4>
+          );
+        }
+        if (line.startsWith('## ')) {
+          return (
+            <h3 key={idx} className="font-heading text-base sm:text-lg font-bold text-[#1C1917] pt-2.5">
+              {renderInlineBold(line.slice(3))}
+            </h3>
+          );
+        }
+        if (line.startsWith('# ')) {
+          return (
+            <h2 key={idx} className="font-heading text-base sm:text-lg font-bold text-[#EA580C] pt-3">
+              {renderInlineBold(line.slice(2))}
+            </h2>
+          );
+        }
+        if (/^[-*•]\s+/.test(line)) {
+          return (
+            <p key={idx} className="pl-3 flex items-start gap-2">
+              <span className="text-[#EA580C] font-bold">•</span>
+              <span>{renderInlineBold(line.replace(/^[-*•]\s+/, ''))}</span>
+            </p>
+          );
+        }
+        return <p key={idx}>{renderInlineBold(line)}</p>;
+      })}
+    </div>
+  );
+}
+
 export function PromptPracticeWorkspace({
   embedded = false,
   onExit,
@@ -828,9 +885,9 @@ export function PromptPracticeWorkspace({
                     100% MODEL PROMPT
                   </span>
                 </div>
-                <pre className="whitespace-pre-wrap rounded-xl bg-white p-4 font-sans text-xs sm:text-sm text-[#1C1917] border border-teal-200 leading-relaxed">
-                  {fb.sampleImprovedResponse}
-                </pre>
+                <div className="rounded-xl bg-white p-4 sm:p-5 border border-teal-200">
+                  <FormattedPromptText content={fb.sampleImprovedResponse} />
+                </div>
               </section>
             )}
           </div>
@@ -861,9 +918,9 @@ export function PromptPracticeWorkspace({
             <FileText className="h-4 w-4 text-[#EA580C]" />
             <span>Your Submitted Response</span>
           </h2>
-          <pre className="whitespace-pre-wrap rounded-xl bg-[#FAF6F0] p-4 font-sans text-xs sm:text-sm text-[#1C1917] border border-[#E7E0D6] leading-relaxed">
-            {resultAttempt.responseText}
-          </pre>
+          <div className="rounded-xl bg-[#FAF6F0] p-4 sm:p-5 border border-[#E7E0D6]">
+            <FormattedPromptText content={resultAttempt.responseText} />
+          </div>
         </section>
       </div>
     );
