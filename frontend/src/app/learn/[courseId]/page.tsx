@@ -76,7 +76,7 @@ export default function LearningCoursePage({
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-8 py-8 sm:py-12 space-y-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
