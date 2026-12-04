@@ -8,6 +8,7 @@ import {
   MCQItem,
   SubjectArea,
 } from '../models/nsctData';
+import { BS_PROGRAMMES_2027 } from '../models/nsct2027';
 import {
   AttemptRecord,
   BlogPost,
@@ -1477,10 +1478,22 @@ function normalizeQuestionText(text: string): string {
 }
 
 export async function bulkUploadMcqs(req: Request, res: Response): Promise<void> {
-  const { items: rawItems, questions: rawQuestions, targetAreaId } = req.body as {
-    items?: RawBulkMcqInput[];
-    questions?: RawBulkMcqInput[];
+  const {
+    items: rawItems,
+    questions: rawQuestions,
+    targetAreaId,
+    targetCourseId,
+    targetTopicId,
+    targetTopic,
+    defaultDifficulty,
+  } = req.body as {
+    items?: (RawBulkMcqInput & { courseId?: string; topicId?: string })[];
+    questions?: (RawBulkMcqInput & { courseId?: string; topicId?: string })[];
     targetAreaId?: string;
+    targetCourseId?: string;
+    targetTopicId?: string;
+    targetTopic?: string;
+    defaultDifficulty?: Difficulty;
   };
   const items = Array.isArray(rawItems) ? rawItems : rawQuestions;
   if (!Array.isArray(items) || items.length === 0) {
@@ -1504,10 +1517,27 @@ export async function bulkUploadMcqs(req: Request, res: Response): Promise<void>
   const errors: string[] = [];
   let duplicateCount = 0;
 
+  const allDomainCourses = BS_PROGRAMMES_2027.flatMap((p) =>
+    p.courses.map((c) => ({ ...c, programmeCode: p.code }))
+  );
+
   items.forEach((raw, idx) => {
     const rowNum = idx + 1;
     const areaId = (targetAreaId || raw.areaId || '').trim();
-    const area = categories.find((a) => a.id === areaId || a.slug === areaId);
+    const matchedArea = categories.find((a) => a.id === areaId || a.slug === areaId);
+    const resolvedCourseId = (raw.courseId || targetCourseId || '').trim();
+    const matchedDomain = allDomainCourses.find(
+      (d) => d.id === resolvedCourseId || d.id === areaId
+    );
+    const area =
+      matchedArea ??
+      (matchedDomain
+        ? {
+            id: matchedDomain.id,
+            name: matchedDomain.name,
+            topics: [targetTopic || matchedDomain.name],
+          }
+        : undefined);
     if (!area) {
       errors.push(`Row ${rowNum}: Unknown category/areaId "${areaId}".`);
       return;
@@ -1565,16 +1595,27 @@ export async function bulkUploadMcqs(req: Request, res: Response): Promise<void>
       return;
     }
 
-    const diffRaw = (raw.difficulty ?? 'Moderate').trim().toLowerCase();
+    const diffRaw = (raw.difficulty ?? defaultDifficulty ?? 'Moderate').trim().toLowerCase();
     const difficulty: Difficulty =
       diffRaw === 'easy' ? 'Easy' : diffRaw === 'difficult' ? 'Difficult' : 'Moderate';
 
+    const resolvedTopic = (
+      (raw.topic ?? '').trim() ||
+      (targetTopic ?? '').trim() ||
+      area.topics[0] ||
+      'General'
+    ).slice(0, 120);
+    const resolvedTopicId = (raw.topicId || targetTopicId || '').trim() || undefined;
+
+    const finalCourseId = matchedDomain?.id || resolvedCourseId || undefined;
     existingKeys.add(dedupeKey);
     inserted.push({
       id: `mcq-${area.id.slice(0, 4)}-${crypto.randomUUID().slice(0, 6)}`,
       areaId: area.id,
       areaName: area.name,
-      topic: (raw.topic ?? area.topics[0] ?? 'General').trim().slice(0, 120),
+      topic: resolvedTopic,
+      ...(finalCourseId ? { courseId: finalCourseId } : {}),
+      ...(resolvedTopicId ? { topicId: resolvedTopicId } : {}),
       difficulty,
       question,
       options,
@@ -1648,6 +1689,57 @@ export async function clearMcqs(req: Request, res: Response): Promise<void> {
     ok: true,
     removedCount: mcqs.length,
     totalMcqs,
+  });
+}
+
+export async function trimMcqsPerCategory(req: Request, res: Response): Promise<void> {
+  const rawMax = Number(req.body?.maxPerCategory ?? 100);
+  const maxPerCategory = Math.max(10, Math.min(500, Number.isFinite(rawMax) ? Math.floor(rawMax) : 100));
+
+  const [categories, allMcqs] = await Promise.all([listCategories(false), listMcqs({})]);
+  const toDeleteIds: string[] = [];
+  const summaryByCategory: Record<string, { before: number; after: number }> = {};
+
+  for (const cat of categories) {
+    const catMcqs = allMcqs.filter((m) => m.areaId === cat.id);
+    if (catMcqs.length <= maxPerCategory) {
+      summaryByCategory[cat.id] = { before: catMcqs.length, after: catMcqs.length };
+      continue;
+    }
+
+    // Keep a balanced split across Easy, Moderate, Difficult
+    const easy = catMcqs.filter((m) => m.difficulty === 'Easy');
+    const moderate = catMcqs.filter((m) => m.difficulty === 'Moderate');
+    const difficult = catMcqs.filter((m) => m.difficulty === 'Difficult');
+
+    const keepIds = new Set<string>();
+    const targetEach = Math.floor(maxPerCategory / 3);
+    for (const q of easy.slice(0, targetEach)) keepIds.add(q.id);
+    for (const q of moderate.slice(0, targetEach)) keepIds.add(q.id);
+    for (const q of difficult.slice(0, targetEach)) keepIds.add(q.id);
+
+    for (const q of catMcqs) {
+      if (keepIds.size >= maxPerCategory) break;
+      keepIds.add(q.id);
+    }
+
+    for (const q of catMcqs) {
+      if (!keepIds.has(q.id)) toDeleteIds.push(q.id);
+    }
+    summaryByCategory[cat.id] = { before: catMcqs.length, after: keepIds.size };
+  }
+
+  for (const id of toDeleteIds) {
+    await deleteMcqById(id);
+  }
+
+  const totalMcqs = await countMcqs();
+  res.json({
+    ok: true,
+    maxPerCategory,
+    removedCount: toDeleteIds.length,
+    totalMcqs,
+    summaryByCategory,
   });
 }
 

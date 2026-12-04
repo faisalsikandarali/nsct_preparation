@@ -47,6 +47,7 @@ import {
   submitContact,
   toggleMyBookmark,
   triggerAdminStudyReminders,
+  trimMcqsPerCategory,
   updateAd,
   updateAdminAdsterraAd,
   updateAdminAdsterraGlobalToggle,
@@ -153,6 +154,7 @@ router.post('/v1/part-b/attempts/:id/submit', asyncHandler(authenticate), partBA
 router.get('/v1/admin/overview', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminOverview));
 router.post('/v1/admin/mcqs/bulk', asyncHandler(authenticate), requireRole('admin'), asyncHandler(bulkUploadMcqs));
 router.post('/v1/admin/mcqs/deduplicate', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deduplicateMcqs));
+router.post('/v1/admin/mcqs/trim', asyncHandler(authenticate), requireRole('admin'), asyncHandler(trimMcqsPerCategory));
 router.post('/v1/admin/mcqs/clear', asyncHandler(authenticate), requireRole('admin'), asyncHandler(clearMcqs));
 router.delete('/v1/admin/mcqs/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteMcq));
 router.post('/v1/admin/categories', asyncHandler(authenticate), requireRole('admin'), asyncHandler(createCategory));

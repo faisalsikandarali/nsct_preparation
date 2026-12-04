@@ -411,7 +411,13 @@ export interface BulkMcqPayloadItem {
 
 export async function adminBulkUploadMcqs(
   items: BulkMcqPayloadItem[],
-  targetAreaId?: string
+  targetAreaId?: string,
+  options?: {
+    targetCourseId?: string;
+    targetTopicId?: string;
+    targetTopic?: string;
+    defaultDifficulty?: Difficulty;
+  }
 ): Promise<{
   ok: boolean;
   insertedCount: number;
@@ -421,7 +427,23 @@ export async function adminBulkUploadMcqs(
 }> {
   return requestJson('/v1/admin/mcqs/bulk', {
     method: 'POST',
-    body: JSON.stringify({ items, targetAreaId }),
+    body: JSON.stringify({
+      items,
+      targetAreaId,
+      ...(options ?? {}),
+    }),
+  });
+}
+
+export async function adminTrimMcqs(maxPerCategory = 100): Promise<{
+  ok: boolean;
+  maxPerCategory: number;
+  removedCount: number;
+  totalMcqs: number;
+}> {
+  return requestJson('/v1/admin/mcqs/trim', {
+    method: 'POST',
+    body: JSON.stringify({ maxPerCategory }),
   });
 }
 
