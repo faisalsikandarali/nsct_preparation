@@ -12,6 +12,7 @@ import {
   deleteAdminAdsterraAd,
   deleteAdminHomePoster,
   deleteAdminRanking,
+  deleteAdminUser,
   deleteBlog,
   deleteCategory,
   deleteContact,
@@ -159,6 +160,7 @@ router.patch('/v1/admin/categories/:id', asyncHandler(authenticate), requireRole
 router.delete('/v1/admin/categories/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteCategory));
 router.patch('/v1/admin/users/:id/role', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminUserRole));
 router.patch('/v1/admin/users/:id/password', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminUserPassword));
+router.delete('/v1/admin/users/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAdminUser));
 router.post('/v1/admin/ads', asyncHandler(authenticate), requireRole('admin'), asyncHandler(createAd));
 router.patch('/v1/admin/ads/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAd));
 router.delete('/v1/admin/ads/:id', asyncHandler(authenticate), requireRole('admin'), asyncHandler(deleteAd));

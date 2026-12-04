@@ -27,6 +27,7 @@ import {
   deleteContactById,
   deleteMcqById,
   deleteRankingByUserId,
+  deleteUserById,
   findBlogBySlug,
   findCategoryByIdOrSlug,
   findMcqsByIds,
@@ -1888,6 +1889,20 @@ export async function updateAdminUserPassword(req: Request, res: Response): Prom
     return;
   }
   res.json({ ok: true, user: updated });
+}
+
+export async function deleteAdminUser(req: Request, res: Response): Promise<void> {
+  const id = String(req.params.id);
+  if (req.authUser?.id === id) {
+    res.status(400).json({ error: 'You cannot delete your own active admin account.' });
+    return;
+  }
+  const removed = await deleteUserById(id);
+  if (!removed) {
+    res.status(404).json({ error: 'User not found.' });
+    return;
+  }
+  res.json({ ok: true, id });
 }
 
 export async function deleteContact(req: Request, res: Response): Promise<void> {

@@ -314,6 +314,31 @@ export async function listAllUsers(): Promise<PublicUser[]> {
   return rows.map((r) => toPublicUser(mapUserRow(r)));
 }
 
+export async function deleteUserById(userId: string): Promise<boolean> {
+  if (!useMysql()) return localStore.deleteUser(userId);
+  const pool = getPool();
+  const cleanupTables = [
+    'part_b_attempts',
+    'mock_attempts',
+    'user_study_planner',
+    'user_achievements',
+    'user_learn_progress',
+    'rankings',
+    'user_area_progress',
+    'attempts',
+  ];
+  for (const tbl of cleanupTables) {
+    try {
+      await pool.execute(`DELETE FROM ${tbl} WHERE user_id = ?`, [userId]);
+    } catch {
+      // Ignore if table doesn't exist or already cascaded
+    }
+  }
+  const [result] = await pool.execute('DELETE FROM users WHERE id = ?', [userId]);
+  const info = result as { affectedRows?: number };
+  return (info.affectedRows ?? 0) > 0;
+}
+
 // ==========================================
 // CATEGORIES & MCQS
 // ==========================================

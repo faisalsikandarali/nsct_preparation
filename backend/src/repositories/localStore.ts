@@ -164,6 +164,23 @@ export const localStore = {
       saveLocalDb();
     }
   },
+  deleteUser(id: string): boolean {
+    const db = loadLocalDb();
+    const before = db.users.length;
+    db.users = db.users.filter((u) => u.id !== id);
+    if (db.users.length === before) return false;
+    delete db.attemptsByUser?.[id];
+    delete db.areaProgressByUser?.[id];
+    db.leaderboard = db.leaderboard.filter((r) => r.userId !== id);
+    delete db.learningProgressByUser?.[id];
+    delete db.mockAttemptsByUser?.[id];
+    delete db.partBAttemptsByUser?.[id];
+    delete db.studyPlannerByUser?.[id];
+    delete db.achievementsByUser?.[id];
+    delete db.seenMcqIdsByUser?.[id];
+    saveLocalDb();
+    return true;
+  },
   updateUserOtp(
     id: string,
     otpCode: string | null,

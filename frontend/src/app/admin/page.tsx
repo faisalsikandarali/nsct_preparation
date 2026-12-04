@@ -41,6 +41,7 @@ import {
   ApiError,
   adminDeleteContact,
   adminDeleteRanking,
+  adminDeleteUser,
   adminUpdateUserPassword,
   adminUpdateUserRole,
   fetchAdminOverview,
@@ -156,6 +157,24 @@ export default function AdminDashboardPage() {
       await loadOverview();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to update user role.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDeleteUser = async (userId: string, email: string) => {
+    if (!window.confirm(`Permanently delete user "${email}" and all their data? They will be logged out immediately.`)) {
+      return;
+    }
+    setBusyId(userId);
+    setError(null);
+    setUserActionMsg(null);
+    try {
+      await adminDeleteUser(userId);
+      setUserActionMsg(`User ${email} permanently deleted.`);
+      await loadOverview();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to delete user.');
     } finally {
       setBusyId(null);
     }
@@ -725,14 +744,26 @@ export default function AdminDashboardPage() {
                         </td>
                         <td className="px-5 py-3.5 text-right">
                           {u.id !== user.id && (
-                            <button
-                              type="button"
-                              disabled={busyId === u.id}
-                              onClick={() => handleToggleRole(u.id, u.role)}
-                              className="rounded-lg border border-[#E7E0D6] px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] disabled:opacity-50 cursor-pointer"
-                            >
-                              {u.role === 'admin' ? 'Set Student' : 'Make Admin'}
-                            </button>
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                disabled={busyId === u.id}
+                                onClick={() => handleToggleRole(u.id, u.role)}
+                                className="rounded-lg border border-[#E7E0D6] px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C] disabled:opacity-50 cursor-pointer"
+                              >
+                                {u.role === 'admin' ? 'Set Student' : 'Make Admin'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyId === u.id}
+                                onClick={() => handleDeleteUser(u.id, u.email)}
+                                title="Permanently Delete User"
+                                className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-[#DC2626] hover:bg-[#DC2626] hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span>Delete</span>
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>

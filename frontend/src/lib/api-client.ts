@@ -971,3 +971,9 @@ export async function adminRunStudyReminders(): Promise<{
     method: 'POST',
   });
 }
+
+export async function adminDeleteUser(id: string): Promise<{ ok: boolean; id: string }> {
+  return requestJson(`/v1/admin/users/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
