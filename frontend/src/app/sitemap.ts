@@ -13,6 +13,9 @@ const DEFAULT_BLOG_SLUGS = [
   'hec-nsct-operating-systems-deadlocks-scheduling-notes',
   'hec-nsct-computer-networks-osi-tcp-subnetting-guide',
   'hec-nsct-oop-solid-principles-software-engineering-guide',
+  'hec-nsct-2027-new-pattern-vs-old-pattern-part-a-part-b',
+  'hec-it-test-vs-hec-nsct-vs-hat-i-complete-comparison-pakistan',
+  'nsct-part-b-prompt-writing-examples-c1-c5-rubric-300-600-words',
 ];
 
 async function getPublishedBlogSlugs(): Promise<string[]> {

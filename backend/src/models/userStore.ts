@@ -367,6 +367,48 @@ export function buildDefaultSeedBlogs(): BlogPost[] {
       isPublished: true,
       createdAt: now,
     },
+    {
+      id: 'blog-seed-2027-new-vs-old',
+      slug: 'hec-nsct-2027-new-pattern-vs-old-pattern-part-a-part-b',
+      title: 'HEC NSCT 2027 New Pattern vs Old Pattern (Part A 75/25 & Part B Prompt Writing)',
+      excerpt:
+        'See everything that changed in HEC NSCT 2027: 75% Computing Core + 25% BS Domain Core across 10 programmes plus the new 30-minute Part B Prompt Writing section.',
+      category: 'NSCT 2027 Blueprint',
+      readTime: '6 min read',
+      content:
+        'Many older websites still show the outdated NSCT weightage. Under the official HEC NSCT 2027 Framework, the test spans 2 hours 30 minutes across two parts:\n\n1. Part A (2 Hours, No Negative Marking):\n- Section I (75%): 10 equal-weight Computing Core courses (Programming Fundamentals, OOP, Database Systems, Data Structures, Algorithms, Operating Systems, Computer Networks, Software Engineering, Information Security, Artificial Intelligence).\n- Section II (25%): 3 Domain Core courses specific to your BS degree (CS, SE, AI, DS, Cyber Security, IT, CE, Bioinformatics, ISY, Multimedia & Gaming).\n\n2. Part B (30 Minutes, 100 Marks):\n- Scenario-based Technical Prompt Writing (300–600 words) graded on C1–C5 criteria.\n\nPractice the updated 2027 format free at https://nsctpreparation.com/mock-test and https://nsctpreparation.com/prompt-practice.\n\nTags: #HECNSCT2027 #NSCTNewPattern #PartBPromptWriting #BSCS #Pakistan',
+      author: 'nsctpreparation Editorial',
+      isPublished: true,
+      createdAt: now,
+    },
+    {
+      id: 'blog-seed-hec-it-vs-nsct-vs-hat',
+      slug: 'hec-it-test-vs-hec-nsct-vs-hat-i-complete-comparison-pakistan',
+      title: 'HEC IT Test vs HEC NSCT 2027 vs HAT-I — Complete Comparison for Pakistani Students',
+      excerpt:
+        'Confused between HEC NSCT, HEC HAT-I, and USAT-CS? Compare eligibility, syllabus, negative marking, and preparation strategy for Pakistani computing students.',
+      category: 'Exam Comparison',
+      readTime: '5 min read',
+      content:
+        'Pakistani computing students frequently search for "HEC IT test" when looking for three different HEC assessments:\n\n1. HEC NSCT 2027 (National Skill Competency Test):\n- For: 7th & 8th semester BS Computing students.\n- Syllabus: Part A (75% Computing Core + 25% BS Domain Core) + Part B Prompt Writing (C1–C5).\n\n2. HEC HAT-I (Higher Education Aptitude Test):\n- For: MS/MPhil & scholarship applicants.\n- Syllabus: 40% Quantitative, 30% Verbal, 30% Analytical Reasoning.\n\n3. HEC USAT-CS:\n- For: Undergraduate BS CS admission.\n\nIf you are in your 7th or 8th semester at FAST, NUST, COMSATS, UET, PU, GCUF, BZU, or VU, start your free NSCT 2027 prep at https://nsctpreparation.com/exam-guide.\n\nTags: #HECITTest #HECNSCT #HECHAT #USATCS #PakistanUniversities',
+      author: 'nsctpreparation Editorial',
+      isPublished: true,
+      createdAt: now,
+    },
+    {
+      id: 'blog-seed-part-b-prompt-examples',
+      slug: 'nsct-part-b-prompt-writing-examples-c1-c5-rubric-300-600-words',
+      title: 'NSCT Part B Prompt Writing Examples (300–600 Words) & C1–C5 Rubric Guide',
+      excerpt:
+        'Master HEC NSCT 2027 Part B Prompt Writing in 30 minutes: learn the exact C1–C5 100-mark rubric, common mistakes to avoid, and a high-scoring prompt template.',
+      category: 'Part B Prompt Writing',
+      readTime: '7 min read',
+      content:
+        'Part B is the biggest differentiator in HEC NSCT 2027. You get 30 minutes to write a structured 300–600 word technical prompt for an engineering scenario.\n\nC1–C5 Scoring Rubric (100 Marks):\n- C1 (25 Marks): Problem Framing & System Decomposition.\n- C2 (25 Marks): Contextual & Stakeholder Reasoning.\n- C3 (20 Marks): Constraints, Boundaries & Risk Awareness.\n- C4 (20 Marks): Verification, Metrics & Acceptance Criteria.\n- C5 (10 Marks): Prompt Craft & Structured Output Format.\n\nPro Tip: Never copy-paste the scenario description as padding. Always specify Role, Context, Decomposed Tasks, Hard Constraints, Failure Modes, and Output Schema.\n\nTry the live Part B Prompt Writing Studio with instant C1–C5 scoring at https://nsctpreparation.com/prompt-practice.\n\nTags: #NSCTPartB #PromptWriting #C1C5Rubric #HECNSCT2027',
+      author: 'nsctpreparation Editorial',
+      isPublished: true,
+      createdAt: now,
+    },
   ];
 }
 
