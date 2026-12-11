@@ -25,6 +25,9 @@ import {
   MockResultAnalysis,
   PartBAttemptRecord,
   PartBAttemptStatus,
+  PaymentMethod,
+  PaymentRequestRecord,
+  PaymentStatus,
   PolicySection,
   PublicUser,
   SitePageDoc,
@@ -62,6 +65,7 @@ function mapUserRow(row: RowDataPacket): UserRecord {
     role: row.role === 'admin' ? 'admin' : 'student',
     passwordHash: String(row.password_hash),
     isVerified: row.is_verified === undefined ? true : Boolean(Number(row.is_verified)),
+    paymentStatus: (row.payment_status as PaymentStatus) || 'approved',
     otpCode: row.otp_code ? String(row.otp_code) : null,
     otpExpiresAt: row.otp_expires_at !== null && row.otp_expires_at !== undefined ? Number(row.otp_expires_at) : null,
     otpSendCount: Number(row.otp_send_count) || 0,
@@ -192,8 +196,8 @@ export async function findUserByEmail(email: string): Promise<UserRecord | null>
 export async function createUser(user: UserRecord): Promise<PublicUser> {
   if (!useMysql()) return localStore.createUser(user);
   await getPool().execute(
-    `INSERT INTO users (id, name, email, semester, university, role, password_hash, is_verified, otp_code, otp_expires_at, otp_send_count, failed_login_attempts, locked_until, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO users (id, name, email, semester, university, role, password_hash, is_verified, payment_status, otp_code, otp_expires_at, otp_send_count, failed_login_attempts, locked_until, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       user.id,
       user.name,
@@ -203,6 +207,7 @@ export async function createUser(user: UserRecord): Promise<PublicUser> {
       user.role,
       user.passwordHash,
       user.isVerified === false ? 0 : 1,
+      user.paymentStatus ?? 'approved',
       user.otpCode ?? null,
       user.otpExpiresAt ?? null,
       user.otpSendCount ?? 0,
@@ -1512,4 +1517,136 @@ export async function unlockAchievementsForUser(
     );
   }
   return getUnlockedAchievementsMap(userId);
+}
+
+function mapPaymentRow(row: RowDataPacket): PaymentRequestRecord {
+  return {
+    id: String(row.id),
+    userId: String(row.user_id),
+    userName: String(row.user_name),
+    userEmail: String(row.user_email),
+    university: String(row.university),
+    semester: String(row.semester),
+    method: row.method === 'easypaisa' ? 'easypaisa' : 'jazzcash',
+    amountPkr: Number(row.amount_pkr) || 0,
+    transactionId: String(row.transaction_id || ''),
+    screenshotDataUrl: row.screenshot_data ? String(row.screenshot_data) : null,
+    screenshotHash: row.screenshot_hash ? String(row.screenshot_hash) : null,
+    status: (row.status as PaymentStatus) || 'pending',
+    rejectionReason: row.rejection_reason ? String(row.rejection_reason) : null,
+    reviewedBy: row.reviewed_by ? String(row.reviewed_by) : null,
+    reviewedAt: row.reviewed_at ? new Date(row.reviewed_at).toISOString() : null,
+    createdAt: new Date(row.created_at).toISOString(),
+  };
+}
+
+export async function createPaymentRequest(
+  record: PaymentRequestRecord
+): Promise<PaymentRequestRecord> {
+  if (!useMysql()) return localStore.createPaymentRequest(record);
+  await getPool().execute(
+    `INSERT INTO payment_requests (
+      id, user_id, user_name, user_email, university, semester,
+      method, amount_pkr, transaction_id, screenshot_data, screenshot_hash,
+      status, rejection_reason, reviewed_by, reviewed_at, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      record.id,
+      record.userId,
+      record.userName,
+      record.userEmail,
+      record.university,
+      record.semester,
+      record.method,
+      record.amountPkr,
+      record.transactionId,
+      record.screenshotDataUrl ?? null,
+      record.screenshotHash ?? null,
+      record.status,
+      record.rejectionReason ?? null,
+      record.reviewedBy ?? null,
+      record.reviewedAt ? new Date(record.reviewedAt) : null,
+      new Date(record.createdAt),
+    ]
+  );
+  return record;
+}
+
+export async function listPaymentRequests(): Promise<PaymentRequestRecord[]> {
+  if (!useMysql()) return localStore.listPaymentRequests();
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    'SELECT * FROM payment_requests ORDER BY created_at DESC LIMIT 300'
+  );
+  return rows.map(mapPaymentRow);
+}
+
+export async function findPaymentRequestById(
+  id: string
+): Promise<PaymentRequestRecord | null> {
+  if (!useMysql()) return localStore.findPaymentRequestById(id);
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    'SELECT * FROM payment_requests WHERE id = ? LIMIT 1',
+    [id]
+  );
+  return rows[0] ? mapPaymentRow(rows[0]) : null;
+}
+
+export async function findDuplicatePaymentProof(
+  transactionId: string,
+  screenshotHash: string | null,
+  excludeUserId?: string
+): Promise<PaymentRequestRecord | null> {
+  if (!useMysql()) {
+    return localStore.findDuplicatePaymentProof(transactionId, screenshotHash, excludeUserId);
+  }
+  const cleanTid = transactionId.trim().toUpperCase();
+  const conds: string[] = [];
+  const params: unknown[] = [];
+  if (cleanTid) {
+    conds.push('UPPER(transaction_id) = ?');
+    params.push(cleanTid);
+  }
+  if (screenshotHash) {
+    conds.push('screenshot_hash = ?');
+    params.push(screenshotHash);
+  }
+  if (conds.length === 0) return null;
+
+  let sql = `SELECT * FROM payment_requests WHERE status <> 'rejected' AND (${conds.join(' OR ')})`;
+  if (excludeUserId) {
+    sql += ' AND user_id <> ?';
+    params.push(excludeUserId);
+  }
+  sql += ' LIMIT 1';
+  const [rows] = await getPool().query<RowDataPacket[]>(sql, params);
+  return rows[0] ? mapPaymentRow(rows[0]) : null;
+}
+
+export async function updatePaymentRequestStatus(
+  id: string,
+  status: PaymentStatus,
+  reviewedBy: string,
+  rejectionReason?: string | null
+): Promise<PaymentRequestRecord | null> {
+  if (!useMysql()) {
+    return localStore.updatePaymentRequestStatus(id, status, reviewedBy, rejectionReason);
+  }
+  const now = new Date();
+  await getPool().execute(
+    'UPDATE payment_requests SET status = ?, reviewed_by = ?, reviewed_at = ?, rejection_reason = ? WHERE id = ?',
+    [status, reviewedBy, now, rejectionReason ?? null, id]
+  );
+  return findPaymentRequestById(id);
+}
+
+export async function updateUserPaymentStatusById(
+  userId: string,
+  status: PaymentStatus
+): Promise<UserRecord | null> {
+  if (!useMysql()) return localStore.updateUserPaymentStatus(userId, status);
+  await getPool().execute('UPDATE users SET payment_status = ? WHERE id = ?', [
+    status,
+    userId,
+  ]);
+  return findUserById(userId);
 }

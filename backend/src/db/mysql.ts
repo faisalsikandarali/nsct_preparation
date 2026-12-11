@@ -52,6 +52,7 @@ const DDL_STATEMENTS = [
     role ENUM('student', 'admin') NOT NULL DEFAULT 'student',
     password_hash VARCHAR(255) NOT NULL,
     is_verified TINYINT(1) NOT NULL DEFAULT 1,
+    payment_status ENUM('approved', 'pending', 'rejected') NOT NULL DEFAULT 'approved',
     otp_code VARCHAR(16) NULL,
     otp_expires_at BIGINT NULL,
     otp_send_count INT NOT NULL DEFAULT 0,
@@ -248,6 +249,28 @@ const DDL_STATEMENTS = [
     unlocked_at DATETIME(3) NOT NULL,
     PRIMARY KEY (user_id, badge_id),
     CONSTRAINT fk_ach_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB`,
+  `CREATE TABLE IF NOT EXISTS payment_requests (
+    id VARCHAR(64) PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    user_name VARCHAR(100) NOT NULL,
+    user_email VARCHAR(254) NOT NULL,
+    university VARCHAR(120) NOT NULL,
+    semester VARCHAR(40) NOT NULL,
+    method ENUM('jazzcash', 'easypaisa') NOT NULL,
+    amount_pkr INT NOT NULL,
+    transaction_id VARCHAR(80) NOT NULL DEFAULT '',
+    screenshot_data MEDIUMTEXT NULL,
+    screenshot_hash VARCHAR(64) NULL,
+    status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    rejection_reason VARCHAR(255) NULL,
+    reviewed_by VARCHAR(254) NULL,
+    reviewed_at DATETIME(3) NULL,
+    created_at DATETIME(3) NOT NULL,
+    INDEX idx_payment_status_created (status, created_at DESC),
+    INDEX idx_payment_tid (transaction_id),
+    INDEX idx_payment_hash (screenshot_hash),
+    CONSTRAINT fk_payment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   ) ENGINE=InnoDB`,
 ];
 
@@ -447,6 +470,23 @@ async function ensureUserOtpColumns(
   }
 }
 
+async function ensureUserPaymentColumn(
+  activePool: mysql.Pool,
+  databaseName: string
+): Promise<void> {
+  const [existing] = await activePool.query<mysql.RowDataPacket[]>(
+    `SELECT COUNT(*) AS cnt
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'users' AND COLUMN_NAME = 'payment_status'`,
+    [databaseName]
+  );
+  if (Number(existing[0]?.cnt || 0) === 0) {
+    await activePool.query(
+      `ALTER TABLE users ADD COLUMN payment_status ENUM('approved', 'pending', 'rejected') NOT NULL DEFAULT 'approved'`
+    );
+  }
+}
+
 async function ensureMcqsDropCategoryFk(
   activePool: mysql.Pool,
   databaseName: string
@@ -496,6 +536,7 @@ export async function initDatabase(): Promise<void> {
     }
     await ensureMcqPhase2Columns(activePool, cfg.database);
     await ensureUserOtpColumns(activePool, cfg.database);
+    await ensureUserPaymentColumn(activePool, cfg.database);
     await ensureMcqsDropCategoryFk(activePool, cfg.database);
     await seedIfEmpty(activePool);
 

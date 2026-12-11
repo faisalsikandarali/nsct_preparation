@@ -14,6 +14,9 @@ import {
   MockExamAttemptRecord,
   MockResultAnalysis,
   PartBAttemptRecord,
+  PaymentMethod,
+  PaymentRequestRecord,
+  PaymentStatus,
   PublicUser,
   SitePageDoc,
   StudyPlannerRecord,
@@ -34,6 +37,7 @@ interface LocalDatabase {
   partBAttemptsByUser?: Record<string, PartBAttemptRecord[]>;
   studyPlannerByUser?: Record<string, StudyPlannerRecord>;
   achievementsByUser?: Record<string, Record<string, string>>;
+  paymentRequests?: PaymentRequestRecord[];
   leaderboard: LeaderboardEntry[];
   categories: SubjectArea[];
   mcqs: MCQItem[];
@@ -751,5 +755,65 @@ export const localStore = {
     }
     if (changed) saveLocalDb();
     return { ...db.achievementsByUser[userId] };
+  },
+  createPaymentRequest(record: PaymentRequestRecord): PaymentRequestRecord {
+    const db = loadLocalDb();
+    if (!db.paymentRequests) db.paymentRequests = [];
+    db.paymentRequests.unshift(record);
+    saveLocalDb();
+    return record;
+  },
+  listPaymentRequests(): PaymentRequestRecord[] {
+    return [...(loadLocalDb().paymentRequests ?? [])].sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt)
+    );
+  },
+  findPaymentRequestById(id: string): PaymentRequestRecord | null {
+    return (loadLocalDb().paymentRequests ?? []).find((r) => r.id === id) ?? null;
+  },
+  findDuplicatePaymentProof(
+    transactionId: string,
+    screenshotHash: string | null,
+    excludeUserId?: string
+  ): PaymentRequestRecord | null {
+    const list = loadLocalDb().paymentRequests ?? [];
+    const cleanTid = transactionId.trim().toUpperCase();
+    return (
+      list.find((r) => {
+        if (r.status === 'rejected') return false;
+        if (excludeUserId && r.userId === excludeUserId) return false;
+        if (cleanTid && r.transactionId.trim().toUpperCase() === cleanTid) return true;
+        if (screenshotHash && r.screenshotHash && r.screenshotHash === screenshotHash) return true;
+        return false;
+      }) ?? null
+    );
+  },
+  updatePaymentRequestStatus(
+    id: string,
+    status: PaymentStatus,
+    reviewedBy: string,
+    rejectionReason?: string | null
+  ): PaymentRequestRecord | null {
+    const db = loadLocalDb();
+    const list = db.paymentRequests ?? [];
+    const idx = list.findIndex((r) => r.id === id);
+    if (idx === -1) return null;
+    list[idx] = {
+      ...list[idx],
+      status,
+      reviewedBy,
+      reviewedAt: new Date().toISOString(),
+      rejectionReason: rejectionReason ?? null,
+    };
+    saveLocalDb();
+    return list[idx];
+  },
+  updateUserPaymentStatus(userId: string, status: PaymentStatus): UserRecord | null {
+    const db = loadLocalDb();
+    const user = db.users.find((u) => u.id === userId);
+    if (!user) return null;
+    user.paymentStatus = status;
+    saveLocalDb();
+    return user;
   },
 };

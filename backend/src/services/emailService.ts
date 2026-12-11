@@ -7,7 +7,8 @@ export type EmailLogCategory =
   | 'prompt-scenario'
   | 'study-reminder'
   | 'inactivity-reminder'
-  | 'otp';
+  | 'otp'
+  | 'payment';
 
 export interface EmailLogEntry {
   id: string;
@@ -516,5 +517,111 @@ export async function sendAutomatedStudyReminderEmail({
       error: err instanceof Error ? err.message : 'SMTP error',
     });
     throw err;
+  }
+}
+
+export async function sendPaymentDecisionEmail(params: {
+  to: string;
+  name: string;
+  status: 'approved' | 'rejected';
+  amountPkr: number;
+  method: string;
+  reason?: string;
+}): Promise<{ sent: boolean; note?: string }> {
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const siteUrl = (process.env.FRONTEND_URL?.trim() || 'https://nsctpreparation.com').replace(
+    /\/+$/,
+    ''
+  );
+
+  const isApproved = params.status === 'approved';
+  const subject = isApproved
+    ? 'Account Approved — NSCT Preparation Payment Verified!'
+    : 'Payment Proof Review Update — NSCT Preparation';
+
+  if (!smtpUser || !smtpPass) {
+    await recordEmailLog({
+      category: 'payment',
+      recipient: params.to,
+      recipientCount: 1,
+      subject,
+      status: 'failed',
+      error: 'SMTP not configured',
+    });
+    return { sent: false, note: 'SMTP not configured on server' };
+  }
+
+  const host = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+  const port = Number(process.env.SMTP_PORT) || 587;
+  const secure = port === 465;
+  const fromAddress = process.env.SMTP_FROM?.trim() || `"NSCT Preparation" <${smtpUser}>`;
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: { user: smtpUser, pass: smtpPass },
+  });
+
+  const safeName = (params.name || 'Student').replace(/[<>&"']/g, '');
+  const safeReason = (
+    params.reason || 'Transaction ID or screenshot did not match received payment.'
+  ).replace(/[<>&"']/g, '');
+  const heading = isApproved
+    ? `Welcome to NSCT Preparation, ${safeName}!`
+    : `Payment Verification Update, ${safeName}`;
+  const bodyCopy = isApproved
+    ? `Your ${params.method.toUpperCase()} payment of <strong>Rs. ${params.amountPkr} PKR</strong> has been verified by the admin. Your account is now active — sign in to access your dashboard, timed CBT mock exams, and Part B Prompt Writing Studio.`
+    : `We could not match your ${params.method.toUpperCase()} payment proof (Rs. ${params.amountPkr} PKR).<br/><strong>Reason:</strong> ${safeReason}<br/>Please visit the Login page to resubmit a clear screenshot or valid Transaction ID (TID).`;
+  const ctaUrl = `${siteUrl}/login`;
+  const ctaLabel = isApproved ? 'Sign In & Start Studying' : 'Resubmit Payment Proof';
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #E7E0D6; border-radius: 16px; background: #FAF6F0; color: #1C1917;">
+      <p style="margin: 0 0 8px; font-size: 12px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; color: ${isApproved ? '#0D9488' : '#DC2626'};">
+        HEC NSCT 2027 · Account Status
+      </p>
+      <h2 style="margin: 0 0 12px; font-size: 20px;">${heading}</h2>
+      <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #44403C;">
+        ${bodyCopy}
+      </p>
+      <div style="margin: 20px 0; text-align: center;">
+        <a href="${ctaUrl}" style="display: inline-block; padding: 12px 24px; border-radius: 999px; background: #EA580C; color: #FFFFFF; font-weight: bold; font-size: 14px; text-decoration: none;">
+          ${ctaLabel}
+        </a>
+      </div>
+      <p style="margin: 0; font-size: 11px; color: #78716C; text-align: center;">
+        NSCT Preparation (${siteUrl})
+      </p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: fromAddress,
+      to: params.to,
+      subject,
+      text: `${heading}\n\n${isApproved ? 'Your payment is verified and your account is now open.' : `Reason: ${params.reason || ''}`}\n\nOpen: ${ctaUrl}`,
+      html,
+    });
+    await recordEmailLog({
+      category: 'payment',
+      recipient: params.to,
+      recipientCount: 1,
+      subject,
+      status: 'sent',
+    });
+    return { sent: true };
+  } catch (err) {
+    const errMsg = err instanceof Error ? err.message : 'SMTP error';
+    await recordEmailLog({
+      category: 'payment',
+      recipient: params.to,
+      recipientCount: 1,
+      subject,
+      status: 'failed',
+      error: errMsg,
+    });
+    return { sent: false, note: errMsg };
   }
 }

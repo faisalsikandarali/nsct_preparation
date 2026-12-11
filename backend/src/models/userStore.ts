@@ -2,6 +2,49 @@ import { PartBAIFeedback } from '../services/promptAssessmentService';
 import { SnapshotQuestion } from './nsct2027';
 import { UserRole } from '../utils/security';
 
+export type PaymentMethod = 'jazzcash' | 'easypaisa';
+export type PaymentStatus = 'approved' | 'pending' | 'rejected';
+
+export interface PaymentConfigDoc {
+  paymentRequired: boolean;
+  feeAmountPkr: number;
+  jazzCashNumber: string;
+  jazzCashTitle: string;
+  easyPaisaNumber: string;
+  easyPaisaTitle: string;
+  instructions: string;
+}
+
+export interface PaymentRequestRecord {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  university: string;
+  semester: string;
+  method: PaymentMethod;
+  amountPkr: number;
+  transactionId: string;
+  screenshotDataUrl?: string | null;
+  screenshotHash?: string | null;
+  status: PaymentStatus;
+  rejectionReason?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  createdAt: string;
+}
+
+export const DEFAULT_PAYMENT_CONFIG: PaymentConfigDoc = {
+  paymentRequired: false,
+  feeAmountPkr: 500,
+  jazzCashNumber: '',
+  jazzCashTitle: '',
+  easyPaisaNumber: '',
+  easyPaisaTitle: '',
+  instructions:
+    'Send the registration fee to JazzCash or EasyPaisa, then click "Yes, I Have Paid" and upload your payment screenshot or Transaction ID (TID).',
+};
+
 export interface UserRecord {
   id: string;
   name: string;
@@ -11,6 +54,7 @@ export interface UserRecord {
   role: UserRole;
   passwordHash: string;
   isVerified?: boolean;
+  paymentStatus?: PaymentStatus;
   otpCode?: string | null;
   otpExpiresAt?: number | null;
   otpSendCount?: number;
@@ -26,6 +70,7 @@ export interface PublicUser {
   semester: string;
   university: string;
   role: UserRole;
+  paymentStatus?: PaymentStatus;
   createdAt: string;
 }
 
@@ -468,6 +513,7 @@ export function toPublicUser(user: UserRecord): PublicUser {
     semester: user.semester,
     university: user.university,
     role: user.role,
+    paymentStatus: user.paymentStatus ?? 'approved',
     createdAt: user.createdAt,
   };
 }

@@ -20,6 +20,7 @@ const CATEGORY_LABELS: Record<EmailLogCategory, string> = {
   'study-reminder': 'Study Goal (3-Day)',
   'inactivity-reminder': 'Inactivity (2/Wk)',
   otp: 'OTP Verification',
+  payment: 'Payment Approval',
 };
 
 export function EmailCenterManager() {

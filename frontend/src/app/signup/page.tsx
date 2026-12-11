@@ -14,12 +14,17 @@ import {
   ArrowRight,
   Check,
   AlertCircle,
+  Clock,
+  CheckCircle2,
+  ArrowLeft,
 } from 'lucide-react';
-import { authSignup } from '@/lib/api-client';
+import { authSignup, fetchPublicPaymentConfig } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { GoogleSignInSection } from '@/components/auth/GoogleSignInSection';
 import { EmailOtpVerifyCard } from '@/components/auth/EmailOtpVerifyCard';
+import { PaymentProofSection } from '@/components/auth/PaymentProofSection';
+import { PaymentMethod, PublicPaymentConfig } from '@/types/nsct';
 import { cn } from '@/lib/cn';
 
 const SEMESTER_OPTIONS = [
@@ -50,6 +55,15 @@ export default function SignupPage() {
   const [pendingOtpEmail, setPendingOtpEmail] = useState<string | null>(null);
   const [pendingOtpMsg, setPendingOtpMsg] = useState<string | null>(null);
   const [pendingOtpSendCount, setPendingOtpSendCount] = useState<number>(1);
+  const [paymentConfig, setPaymentConfig] = useState<PublicPaymentConfig | null>(null);
+  const [signupStep, setSignupStep] = useState<'details' | 'payment' | 'pending_done'>('details');
+  const [pendingPaymentMessage, setPendingPaymentMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchPublicPaymentConfig()
+      .then((cfg) => setPaymentConfig(cfg))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!authLoading && user && !googleOnboarding) {
@@ -91,6 +105,11 @@ export default function SignupPage() {
       return;
     }
 
+    if (paymentConfig?.paymentRequired) {
+      setSignupStep('payment');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await authSignup({
@@ -100,6 +119,14 @@ export default function SignupPage() {
         university: university.trim(),
         password,
       });
+      if (res.paymentPending) {
+        setPendingPaymentMessage(
+          res.message ||
+            'Your payment proof has been submitted to Admin. Your account will be approved within 2 hours and you will receive an email.'
+        );
+        setSignupStep('pending_done');
+        return;
+      }
       if (res.needsVerification) {
         setPendingOtpEmail(res.email || email.trim().toLowerCase());
         setPendingOtpMsg(res.message || null);
@@ -113,6 +140,44 @@ export default function SignupPage() {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create account.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePaymentSignup = async (proof: {
+    paymentMethod: PaymentMethod;
+    transactionId: string;
+    screenshotDataUrl: string;
+  }) => {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await authSignup({
+        name: name.trim(),
+        email: email.trim(),
+        semester,
+        university: university.trim(),
+        password,
+        paymentMethod: proof.paymentMethod,
+        transactionId: proof.transactionId,
+        screenshotDataUrl: proof.screenshotDataUrl,
+      });
+      if (res.paymentPending) {
+        setPendingPaymentMessage(
+          res.message ||
+            'Your payment proof has been submitted to Admin. Your account will be approved within 2 hours and you will receive an email.'
+        );
+        setSignupStep('pending_done');
+        return;
+      }
+      if (res.token && res.user) {
+        setSession(res.token, res.user);
+        router.push('/dashboard');
+        router.refresh();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to submit payment proof.');
     } finally {
       setSubmitting(false);
     }
@@ -153,7 +218,81 @@ export default function SignupPage() {
         {/* Right Sign Up Form Card (shown first on mobile) */}
         <div className="order-1 lg:order-2 lg:col-span-7 rounded-[20px] sm:rounded-[24px] border border-[#E7E0D6] bg-white p-5 sm:p-10 shadow-sm">
           <div className="max-w-lg w-full mx-auto space-y-5 sm:space-y-6">
-            {pendingOtpEmail ? (
+            {signupStep === 'pending_done' ? (
+              <div className="space-y-5 text-center py-6">
+                <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#FFEDD5] text-[#EA580C]">
+                  <Clock className="h-7 w-7" />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#0D9488]">
+                    Request Sent to Admin
+                  </p>
+                  <h2 className="font-heading text-2xl font-bold text-[#1C1917]">
+                    Account Approval Within 2 Hours
+                  </h2>
+                  <p className="text-sm text-stone-600 leading-relaxed">
+                    {pendingPaymentMessage}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0] p-4 text-xs text-stone-700 space-y-1">
+                  <p className="font-bold flex items-center justify-center gap-1.5 text-[#0D9488]">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Email Confirmation Included</span>
+                  </p>
+                  <p>As soon as the admin matches your payment, your account will open and you will receive an email at <strong>{email}</strong>.</p>
+                </div>
+                <div className="flex flex-wrap justify-center gap-3 pt-2">
+                  <Link
+                    href="/login"
+                    className="rounded-full bg-[#EA580C] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#C2410C]"
+                  >
+                    Go to Login
+                  </Link>
+                  <Link
+                    href="/"
+                    className="rounded-full border border-[#E7E0D6] px-6 py-2.5 text-sm font-bold text-[#1C1917] hover:border-[#EA580C]"
+                  >
+                    Back to Home
+                  </Link>
+                </div>
+              </div>
+            ) : signupStep === 'payment' && paymentConfig ? (
+              <div className="space-y-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setSignupStep('details');
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-[#EA580C]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back to Account Details</span>
+                </button>
+                <div className="space-y-1">
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#EA580C]">
+                    Step 2 of 2 · Registration Payment
+                  </p>
+                  <h2 className="font-heading text-2xl font-bold text-[#1C1917]">
+                    Pay Fee &amp; Submit Proof
+                  </h2>
+                </div>
+                {error && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-[#DC2626]"
+                  >
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                )}
+                <PaymentProofSection
+                  config={paymentConfig}
+                  submitting={submitting}
+                  onSubmitProof={handlePaymentSignup}
+                />
+              </div>
+            ) : pendingOtpEmail ? (
               <EmailOtpVerifyCard
                 email={pendingOtpEmail}
                 initialMessage={pendingOtpMsg}
@@ -350,7 +489,13 @@ export default function SignupPage() {
                 disabled={submitting}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EA580C] py-3.5 text-sm font-bold text-white shadow-terracottaGlow hover:bg-[#C2410C] transition-colors disabled:opacity-50"
               >
-                <span>{submitting ? 'Creating account...' : 'Create Account'}</span>
+                <span>
+                  {submitting
+                    ? 'Creating account...'
+                    : paymentConfig?.paymentRequired
+                    ? `Continue to Payment (Rs. ${paymentConfig.feeAmountPkr})`
+                    : 'Create Account'}
+                </span>
                 {!submitting && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>

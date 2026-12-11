@@ -51,9 +51,11 @@ export function createApiApp() {
     })
   );
   app.use(cookieParser());
-  // Tight default JSON body limit (512kb); only poster upload & bulk MCQ upload accept up to 5mb.
+  // Tight default JSON body limit (512kb); allow 5mb on poster, bulk MCQ, and payment screenshot routes.
   app.use('/api/v1/admin/poster', express.json({ limit: '5mb' }));
   app.use('/api/v1/admin/mcqs/bulk', express.json({ limit: '5mb' }));
+  app.use('/api/v1/auth/signup', express.json({ limit: '5mb' }));
+  app.use('/api/v1/payment/resubmit', express.json({ limit: '5mb' }));
   app.use(express.json({ limit: '512kb' }));
   app.use(sanitizeRequestInputs);
   app.use(enforceSameOriginForMutations(allowedOrigins));

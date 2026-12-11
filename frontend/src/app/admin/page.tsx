@@ -26,6 +26,7 @@ import {
   ArrowLeft,
   ChevronRight,
   PenTool,
+  Wallet,
 } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { BrandMark } from '@/components/ui/BrandMark';
@@ -37,6 +38,7 @@ import { BlogManager } from '@/components/admin/BlogManager';
 import { PrivacyPolicyManager } from '@/components/admin/PrivacyPolicyManager';
 import { PromptWritingManager } from '@/components/admin/PromptWritingManager';
 import { EmailCenterManager } from '@/components/admin/EmailCenterManager';
+import { PaymentManager } from '@/components/admin/PaymentManager';
 import {
   ApiError,
   adminDeleteContact,
@@ -60,6 +62,7 @@ type AdminSectionId =
   | 'ads'
   | 'poster'
   | 'emails'
+  | 'payments'
   | 'privacy'
   | 'contacts';
 
@@ -75,7 +78,10 @@ interface SidebarGroup {
 const SIDEBAR_GROUPS: SidebarGroup[] = [
   {
     label: 'Command Center',
-    items: [{ id: 'overview', label: 'Overview', icon: LayoutDashboard }],
+    items: [
+      { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+      { id: 'payments', label: 'Payments & Earnings', icon: Wallet },
+    ],
   },
   {
     label: 'Study Content',
@@ -863,6 +869,8 @@ export default function AdminDashboardPage() {
           {data && activeSection === 'poster' && <HomePosterManager />}
 
           {data && activeSection === 'prompt-writing' && <PromptWritingManager />}
+
+          {data && activeSection === 'payments' && <PaymentManager />}
 
           {data && activeSection === 'emails' && <EmailCenterManager />}
 

@@ -516,7 +516,8 @@ export type EmailLogCategory =
   | 'prompt-scenario'
   | 'study-reminder'
   | 'inactivity-reminder'
-  | 'otp';
+  | 'otp'
+  | 'payment';
 
 export interface EmailLogEntry {
   id: string;
@@ -574,4 +575,46 @@ export interface AchievementsResponse {
   unlockedCount: number;
   totalCount: number;
   achievements: AchievementItem[];
+}
+
+export type PaymentMethod = 'jazzcash' | 'easypaisa';
+export type PaymentStatus = 'pending' | 'approved' | 'rejected';
+
+export interface PublicPaymentConfig {
+  paymentRequired: boolean;
+  feeAmountPkr: number;
+  jazzCashNumber: string;
+  jazzCashTitle: string;
+  easyPaisaNumber: string;
+  easyPaisaTitle: string;
+  instructions: string;
+}
+
+export interface PaymentRequestItem {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  university: string;
+  semester: string;
+  method: PaymentMethod;
+  amountPkr: number;
+  transactionId: string;
+  screenshotDataUrl?: string | null;
+  status: PaymentStatus;
+  rejectionReason?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  createdAt: string;
+}
+
+export interface AdminPaymentsOverview {
+  config: PublicPaymentConfig;
+  stats: {
+    totalEarningsPkr: number;
+    approvedCount: number;
+    pendingCount: number;
+    rejectedCount: number;
+  };
+  requests: PaymentRequestItem[];
 }

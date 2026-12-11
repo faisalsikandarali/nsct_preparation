@@ -9,6 +9,7 @@ import {
   AdTheme,
   AdminOverviewData,
   AdminPartBSubmission,
+  AdminPaymentsOverview,
   AttemptRecord,
   BlogPost,
   DashboardData,
@@ -24,7 +25,9 @@ import {
   PartBHistoryResponse,
   PartBLeaderboardResponse,
   PartBScenario,
+  PaymentMethod,
   PolicySection,
+  PublicPaymentConfig,
   StudyPlannerData,
   RankingsResponse,
   SitePageDoc,
@@ -301,11 +304,15 @@ export async function authSignup(payload: {
   password: string;
   semester: string;
   university: string;
+  paymentMethod?: PaymentMethod;
+  transactionId?: string;
+  screenshotDataUrl?: string;
 }): Promise<{
   token?: string;
   user?: UserProfile;
   ok?: boolean;
   needsVerification?: boolean;
+  paymentPending?: boolean;
   email?: string;
   otpExpiresInSeconds?: number;
   otpSendCount?: number;
@@ -1015,5 +1022,53 @@ export async function adminRunStudyReminders(): Promise<{
 export async function adminDeleteUser(id: string): Promise<{ ok: boolean; id: string }> {
   return requestJson(`/v1/admin/users/${encodeURIComponent(id)}`, {
     method: 'DELETE',
+  });
+}
+
+export async function fetchPublicPaymentConfig(): Promise<PublicPaymentConfig> {
+  return requestJson('/v1/payment/config');
+}
+
+export async function resubmitPaymentProof(payload: {
+  email: string;
+  password: string;
+  paymentMethod: PaymentMethod;
+  transactionId?: string;
+  screenshotDataUrl?: string;
+}): Promise<{ ok: boolean; message: string }> {
+  return requestJson('/v1/payment/resubmit', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchAdminPayments(): Promise<AdminPaymentsOverview> {
+  return requestJson('/v1/admin/payments');
+}
+
+export async function updateAdminPaymentConfig(
+  payload: PublicPaymentConfig
+): Promise<{ ok: boolean; config: PublicPaymentConfig }> {
+  return requestJson('/v1/admin/payment/config', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function approveAdminPayment(
+  id: string
+): Promise<{ ok: boolean; emailSent: boolean; message: string }> {
+  return requestJson(`/v1/admin/payments/${encodeURIComponent(id)}/approve`, {
+    method: 'POST',
+  });
+}
+
+export async function rejectAdminPayment(
+  id: string,
+  reason?: string
+): Promise<{ ok: boolean; emailSent: boolean; message: string }> {
+  return requestJson(`/v1/admin/payments/${encodeURIComponent(id)}/reject`, {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
   });
 }

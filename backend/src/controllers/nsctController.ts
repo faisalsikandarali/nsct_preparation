@@ -13,6 +13,7 @@ import {
   AttemptRecord,
   BlogPost,
   ContactSubmission,
+  PaymentRequestRecord,
   PolicySection,
   SitePageDoc,
   buildDefaultPrivacyPage,
@@ -20,7 +21,12 @@ import {
   toPublicUser,
 } from '../models/userStore';
 import {
+  getStoredPaymentConfig,
+  validatePaymentProofInput,
+} from './paymentController';
+import {
   countMcqs,
+  createPaymentRequest,
   createUser,
   deleteAdById,
   deleteBlogById,
@@ -31,6 +37,7 @@ import {
   deleteUserById,
   findBlogBySlug,
   findCategoryByIdOrSlug,
+  findDuplicatePaymentProof,
   findMcqsByIds,
   findUserByEmail,
   findUserById,
@@ -586,6 +593,92 @@ export async function signup(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  const paymentConfig = await getStoredPaymentConfig();
+  if (paymentConfig.paymentRequired) {
+    const existingPaidCheck = await findUserByEmail(normalizedEmail);
+    if (existingPaidCheck) {
+      if (existingPaidCheck.paymentStatus === 'pending') {
+        res.status(409).json({
+          error:
+            'Your registration and payment proof are already under review (approval takes up to 2 hours).',
+        });
+        return;
+      }
+      res.status(409).json({ error: 'An account with that email already exists.' });
+      return;
+    }
+
+    const proof = validatePaymentProofInput(
+      req.body as {
+        paymentMethod?: unknown;
+        transactionId?: unknown;
+        screenshotDataUrl?: unknown;
+      }
+    );
+    if (!proof.ok) {
+      res.status(proof.status).json({ error: proof.error });
+      return;
+    }
+
+    const duplicate = await findDuplicatePaymentProof(
+      proof.transactionId,
+      proof.screenshotHash
+    );
+    if (duplicate) {
+      res.status(409).json({
+        error:
+          'This Transaction ID or payment screenshot has already been used. Please submit your own original payment.',
+      });
+      return;
+    }
+
+    const userId = `usr-${crypto.randomUUID().slice(0, 8)}`;
+    const nowIso = new Date().toISOString();
+    await createUser({
+      id: userId,
+      name: name.trim().slice(0, 80),
+      email: normalizedEmail,
+      semester: normalizedSemester,
+      university: normalizedUniversity,
+      role: 'student',
+      passwordHash: hashPassword(password),
+      isVerified: true,
+      paymentStatus: 'pending',
+      otpCode: null,
+      otpExpiresAt: null,
+      otpSendCount: 0,
+      failedLoginAttempts: 0,
+      lockedUntil: null,
+      createdAt: nowIso,
+    });
+
+    const payReq: PaymentRequestRecord = {
+      id: `pay-${crypto.randomUUID().slice(0, 10)}`,
+      userId,
+      userName: name.trim().slice(0, 80),
+      userEmail: normalizedEmail,
+      university: normalizedUniversity,
+      semester: normalizedSemester,
+      method: proof.method,
+      amountPkr: paymentConfig.feeAmountPkr,
+      transactionId: proof.transactionId,
+      screenshotDataUrl: proof.screenshotDataUrl,
+      screenshotHash: proof.screenshotHash,
+      status: 'pending',
+      createdAt: nowIso,
+    };
+    await createPaymentRequest(payReq);
+
+    res.status(201).json({
+      ok: true,
+      paymentPending: true,
+      email: normalizedEmail,
+      message:
+        'Your payment proof has been submitted to Admin. Your account will be approved within 2 hours and you will receive a confirmation email.',
+    });
+    return;
+  }
+
   if (!isSmtpConfigured()) {
     res.status(503).json({
       error:
@@ -828,6 +921,22 @@ export async function login(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  if (user.role !== 'admin' && user.paymentStatus === 'pending') {
+    res.status(403).json({
+      error:
+        'Your payment proof is under review. Your account will be opened within 2 hours after admin verifies your payment.',
+    });
+    return;
+  }
+
+  if (user.role !== 'admin' && user.paymentStatus === 'rejected') {
+    res.status(403).json({
+      error:
+        'Your payment proof was rejected by admin. Please upload a clear screenshot or valid Transaction ID (TID) below.',
+    });
+    return;
+  }
+
   const publicUser = toPublicUser(user);
   const { token } = signAccessToken(publicUser);
 
@@ -921,6 +1030,20 @@ export async function googleAuth(req: Request, res: Response): Promise<void> {
 
   const existing = await findUserByEmail(verifiedEmail);
   if (existing) {
+    if (existing.role !== 'admin' && existing.paymentStatus === 'pending') {
+      res.status(403).json({
+        error:
+          'Your payment proof is under review. Your account will be opened within 2 hours after admin verifies your payment.',
+      });
+      return;
+    }
+    if (existing.role !== 'admin' && existing.paymentStatus === 'rejected') {
+      res.status(403).json({
+        error:
+          'Your payment proof was rejected by admin. Please sign in with email/password to resubmit your payment proof.',
+      });
+      return;
+    }
     if (existing.failedLoginAttempts > 0 || existing.lockedUntil !== null) {
       await updateUserLoginFailure(existing.id, 0, null);
     }

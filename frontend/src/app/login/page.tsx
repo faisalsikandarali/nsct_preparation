@@ -4,11 +4,13 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
-import { authLogin } from '@/lib/api-client';
+import { authLogin, fetchPublicPaymentConfig, resubmitPaymentProof } from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { GoogleSignInSection } from '@/components/auth/GoogleSignInSection';
 import { EmailOtpVerifyCard } from '@/components/auth/EmailOtpVerifyCard';
+import { PaymentProofSection } from '@/components/auth/PaymentProofSection';
+import { PaymentMethod, PublicPaymentConfig } from '@/types/nsct';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,6 +24,9 @@ export default function LoginPage() {
   const [googleOnboarding, setGoogleOnboarding] = useState(false);
   const [pendingOtpEmail, setPendingOtpEmail] = useState<string | null>(null);
   const [pendingOtpMsg, setPendingOtpMsg] = useState<string | null>(null);
+  const [rejectedPaymentMsg, setRejectedPaymentMsg] = useState<string | null>(null);
+  const [paymentConfig, setPaymentConfig] = useState<PublicPaymentConfig | null>(null);
+  const [resubmitDoneMsg, setResubmitDoneMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && user && !googleOnboarding) {
@@ -50,9 +55,38 @@ export default function LoginPage() {
       if (msg.toLowerCase().includes('verify your email first')) {
         setPendingOtpEmail(trimmedEmail);
         setPendingOtpMsg(msg);
+      } else if (msg.toLowerCase().includes('rejected')) {
+        setRejectedPaymentMsg(msg);
+        fetchPublicPaymentConfig()
+          .then((cfg) => setPaymentConfig(cfg))
+          .catch(() => {});
       } else {
         setError(msg);
       }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResubmitProof = async (proof: {
+    paymentMethod: PaymentMethod;
+    transactionId: string;
+    screenshotDataUrl: string;
+  }) => {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await resubmitPaymentProof({
+        email: email.trim(),
+        password,
+        paymentMethod: proof.paymentMethod,
+        transactionId: proof.transactionId,
+        screenshotDataUrl: proof.screenshotDataUrl,
+      });
+      setRejectedPaymentMsg(null);
+      setResubmitDoneMsg(res.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to resubmit payment proof.');
     } finally {
       setSubmitting(false);
     }
@@ -95,7 +129,45 @@ export default function LoginPage() {
         {/* Right Sign In Form Card (shown first on mobile) */}
         <div className="order-1 lg:order-2 lg:col-span-7 rounded-[20px] sm:rounded-[24px] border border-[#E7E0D6] bg-white p-5 sm:p-10 shadow-sm flex flex-col justify-center">
           <div className="max-w-md w-full mx-auto space-y-5 sm:space-y-6">
-            {pendingOtpEmail ? (
+            {resubmitDoneMsg ? (
+              <div className="rounded-2xl border border-teal-200 bg-teal-50 p-5 space-y-3 text-center">
+                <CheckCircle2 className="h-8 w-8 text-[#0D9488] mx-auto" />
+                <h2 className="font-heading text-xl font-bold text-[#1C1917]">Proof Resubmitted</h2>
+                <p className="text-sm text-stone-700">{resubmitDoneMsg}</p>
+                <button
+                  type="button"
+                  onClick={() => setResubmitDoneMsg(null)}
+                  className="rounded-full bg-[#EA580C] px-5 py-2 text-xs font-bold text-white"
+                >
+                  Back to Login
+                </button>
+              </div>
+            ) : rejectedPaymentMsg && paymentConfig ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-[#DC2626] space-y-1">
+                  <p className="font-bold">Payment Verification Rejected</p>
+                  <p>{rejectedPaymentMsg}</p>
+                </div>
+                {error && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-[#DC2626]">
+                    {error}
+                  </div>
+                )}
+                <PaymentProofSection
+                  config={paymentConfig}
+                  submitting={submitting}
+                  onSubmitProof={handleResubmitProof}
+                  submitLabel="Resubmit Payment Proof"
+                />
+                <button
+                  type="button"
+                  onClick={() => setRejectedPaymentMsg(null)}
+                  className="text-xs font-bold text-stone-500 hover:text-[#EA580C]"
+                >
+                  Cancel &amp; Back to Login
+                </button>
+              </div>
+            ) : pendingOtpEmail ? (
               <EmailOtpVerifyCard
                 email={pendingOtpEmail}
                 initialMessage={pendingOtpMsg}

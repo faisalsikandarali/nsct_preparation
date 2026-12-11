@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS users (
   university VARCHAR(120) NOT NULL,
   role ENUM('student', 'admin') NOT NULL DEFAULT 'student',
   password_hash VARCHAR(255) NOT NULL,
+  is_verified TINYINT(1) NOT NULL DEFAULT 1,
+  payment_status ENUM('approved', 'pending', 'rejected') NOT NULL DEFAULT 'approved',
   failed_login_attempts INT NOT NULL DEFAULT 0,
   locked_until BIGINT NULL,
   created_at DATETIME(3) NOT NULL
@@ -140,4 +142,27 @@ CREATE TABLE IF NOT EXISTS site_pages (
   subtitle VARCHAR(200) NOT NULL,
   sections_json JSON NOT NULL,
   updated_at DATETIME(3) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS payment_requests (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id VARCHAR(64) NOT NULL,
+  user_name VARCHAR(100) NOT NULL,
+  user_email VARCHAR(254) NOT NULL,
+  university VARCHAR(120) NOT NULL,
+  semester VARCHAR(40) NOT NULL,
+  method ENUM('jazzcash', 'easypaisa') NOT NULL,
+  amount_pkr INT NOT NULL,
+  transaction_id VARCHAR(80) NOT NULL DEFAULT '',
+  screenshot_data MEDIUMTEXT NULL,
+  screenshot_hash VARCHAR(64) NULL,
+  status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+  rejection_reason VARCHAR(255) NULL,
+  reviewed_by VARCHAR(254) NULL,
+  reviewed_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL,
+  INDEX idx_payment_status_created (status, created_at DESC),
+  INDEX idx_payment_tid (transaction_id),
+  INDEX idx_payment_hash (screenshot_hash),
+  CONSTRAINT fk_payment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
