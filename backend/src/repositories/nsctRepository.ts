@@ -1527,7 +1527,12 @@ function mapPaymentRow(row: RowDataPacket): PaymentRequestRecord {
     userEmail: String(row.user_email),
     university: String(row.university),
     semester: String(row.semester),
-    method: row.method === 'easypaisa' ? 'easypaisa' : 'jazzcash',
+    method:
+      row.method === 'easypaisa'
+        ? 'easypaisa'
+        : row.method === 'bank'
+        ? 'bank'
+        : 'jazzcash',
     amountPkr: Number(row.amount_pkr) || 0,
     transactionId: String(row.transaction_id || ''),
     screenshotDataUrl: row.screenshot_data ? String(row.screenshot_data) : null,

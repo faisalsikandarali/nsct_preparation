@@ -192,25 +192,27 @@ export default function SignupPage() {
             <BrandMark inverted size="lg" showTagline />
             <div className="space-y-2.5 sm:space-y-3 pt-1 sm:pt-2">
               <span className="inline-flex items-center rounded-full bg-[#0D9488] px-3 py-1 text-xs font-bold text-white">
-                Free Student Registration
+                {paymentConfig?.paymentRequired
+                  ? `Full NSCT 2027 Access · Rs. ${paymentConfig.feeAmountPkr}`
+                  : 'Free Student Registration'}
               </span>
               <h1 className="font-heading text-2xl sm:text-4xl font-bold tracking-tight leading-[1.1] text-[#FAF6F0]">
-                Prepare smarter with your academic profile.
+                Prepare smarter &amp; clear HEC NSCT 2027.
               </h1>
               <p className="text-sm sm:text-base text-stone-300 leading-relaxed">
-                Register with your university and semester to unlock full weighted NSCT mock tests, saved attempts, and topic-by-topic mastery analytics.
+                Register with your university and semester to unlock 2,800+ MCQs, 75/25 weighted CBT mocks, Part B Prompt Writing (C1–C5), and Top 10 rankings.
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4 border-t border-white/10 pt-5 sm:pt-6">
             <div className="rounded-2xl bg-white/5 p-3.5 sm:p-4 border border-white/10">
-              <p className="font-mono text-xl sm:text-2xl font-bold text-teal-300">1,000</p>
-              <p className="text-xs text-stone-300 mt-0.5">Weighted MCQs</p>
+              <p className="font-mono text-xl sm:text-2xl font-bold text-teal-300">2,800+</p>
+              <p className="text-xs text-stone-300 mt-0.5">Core &amp; Domain MCQs</p>
             </div>
             <div className="rounded-2xl bg-white/5 p-3.5 sm:p-4 border border-white/10">
-              <p className="font-mono text-xl sm:text-2xl font-bold text-orange-300">149</p>
-              <p className="text-xs text-stone-300 mt-0.5">Official Topics</p>
+              <p className="font-mono text-xl sm:text-2xl font-bold text-orange-300">10 BS</p>
+              <p className="text-xs text-stone-300 mt-0.5">Degree Tracks</p>
             </div>
           </div>
         </div>

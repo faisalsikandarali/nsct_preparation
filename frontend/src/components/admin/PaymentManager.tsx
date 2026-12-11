@@ -7,8 +7,10 @@ import {
   DollarSign,
   Eye,
   Loader2,
+  Plus,
   Save,
   ShieldCheck,
+  Trash2,
   X,
   XCircle,
 } from 'lucide-react';
@@ -18,7 +20,13 @@ import {
   rejectAdminPayment,
   updateAdminPaymentConfig,
 } from '@/lib/api-client';
-import { AdminPaymentsOverview, PublicPaymentConfig } from '@/types/nsct';
+import {
+  AdminPaymentsOverview,
+  PaymentAccountItem,
+  PaymentMethod,
+  PublicPaymentConfig,
+} from '@/types/nsct';
+import { PaymentBrandIcon } from '@/components/ui/PaymentBrandIcon';
 import { cn } from '@/lib/cn';
 
 export function PaymentManager() {
@@ -34,7 +42,9 @@ export function PaymentManager() {
     jazzCashTitle: '',
     easyPaisaNumber: '',
     easyPaisaTitle: '',
-    instructions: 'Send registration fee to JazzCash or EasyPaisa and upload screenshot or TID.',
+    accounts: [],
+    instructions:
+      'Send registration fee to any account below and upload your screenshot or Transaction ID (TID).',
   });
   const [savingConfig, setSavingConfig] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -45,7 +55,10 @@ export function PaymentManager() {
     try {
       const res = await fetchAdminPayments();
       setData(res);
-      setConfig(res.config);
+      setConfig({
+        ...res.config,
+        accounts: res.config.accounts ?? [],
+      });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to load payments.');
     } finally {
@@ -57,6 +70,35 @@ export function PaymentManager() {
     loadData();
   }, [loadData]);
 
+  const addAccount = (provider: PaymentMethod) => {
+    const next: PaymentAccountItem = {
+      id: `acc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      provider,
+      bankName: provider === 'bank' ? 'Meezan Bank' : undefined,
+      accountTitle: '',
+      accountNumber: '',
+      iban: provider === 'bank' ? '' : undefined,
+    };
+    setConfig((c) => ({
+      ...c,
+      accounts: [...(c.accounts ?? []), next],
+    }));
+  };
+
+  const updateAccount = (id: string, patch: Partial<PaymentAccountItem>) => {
+    setConfig((c) => ({
+      ...c,
+      accounts: (c.accounts ?? []).map((a) => (a.id === id ? { ...a, ...patch } : a)),
+    }));
+  };
+
+  const removeAccount = (id: string) => {
+    setConfig((c) => ({
+      ...c,
+      accounts: (c.accounts ?? []).filter((a) => a.id !== id),
+    }));
+  };
+
   const handleSaveConfig = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingConfig(true);
@@ -64,7 +106,10 @@ export function PaymentManager() {
     setErrorMsg(null);
     try {
       const res = await updateAdminPaymentConfig(config);
-      setConfig(res.config);
+      setConfig({
+        ...res.config,
+        accounts: res.config.accounts ?? [],
+      });
       setStatusMsg(
         res.config.paymentRequired
           ? 'Payment settings saved & Payment Gate is ON for new registrations.'
@@ -175,19 +220,19 @@ export function PaymentManager() {
         </div>
       </div>
 
-      {/* Payment Settings Form */}
+      {/* Payment Settings & Unlimited Accounts Form */}
       <form
         onSubmit={handleSaveConfig}
-        className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-4"
+        className="rounded-[20px] border border-[#E7E0D6] bg-white p-5 sm:p-6 shadow-sm space-y-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3ECE1] pb-3">
           <div>
             <h2 className="font-heading text-lg font-bold text-[#1C1917] flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-[#EA580C]" />
-              <span>JazzCash &amp; EasyPaisa Settings (Shown on Signup)</span>
+              <span>Payment Accounts &amp; Fee Settings</span>
             </h2>
             <p className="text-xs text-stone-500">
-              Set your receiving numbers, fee amount, and toggle whether new registrations require payment approval.
+              Add as many JazzCash, EasyPaisa, or Bank accounts as you want — all active accounts appear on Signup.
             </p>
           </div>
           <label className="inline-flex items-center gap-2 cursor-pointer rounded-full border border-[#E7E0D6] bg-[#FAF6F0] px-4 py-1.5 text-xs font-bold text-[#1C1917]">
@@ -203,63 +248,139 @@ export function PaymentManager() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold text-stone-600 mb-1">Registration Fee (PKR)</label>
+            <label className="block text-xs font-bold text-stone-600 mb-1">
+              Registration Fee (PKR)
+            </label>
             <input
               type="number"
               min={0}
               value={config.feeAmountPkr}
-              onChange={(e) => setConfig((c) => ({ ...c, feeAmountPkr: Number(e.target.value) || 0 }))}
+              onChange={(e) =>
+                setConfig((c) => ({ ...c, feeAmountPkr: Number(e.target.value) || 0 }))
+              }
               className="w-full rounded-xl border border-[#E7E0D6] px-3 py-2 text-sm font-mono"
             />
           </div>
-          <div>
-            <label className="block text-xs font-bold text-stone-600 mb-1">JazzCash Number</label>
-            <input
-              type="text"
-              value={config.jazzCashNumber}
-              onChange={(e) => setConfig((c) => ({ ...c, jazzCashNumber: e.target.value }))}
-              placeholder="03001234567"
-              className="w-full rounded-xl border border-[#E7E0D6] px-3 py-2 text-sm font-mono"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-stone-600 mb-1">JazzCash Account Title</label>
-            <input
-              type="text"
-              value={config.jazzCashTitle}
-              onChange={(e) => setConfig((c) => ({ ...c, jazzCashTitle: e.target.value }))}
-              placeholder="Faisal Ali"
-              className="w-full rounded-xl border border-[#E7E0D6] px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-stone-600 mb-1">EasyPaisa Number</label>
-            <input
-              type="text"
-              value={config.easyPaisaNumber}
-              onChange={(e) => setConfig((c) => ({ ...c, easyPaisaNumber: e.target.value }))}
-              placeholder="03451234567"
-              className="w-full rounded-xl border border-[#E7E0D6] px-3 py-2 text-sm font-mono"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-stone-600 mb-1">EasyPaisa Account Title</label>
-            <input
-              type="text"
-              value={config.easyPaisaTitle}
-              onChange={(e) => setConfig((c) => ({ ...c, easyPaisaTitle: e.target.value }))}
-              placeholder="Faisal Ali"
-              className="w-full rounded-xl border border-[#E7E0D6] px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-stone-600 mb-1">Instructions for Students</label>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold text-stone-600 mb-1">
+              Instructions for Students
+            </label>
             <input
               type="text"
               value={config.instructions}
               onChange={(e) => setConfig((c) => ({ ...c, instructions: e.target.value }))}
               className="w-full rounded-xl border border-[#E7E0D6] px-3 py-2 text-sm"
             />
+          </div>
+        </div>
+
+        {/* Dynamic Accounts List */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
+              Receiving Accounts ({config.accounts?.length ?? 0})
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => addAccount('jazzcash')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add JazzCash
+              </button>
+              <button
+                type="button"
+                onClick={() => addAccount('easypaisa')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add EasyPaisa
+              </button>
+              <button
+                type="button"
+                onClick={() => addAccount('bank')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Bank Account
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            {(config.accounts ?? []).map((acc) => (
+              <div
+                key={acc.id}
+                className="rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/60 p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+              >
+                <div className="sm:col-span-2 flex items-center gap-2">
+                  <PaymentBrandIcon provider={acc.provider} className="h-8 w-8 shrink-0" />
+                  <span className="text-xs font-bold uppercase text-[#1C1917]">
+                    {acc.provider}
+                  </span>
+                </div>
+                {acc.provider === 'bank' && (
+                  <div className="sm:col-span-2">
+                    <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">
+                      Bank Name
+                    </label>
+                    <input
+                      type="text"
+                      value={acc.bankName || ''}
+                      onChange={(e) => updateAccount(acc.id, { bankName: e.target.value })}
+                      placeholder="Meezan / HBL"
+                      className="w-full rounded-lg border border-[#E7E0D6] bg-white px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                )}
+                <div className={acc.provider === 'bank' ? 'sm:col-span-2' : 'sm:col-span-4'}>
+                  <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">
+                    Account Title
+                  </label>
+                  <input
+                    type="text"
+                    value={acc.accountTitle}
+                    onChange={(e) => updateAccount(acc.id, { accountTitle: e.target.value })}
+                    placeholder="Account Holder Name"
+                    className="w-full rounded-lg border border-[#E7E0D6] bg-white px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div className={acc.provider === 'bank' ? 'sm:col-span-3' : 'sm:col-span-4'}>
+                  <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">
+                    Account Number
+                  </label>
+                  <input
+                    type="text"
+                    value={acc.accountNumber}
+                    onChange={(e) => updateAccount(acc.id, { accountNumber: e.target.value })}
+                    placeholder="03001234567"
+                    className="w-full rounded-lg border border-[#E7E0D6] bg-white px-2.5 py-1.5 text-xs font-mono"
+                  />
+                </div>
+                {acc.provider === 'bank' && (
+                  <div className="sm:col-span-2">
+                    <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">
+                      IBAN (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={acc.iban || ''}
+                      onChange={(e) => updateAccount(acc.id, { iban: e.target.value })}
+                      placeholder="PK..."
+                      className="w-full rounded-lg border border-[#E7E0D6] bg-white px-2.5 py-1.5 text-xs font-mono"
+                    />
+                  </div>
+                )}
+                <div className="sm:col-span-1 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => removeAccount(acc.id)}
+                    className="rounded-lg border border-red-200 bg-red-50 p-2 text-[#DC2626] hover:bg-red-100"
+                    title="Remove account"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -304,8 +425,15 @@ export function PaymentManager() {
                       </p>
                     </td>
                     <td className="py-3 pr-3">
-                      <span className="font-bold uppercase text-xs text-[#1C1917]">{req.method}</span>
-                      <p className="font-mono text-xs text-[#0D9488] font-bold">Rs. {req.amountPkr}</p>
+                      <div className="flex items-center gap-2">
+                        <PaymentBrandIcon provider={req.method} className="h-5 w-5" />
+                        <span className="font-bold uppercase text-xs text-[#1C1917]">
+                          {req.method}
+                        </span>
+                      </div>
+                      <p className="font-mono text-xs text-[#0D9488] font-bold mt-0.5">
+                        Rs. {req.amountPkr}
+                      </p>
                     </td>
                     <td className="py-3 pr-3 font-mono text-xs text-[#1C1917]">
                       {req.transactionId || '—'}

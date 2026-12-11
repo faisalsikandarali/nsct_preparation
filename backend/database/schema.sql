@@ -151,7 +151,7 @@ CREATE TABLE IF NOT EXISTS payment_requests (
   user_email VARCHAR(254) NOT NULL,
   university VARCHAR(120) NOT NULL,
   semester VARCHAR(40) NOT NULL,
-  method ENUM('jazzcash', 'easypaisa') NOT NULL,
+  method ENUM('jazzcash', 'easypaisa', 'bank') NOT NULL,
   amount_pkr INT NOT NULL,
   transaction_id VARCHAR(80) NOT NULL DEFAULT '',
   screenshot_data MEDIUMTEXT NULL,

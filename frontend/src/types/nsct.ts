@@ -578,8 +578,17 @@ export interface AchievementsResponse {
   achievements: AchievementItem[];
 }
 
-export type PaymentMethod = 'jazzcash' | 'easypaisa';
+export type PaymentMethod = 'jazzcash' | 'easypaisa' | 'bank';
 export type PaymentStatus = 'pending' | 'approved' | 'rejected';
+
+export interface PaymentAccountItem {
+  id: string;
+  provider: PaymentMethod;
+  bankName?: string;
+  accountTitle: string;
+  accountNumber: string;
+  iban?: string;
+}
 
 export interface PublicPaymentConfig {
   paymentRequired: boolean;
@@ -588,6 +597,7 @@ export interface PublicPaymentConfig {
   jazzCashTitle: string;
   easyPaisaNumber: string;
   easyPaisaTitle: string;
+  accounts?: PaymentAccountItem[];
   instructions: string;
 }
 

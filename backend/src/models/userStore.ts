@@ -2,8 +2,17 @@ import { PartBAIFeedback } from '../services/promptAssessmentService';
 import { SnapshotQuestion } from './nsct2027';
 import { UserRole } from '../utils/security';
 
-export type PaymentMethod = 'jazzcash' | 'easypaisa';
+export type PaymentMethod = 'jazzcash' | 'easypaisa' | 'bank';
 export type PaymentStatus = 'approved' | 'pending' | 'rejected';
+
+export interface PaymentAccountItem {
+  id: string;
+  provider: PaymentMethod;
+  bankName?: string;
+  accountTitle: string;
+  accountNumber: string;
+  iban?: string;
+}
 
 export interface PaymentConfigDoc {
   paymentRequired: boolean;
@@ -12,6 +21,7 @@ export interface PaymentConfigDoc {
   jazzCashTitle: string;
   easyPaisaNumber: string;
   easyPaisaTitle: string;
+  accounts?: PaymentAccountItem[];
   instructions: string;
 }
 

@@ -257,7 +257,7 @@ const DDL_STATEMENTS = [
     user_email VARCHAR(254) NOT NULL,
     university VARCHAR(120) NOT NULL,
     semester VARCHAR(40) NOT NULL,
-    method ENUM('jazzcash', 'easypaisa') NOT NULL,
+    method ENUM('jazzcash', 'easypaisa', 'bank') NOT NULL,
     amount_pkr INT NOT NULL,
     transaction_id VARCHAR(80) NOT NULL DEFAULT '',
     screenshot_data MEDIUMTEXT NULL,
@@ -485,6 +485,21 @@ async function ensureUserPaymentColumn(
       `ALTER TABLE users ADD COLUMN payment_status ENUM('approved', 'pending', 'rejected') NOT NULL DEFAULT 'approved'`
     );
   }
+  try {
+    const [colRows] = await activePool.query<mysql.RowDataPacket[]>(
+      `SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'payment_requests' AND COLUMN_NAME = 'method'`,
+      [databaseName]
+    );
+    const colType = String(colRows[0]?.COLUMN_TYPE || '');
+    if (colType && !colType.includes('bank')) {
+      await activePool.query(
+        `ALTER TABLE payment_requests MODIFY COLUMN method ENUM('jazzcash', 'easypaisa', 'bank') NOT NULL`
+      );
+    }
+  } catch {
+    // ignore if table not yet created
+  }
 }
 
 async function ensureMcqsDropCategoryFk(
@@ -524,7 +539,7 @@ export async function initDatabase(): Promise<void> {
           `CREATE DATABASE IF NOT EXISTS \`${cfg.database.replace(/`/g, '')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
         );
       } finally {
-        await bootstrap.end().catch(() => {});
+        await bootstrap.end().catch(() => { });
       }
     } catch {
       // Proceed and connect directly to MYSQL_DATABASE below.

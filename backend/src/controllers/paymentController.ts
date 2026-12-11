@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { Request, Response } from 'express';
 import {
   DEFAULT_PAYMENT_CONFIG,
+  PaymentAccountItem,
   PaymentConfigDoc,
   PaymentMethod,
   PaymentRequestRecord,
@@ -24,30 +25,102 @@ import { verifyPassword } from '../utils/security';
 const PAYMENT_CONFIG_SLUG = 'payment-config';
 const MAX_SCREENSHOT_DATA_CHARS = 4 * 1024 * 1024; // ~4 MB
 
+function normalizeAccountsList(
+  rawAccounts: unknown,
+  legacyJcNum: string,
+  legacyJcTitle: string,
+  legacyEpNum: string,
+  legacyEpTitle: string
+): PaymentAccountItem[] {
+  const list: PaymentAccountItem[] = [];
+  if (Array.isArray(rawAccounts)) {
+    for (const item of rawAccounts) {
+      if (!item || typeof item !== 'object') continue;
+      const rec = item as Partial<PaymentAccountItem>;
+      const num = typeof rec.accountNumber === 'string' ? rec.accountNumber.trim().slice(0, 40) : '';
+      if (!num) continue;
+      const provider: PaymentMethod =
+        rec.provider === 'easypaisa'
+          ? 'easypaisa'
+          : rec.provider === 'bank'
+          ? 'bank'
+          : 'jazzcash';
+      list.push({
+        id:
+          typeof rec.id === 'string' && rec.id.trim()
+            ? rec.id.trim().slice(0, 40)
+            : `acc-${crypto.randomUUID().slice(0, 8)}`,
+        provider,
+        bankName:
+          typeof rec.bankName === 'string' ? rec.bankName.trim().slice(0, 60) : undefined,
+        accountTitle:
+          typeof rec.accountTitle === 'string' ? rec.accountTitle.trim().slice(0, 80) : '',
+        accountNumber: num,
+        iban: typeof rec.iban === 'string' ? rec.iban.trim().slice(0, 40) : undefined,
+      });
+    }
+  }
+  if (list.length === 0) {
+    if (legacyJcNum) {
+      list.push({
+        id: 'acc-jc-default',
+        provider: 'jazzcash',
+        accountTitle: legacyJcTitle || 'JazzCash Account',
+        accountNumber: legacyJcNum,
+      });
+    }
+    if (legacyEpNum) {
+      list.push({
+        id: 'acc-ep-default',
+        provider: 'easypaisa',
+        accountTitle: legacyEpTitle || 'EasyPaisa Account',
+        accountNumber: legacyEpNum,
+      });
+    }
+  }
+  return list;
+}
+
 export async function getStoredPaymentConfig(): Promise<PaymentConfigDoc> {
   const page = await getSitePageBySlug(PAYMENT_CONFIG_SLUG);
-  if (!page) return { ...DEFAULT_PAYMENT_CONFIG };
+  if (!page) return { ...DEFAULT_PAYMENT_CONFIG, accounts: [] };
   try {
     const raw = page.sections?.[0]?.body;
-    if (!raw) return { ...DEFAULT_PAYMENT_CONFIG };
+    if (!raw) return { ...DEFAULT_PAYMENT_CONFIG, accounts: [] };
     const parsed = JSON.parse(raw) as Partial<PaymentConfigDoc>;
+    const jazzCashNumber =
+      typeof parsed.jazzCashNumber === 'string' ? parsed.jazzCashNumber : '';
+    const jazzCashTitle =
+      typeof parsed.jazzCashTitle === 'string' ? parsed.jazzCashTitle : '';
+    const easyPaisaNumber =
+      typeof parsed.easyPaisaNumber === 'string' ? parsed.easyPaisaNumber : '';
+    const easyPaisaTitle =
+      typeof parsed.easyPaisaTitle === 'string' ? parsed.easyPaisaTitle : '';
+    const accounts = normalizeAccountsList(
+      parsed.accounts,
+      jazzCashNumber,
+      jazzCashTitle,
+      easyPaisaNumber,
+      easyPaisaTitle
+    );
     return {
       paymentRequired: Boolean(parsed.paymentRequired),
       feeAmountPkr:
         typeof parsed.feeAmountPkr === 'number' && parsed.feeAmountPkr >= 0
           ? Math.round(parsed.feeAmountPkr)
           : DEFAULT_PAYMENT_CONFIG.feeAmountPkr,
-      jazzCashNumber: typeof parsed.jazzCashNumber === 'string' ? parsed.jazzCashNumber : '',
-      jazzCashTitle: typeof parsed.jazzCashTitle === 'string' ? parsed.jazzCashTitle : '',
-      easyPaisaNumber: typeof parsed.easyPaisaNumber === 'string' ? parsed.easyPaisaNumber : '',
-      easyPaisaTitle: typeof parsed.easyPaisaTitle === 'string' ? parsed.easyPaisaTitle : '',
+      jazzCashNumber,
+      jazzCashTitle,
+      easyPaisaNumber,
+      easyPaisaTitle,
+      accounts,
       instructions:
         typeof parsed.instructions === 'string' && parsed.instructions.trim()
           ? parsed.instructions
           : DEFAULT_PAYMENT_CONFIG.instructions,
     };
   } catch {
-    return { ...DEFAULT_PAYMENT_CONFIG };
+    return { ...DEFAULT_PAYMENT_CONFIG, accounts: [] };
   }
 }
 
@@ -65,7 +138,12 @@ export function validatePaymentProofInput(body: {
     }
   | { ok: false; status: number; error: string } {
   const methodRaw = typeof body.paymentMethod === 'string' ? body.paymentMethod.trim().toLowerCase() : '';
-  const method: PaymentMethod = methodRaw === 'easypaisa' ? 'easypaisa' : 'jazzcash';
+  const method: PaymentMethod =
+    methodRaw === 'easypaisa'
+      ? 'easypaisa'
+      : methodRaw === 'bank'
+      ? 'bank'
+      : 'jazzcash';
   const transactionId =
     typeof body.transactionId === 'string'
       ? body.transactionId.trim().toUpperCase().slice(0, 60)
@@ -319,29 +397,45 @@ export async function updateAdminPaymentConfigController(
   res: Response
 ): Promise<void> {
   const body = (req.body ?? {}) as Partial<PaymentConfigDoc>;
+  const jazzCashNumber =
+    typeof body.jazzCashNumber === 'string' ? body.jazzCashNumber.trim().slice(0, 30) : '';
+  const jazzCashTitle =
+    typeof body.jazzCashTitle === 'string' ? body.jazzCashTitle.trim().slice(0, 80) : '';
+  const easyPaisaNumber =
+    typeof body.easyPaisaNumber === 'string' ? body.easyPaisaNumber.trim().slice(0, 30) : '';
+  const easyPaisaTitle =
+    typeof body.easyPaisaTitle === 'string' ? body.easyPaisaTitle.trim().slice(0, 80) : '';
+
+  const accounts = normalizeAccountsList(
+    body.accounts,
+    jazzCashNumber,
+    jazzCashTitle,
+    easyPaisaNumber,
+    easyPaisaTitle
+  );
+  const firstJc = accounts.find((a) => a.provider === 'jazzcash');
+  const firstEp = accounts.find((a) => a.provider === 'easypaisa');
+
   const config: PaymentConfigDoc = {
     paymentRequired: Boolean(body.paymentRequired),
     feeAmountPkr:
       typeof body.feeAmountPkr === 'number' && Number.isFinite(body.feeAmountPkr) && body.feeAmountPkr >= 0
         ? Math.min(100000, Math.round(body.feeAmountPkr))
         : DEFAULT_PAYMENT_CONFIG.feeAmountPkr,
-    jazzCashNumber:
-      typeof body.jazzCashNumber === 'string' ? body.jazzCashNumber.trim().slice(0, 30) : '',
-    jazzCashTitle:
-      typeof body.jazzCashTitle === 'string' ? body.jazzCashTitle.trim().slice(0, 80) : '',
-    easyPaisaNumber:
-      typeof body.easyPaisaNumber === 'string' ? body.easyPaisaNumber.trim().slice(0, 30) : '',
-    easyPaisaTitle:
-      typeof body.easyPaisaTitle === 'string' ? body.easyPaisaTitle.trim().slice(0, 80) : '',
+    jazzCashNumber: firstJc?.accountNumber || jazzCashNumber,
+    jazzCashTitle: firstJc?.accountTitle || jazzCashTitle,
+    easyPaisaNumber: firstEp?.accountNumber || easyPaisaNumber,
+    easyPaisaTitle: firstEp?.accountTitle || easyPaisaTitle,
+    accounts,
     instructions:
       typeof body.instructions === 'string' && body.instructions.trim()
         ? body.instructions.trim().slice(0, 300)
         : DEFAULT_PAYMENT_CONFIG.instructions,
   };
 
-  if (config.paymentRequired && !config.jazzCashNumber && !config.easyPaisaNumber) {
+  if (config.paymentRequired && accounts.length === 0) {
     res.status(400).json({
-      error: 'Please enter at least one JazzCash or EasyPaisa account number before enabling Payment Gate.',
+      error: 'Please add at least one JazzCash, EasyPaisa, or Bank account before enabling Payment Gate.',
     });
     return;
   }

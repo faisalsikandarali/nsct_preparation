@@ -1,18 +1,24 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Check,
   CheckCircle2,
+  Clock,
   Copy,
   FileImage,
   Loader2,
+  MailCheck,
   ShieldCheck,
-  Smartphone,
   Upload,
 } from 'lucide-react';
 import { extractTransactionIdFromImage } from '@/lib/payment-ocr';
-import { PaymentMethod, PublicPaymentConfig } from '@/types/nsct';
+import {
+  PaymentAccountItem,
+  PaymentMethod,
+  PublicPaymentConfig,
+} from '@/types/nsct';
+import { PaymentBrandIcon } from '@/components/ui/PaymentBrandIcon';
 import { cn } from '@/lib/cn';
 
 interface PaymentProofSectionProps {
@@ -32,9 +38,37 @@ export function PaymentProofSection({
   onSubmitProof,
   submitLabel = 'Submit Registration & Payment Proof',
 }: PaymentProofSectionProps) {
-  const [method, setMethod] = useState<PaymentMethod>(
-    config.jazzCashNumber ? 'jazzcash' : 'easypaisa'
+  const accounts = useMemo<PaymentAccountItem[]>(() => {
+    if (Array.isArray(config.accounts) && config.accounts.length > 0) {
+      return config.accounts;
+    }
+    const fallback: PaymentAccountItem[] = [];
+    if (config.jazzCashNumber) {
+      fallback.push({
+        id: 'acc-jc',
+        provider: 'jazzcash',
+        accountTitle: config.jazzCashTitle || 'JazzCash Account',
+        accountNumber: config.jazzCashNumber,
+      });
+    }
+    if (config.easyPaisaNumber) {
+      fallback.push({
+        id: 'acc-ep',
+        provider: 'easypaisa',
+        accountTitle: config.easyPaisaTitle || 'EasyPaisa Account',
+        accountNumber: config.easyPaisaNumber,
+      });
+    }
+    return fallback;
+  }, [config]);
+
+  const [selectedAccountId, setSelectedAccountId] = useState<string>(
+    accounts[0]?.id || ''
   );
+  const selectedAccount =
+    accounts.find((a) => a.id === selectedAccountId) ?? accounts[0];
+  const method: PaymentMethod = selectedAccount?.provider ?? 'jazzcash';
+
   const [showProofForm, setShowProofForm] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [transactionId, setTransactionId] = useState('');
@@ -81,7 +115,7 @@ export function PaymentProofSection({
         setTransactionId(result.transactionId);
         setOcrStatus(`Auto-detected TID: ${result.transactionId}`);
       } else {
-        setOcrStatus('Could not auto-read TID from image — please type your TID manually below.');
+        setOcrStatus('Could not auto-read TID — please enter your Transaction ID below.');
       }
     };
     reader.readAsDataURL(file);
@@ -92,7 +126,9 @@ export function PaymentProofSection({
     setLocalError(null);
     const cleanTid = transactionId.trim().toUpperCase();
     if (!screenshotDataUrl && cleanTid.length < 5) {
-      setLocalError('Please upload your payment screenshot or enter a valid Transaction ID (TID).');
+      setLocalError(
+        'Please upload your payment screenshot or enter a valid Transaction ID (TID).'
+      );
       return;
     }
     onSubmitProof({
@@ -104,87 +140,121 @@ export function PaymentProofSection({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-[#E7E0D6] bg-[#FAF6F0] p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+      {/* Crisp White Checkout Summary Card */}
+      <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3.5">
           <div>
-            <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#9A3412]">
-              Registration Fee
+            <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-stone-400">
+              One-Time Registration Fee
             </p>
-            <p className="font-heading text-2xl font-bold text-[#1C1917]">
-              Rs. {config.feeAmountPkr.toLocaleString()} PKR
-            </p>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="font-heading text-3xl font-extrabold text-[#1C1917]">
+                Rs. {config.feeAmountPkr.toLocaleString()}
+              </span>
+              <span className="text-xs font-bold text-stone-500">PKR</span>
+            </div>
           </div>
-          <span className="rounded-full bg-[#CCFBF1] border border-teal-200 px-3 py-1 text-[11px] font-bold text-[#115E59]">
-            One-Time Access
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Full NSCT 2027 Access
           </span>
+        </div>
+
+        {/* Trust Micro-Badges */}
+        <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold text-stone-600">
+          <div className="flex items-center gap-1.5 rounded-xl bg-stone-50 px-2.5 py-2">
+            <Clock className="h-3.5 w-3.5 text-[#EA580C] shrink-0" />
+            <span>2-Hr Approval</span>
+          </div>
+          <div className="flex items-center gap-1.5 rounded-xl bg-stone-50 px-2.5 py-2">
+            <MailCheck className="h-3.5 w-3.5 text-[#0D9488] shrink-0" />
+            <span>Email Alert</span>
+          </div>
+          <div className="flex items-center gap-1.5 rounded-xl bg-stone-50 px-2.5 py-2">
+            <ShieldCheck className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+            <span>Verified Safe</span>
+          </div>
         </div>
 
         {config.instructions && (
           <p className="text-xs text-stone-600 leading-relaxed">{config.instructions}</p>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {config.jazzCashNumber && (
-            <button
-              type="button"
-              onClick={() => setMethod('jazzcash')}
-              className={cn(
-                'text-left rounded-xl border p-3 transition-colors space-y-1',
-                method === 'jazzcash'
-                  ? 'border-[#EA580C] bg-white shadow-sm'
-                  : 'border-[#E7E0D6] bg-white/60 hover:border-stone-400'
-              )}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#EA580C] flex items-center gap-1">
-                  <Smartphone className="h-3.5 w-3.5" /> JazzCash
-                </span>
-                <span
-                  onClick={(ev) => {
-                    ev.stopPropagation();
-                    handleCopy(config.jazzCashNumber, 'jc');
-                  }}
-                  className="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-stone-700 hover:bg-stone-200 cursor-pointer"
+        {/* Dynamic Payment Accounts (JazzCash, EasyPaisa, Banks) */}
+        <div className="space-y-2.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+            Select Account &amp; Send Rs. {config.feeAmountPkr.toLocaleString()}
+          </p>
+          <div className="grid grid-cols-1 gap-2.5">
+            {accounts.map((acc) => {
+              const isSelected = selectedAccount?.id === acc.id;
+              const providerLabel =
+                acc.provider === 'jazzcash'
+                  ? 'JazzCash'
+                  : acc.provider === 'easypaisa'
+                  ? 'EasyPaisa'
+                  : acc.bankName || 'Bank Transfer';
+              return (
+                <div
+                  key={acc.id}
+                  onClick={() => setSelectedAccountId(acc.id)}
+                  className={cn(
+                    'rounded-xl border p-3.5 transition-all cursor-pointer bg-white',
+                    isSelected
+                      ? 'border-[#EA580C] ring-2 ring-[#EA580C]/15 shadow-xs'
+                      : 'border-stone-200 hover:border-stone-300'
+                  )}
                 >
-                  {copiedKey === 'jc' ? <Check className="h-3 w-3 text-[#0D9488]" /> : <Copy className="h-3 w-3" />}
-                  {copiedKey === 'jc' ? 'Copied' : 'Copy'}
-                </span>
-              </div>
-              <p className="font-mono text-sm font-bold text-[#1C1917]">{config.jazzCashNumber}</p>
-              <p className="text-[11px] text-stone-500">{config.jazzCashTitle || 'JazzCash Account'}</p>
-            </button>
-          )}
-
-          {config.easyPaisaNumber && (
-            <button
-              type="button"
-              onClick={() => setMethod('easypaisa')}
-              className={cn(
-                'text-left rounded-xl border p-3 transition-colors space-y-1',
-                method === 'easypaisa'
-                  ? 'border-[#0D9488] bg-white shadow-sm'
-                  : 'border-[#E7E0D6] bg-white/60 hover:border-stone-400'
-              )}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#0D9488] flex items-center gap-1">
-                  <Smartphone className="h-3.5 w-3.5" /> EasyPaisa
-                </span>
-                <span
-                  onClick={(ev) => {
-                    ev.stopPropagation();
-                    handleCopy(config.easyPaisaNumber, 'ep');
-                  }}
-                  className="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-stone-700 hover:bg-stone-200 cursor-pointer"
-                >
-                  {copiedKey === 'ep' ? <Check className="h-3 w-3 text-[#0D9488]" /> : <Copy className="h-3 w-3" />}
-                  {copiedKey === 'ep' ? 'Copied' : 'Copy'}
-                </span>
-              </div>
-              <p className="font-mono text-sm font-bold text-[#1C1917]">{config.easyPaisaNumber}</p>
-              <p className="text-[11px] text-stone-500">{config.easyPaisaTitle || 'EasyPaisa Account'}</p>
-            </button>
-          )}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <PaymentBrandIcon provider={acc.provider} className="h-9 w-9 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#1C1917] truncate">
+                          {providerLabel}
+                        </p>
+                        <p className="text-[11px] text-stone-500 truncate">
+                          {acc.accountTitle || 'Account Title'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        handleCopy(acc.accountNumber, acc.id);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-[11px] font-bold text-stone-700 hover:bg-stone-100 shrink-0"
+                    >
+                      {copiedKey === acc.id ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>{copiedKey === acc.id ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 px-3 py-2">
+                    <span className="font-mono text-sm font-bold text-[#1C1917]">
+                      {acc.accountNumber}
+                    </span>
+                    {acc.iban && (
+                      <button
+                        type="button"
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          handleCopy(acc.iban!, `${acc.id}-iban`);
+                        }}
+                        className="text-[10px] font-mono font-semibold text-stone-600 hover:text-[#EA580C]"
+                      >
+                        IBAN: {acc.iban}{' '}
+                        {copiedKey === `${acc.id}-iban` ? '✓' : '(Copy)'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -192,36 +262,46 @@ export function PaymentProofSection({
         <button
           type="button"
           onClick={() => setShowProofForm(true)}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] px-6 py-3 text-sm font-bold text-white hover:bg-teal-700 transition-colors"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-teal-700 transition-colors cursor-pointer"
         >
           <CheckCircle2 className="h-4 w-4" />
           <span>Yes, I Have Paid — Submit Proof</span>
         </button>
       ) : (
-        <form onSubmit={handleFinalSubmit} className="space-y-3.5 rounded-2xl border border-[#E7E0D6] bg-white p-4">
-          <div className="flex items-center justify-between">
+        <form
+          onSubmit={handleFinalSubmit}
+          className="space-y-3.5 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
+        >
+          <div className="flex items-center justify-between border-b border-stone-100 pb-2.5">
             <p className="text-xs font-bold text-[#1C1917] flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-[#0D9488]" />
-              <span>Upload Screenshot or Enter Transaction ID (TID)</span>
+              <span>Upload Payment Proof</span>
             </p>
-            <span className="font-mono text-[11px] font-bold uppercase text-[#EA580C]">
-              {method === 'jazzcash' ? 'JazzCash' : 'EasyPaisa'}
-            </span>
+            <div className="inline-flex items-center gap-1.5">
+              <PaymentBrandIcon provider={method} className="h-5 w-5" />
+              <span className="font-mono text-[11px] font-bold uppercase text-[#1C1917]">
+                {method}
+              </span>
+            </div>
           </div>
 
           {localError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-[#DC2626]">
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-[#DC2626]">
               {localError}
             </div>
           )}
 
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
-              Payment Screenshot (PNG / JPG / WebP — Auto-reads TID)
+              Payment Screenshot (Auto-extracts TID)
             </label>
-            <label className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#D6CFC4] bg-[#FAF6F0] px-4 py-3 text-xs font-semibold text-stone-700 hover:border-[#EA580C] cursor-pointer transition-colors">
+            <label className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 px-4 py-3.5 text-xs font-semibold text-stone-700 hover:border-[#EA580C] hover:bg-orange-50/30 cursor-pointer transition-colors">
               <Upload className="h-4 w-4 text-[#EA580C]" />
-              <span>{screenshotDataUrl ? 'Change Payment Screenshot' : 'Choose Payment Screenshot'}</span>
+              <span>
+                {screenshotDataUrl
+                  ? 'Change Payment Screenshot'
+                  : 'Upload Screenshot (PNG / JPG / WebP)'}
+              </span>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -244,22 +324,26 @@ export function PaymentProofSection({
           </div>
 
           {screenshotDataUrl && (
-            <div className="rounded-xl border border-[#E7E0D6] p-2 bg-[#FAF6F0] flex items-center gap-3">
+            <div className="rounded-xl border border-stone-200 p-2.5 bg-stone-50 flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={screenshotDataUrl}
                 alt="Payment proof preview"
-                className="h-16 w-16 rounded-lg object-cover border border-[#E7E0D6]"
+                className="h-14 w-14 rounded-lg object-cover border border-stone-200"
               />
               <p className="text-[11px] text-stone-600">
-                Screenshot attached. Admin will verify your payment within <strong>2 hours</strong>.
+                Screenshot attached. Admin will match your payment within{' '}
+                <strong>2 hours</strong>.
               </p>
             </div>
           )}
 
           <div>
-            <label htmlFor="payment-tid" className="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">
-              Transaction ID (TID) from JazzCash / EasyPaisa History
+            <label
+              htmlFor="payment-tid"
+              className="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1"
+            >
+              Transaction ID (TID)
             </label>
             <input
               id="payment-tid"
@@ -267,14 +351,14 @@ export function PaymentProofSection({
               value={transactionId}
               onChange={(e) => setTransactionId(e.target.value)}
               placeholder="e.g. 012345678901"
-              className="w-full rounded-xl border border-[#E7E0D6] px-3.5 py-2.5 text-sm font-mono focus:border-[#EA580C] focus:outline-none"
+              className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-mono focus:border-[#EA580C] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || ocrScanning}
-            className="w-full rounded-full bg-[#EA580C] px-6 py-3 text-sm font-bold text-white hover:bg-[#C2410C] transition-colors disabled:opacity-60"
+            className="w-full rounded-full bg-[#EA580C] px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#C2410C] transition-colors disabled:opacity-60 cursor-pointer"
           >
             {submitting ? 'Submitting Payment Proof...' : submitLabel}
           </button>
