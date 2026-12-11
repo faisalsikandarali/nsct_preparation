@@ -114,7 +114,7 @@ function DashboardContent() {
       router.replace('/admin');
       return;
     }
-    if (user.paymentStatus && user.paymentStatus !== 'approved') {
+    if (user.paymentStatus !== 'approved') {
       router.replace('/payment');
       return;
     }
@@ -232,74 +232,16 @@ function DashboardContent() {
     );
   }
 
-  if (user.role !== 'admin' && user.paymentStatus && user.paymentStatus !== 'approved') {
-    const handleDashPaySubmit = async (proof: {
-      paymentMethod: PaymentMethod;
-      transactionId: string;
-      screenshotDataUrl: string;
-    }) => {
-      setDashPaymentErr(null);
-      setDashPaymentSubmitting(true);
-      try {
-        const res = await submitAuthenticatedPaymentProof({
-          paymentMethod: proof.paymentMethod,
-          transactionId: proof.transactionId,
-          screenshotDataUrl: proof.screenshotDataUrl,
-        });
-        setDashPaymentMsg(res.message);
-      } catch (err) {
-        setDashPaymentErr(err instanceof Error ? err.message : 'Unable to submit payment proof.');
-      } finally {
-        setDashPaymentSubmitting(false);
-      }
-    };
-
+  if (user.role !== 'admin' && user.paymentStatus !== 'approved') {
     return (
-      <div className="min-h-screen bg-[#FAF6F0] flex flex-col">
-        <header className="h-[72px] border-b border-[#E7E0D6] bg-white px-5 sm:px-8 flex items-center justify-between">
-          <Link href="/">
-            <BrandMark />
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="text-xs font-bold text-stone-600 hover:text-[#EA580C]"
-          >
-            Sign Out
-          </button>
-        </header>
-        <div className="flex-1 flex items-center justify-center px-4 py-10">
-          <div className="w-full max-w-lg rounded-[24px] border border-[#E7E0D6] bg-white p-6 sm:p-8 shadow-elevated space-y-5">
-            <div className="space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-bold text-[#9A3412]">
-                <Clock className="h-3.5 w-3.5" />
-                Registration Payment Required
-              </span>
-              <h1 className="font-heading text-2xl font-bold text-[#1C1917]">
-                Complete Payment to Unlock Dashboard
-              </h1>
-              <p className="text-xs sm:text-sm text-stone-600">
-                Your account (<strong>{user.email}</strong>) is awaiting payment verification. Admin approves matched payments within <strong>2 hours</strong> and sends an email confirmation.
-              </p>
-            </div>
-            {dashPaymentMsg && (
-              <div className="rounded-xl border border-teal-200 bg-teal-50 p-3.5 text-xs font-semibold text-[#0D9488]">
-                {dashPaymentMsg}
-              </div>
-            )}
-            {dashPaymentErr && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-[#DC2626]">
-                {dashPaymentErr}
-              </div>
-            )}
-            {!dashPaymentMsg && dashPaymentConfig && (
-              <PaymentProofSection
-                config={dashPaymentConfig}
-                submitting={dashPaymentSubmitting}
-                onSubmitProof={handleDashPaySubmit}
-              />
-            )}
-          </div>
+      <div className="min-h-screen bg-white flex items-center justify-center px-4">
+        <div className="text-center space-y-3">
+          <p className="text-sm font-bold text-[#1C1917]">
+            Payment verification required
+          </p>
+          <p className="text-xs text-stone-500">
+            Redirecting you to the payment page...
+          </p>
         </div>
       </div>
     );
