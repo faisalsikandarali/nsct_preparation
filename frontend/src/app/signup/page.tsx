@@ -125,6 +125,9 @@ export default function SignupPage() {
             'Your payment proof has been submitted to Admin. Your account will be approved within 2 hours and you will receive an email.'
         );
         setSignupStep('pending_done');
+        window.setTimeout(() => {
+          router.push('/');
+        }, 3500);
         return;
       }
       if (res.needsVerification) {
@@ -169,6 +172,9 @@ export default function SignupPage() {
             'Your payment proof has been submitted to Admin. Your account will be approved within 2 hours and you will receive an email.'
         );
         setSignupStep('pending_done');
+        window.setTimeout(() => {
+          router.push('/');
+        }, 3500);
         return;
       }
       if (res.token && res.user) {

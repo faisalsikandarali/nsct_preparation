@@ -159,15 +159,18 @@ export function GoogleSignInSection({
               res.user.role !== 'admin' &&
               res.user.paymentStatus !== 'approved';
 
-            if ((!completion.isComplete && res.user.role !== 'admin') || needsPayment) {
+            if (completion.isComplete && needsPayment) {
+              router.push('/payment');
+              router.refresh();
+              return;
+            }
+
+            if (!completion.isComplete && res.user.role !== 'admin') {
               setOnboardingToken(res.token);
               setOnboardingUser(res.user);
               setFullName(res.user.name || '');
               setSemester(res.user.semester || '');
               setUniversity(res.user.university || '');
-              if (completion.isComplete && needsPayment) {
-                setPaymentStep('pay');
-              }
               onOnboardingChange?.(true);
               setBusy(false);
               return;
@@ -228,9 +231,9 @@ export function GoogleSignInSection({
         res.user.role !== 'admin' &&
         res.user.paymentStatus !== 'approved';
       if (needsPayment) {
-        setOnboardingUser(res.user);
-        setPaymentStep('pay');
-        setSavingProfile(false);
+        onOnboardingChange?.(false);
+        router.push('/payment');
+        router.refresh();
         return;
       }
       router.push('/dashboard');

@@ -115,10 +115,7 @@ function DashboardContent() {
       return;
     }
     if (user.paymentStatus && user.paymentStatus !== 'approved') {
-      fetchPublicPaymentConfig()
-        .then((cfg) => setDashPaymentConfig(cfg))
-        .catch(() => {});
-      setLoading(false);
+      router.replace('/payment');
       return;
     }
 
