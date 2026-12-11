@@ -11,6 +11,7 @@ import {
   findDuplicatePaymentProof,
   findPaymentRequestById,
   findUserByEmail,
+  findUserById,
   getSitePageBySlug,
   listPaymentRequests,
   updatePaymentRequestStatus,
@@ -189,6 +190,90 @@ export async function resubmitPaymentProofController(
     ok: true,
     message:
       'New payment proof submitted! Your request has been sent to Admin and will be reviewed within 2 hours.',
+  });
+}
+
+export async function submitAuthenticatedPaymentProofController(
+  req: Request,
+  res: Response
+): Promise<void> {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+
+  const user = await findUserById(req.authUser.id);
+  if (!user) {
+    res.status(404).json({ error: 'User account not found.' });
+    return;
+  }
+
+  if (user.role === 'admin' || user.paymentStatus === 'approved') {
+    res.json({ ok: true, alreadyApproved: true, message: 'Account is already approved.' });
+    return;
+  }
+
+  const allReqs = await listPaymentRequests();
+  const alreadyPending = allReqs.find(
+    (r) => r.userId === user.id && r.status === 'pending'
+  );
+  if (alreadyPending) {
+    res.status(409).json({
+      error:
+        'Your payment proof is already under review. Your account will be approved within 2 hours.',
+    });
+    return;
+  }
+
+  const parsed = validatePaymentProofInput(
+    (req.body ?? {}) as {
+      paymentMethod?: unknown;
+      transactionId?: unknown;
+      screenshotDataUrl?: unknown;
+    }
+  );
+  if (!parsed.ok) {
+    res.status(parsed.status).json({ error: parsed.error });
+    return;
+  }
+
+  const duplicate = await findDuplicatePaymentProof(
+    parsed.transactionId,
+    parsed.screenshotHash,
+    user.id
+  );
+  if (duplicate) {
+    res.status(409).json({
+      error:
+        'This Transaction ID or payment screenshot has already been used for another registration.',
+    });
+    return;
+  }
+
+  const config = await getStoredPaymentConfig();
+  const record: PaymentRequestRecord = {
+    id: `pay-${crypto.randomUUID().slice(0, 10)}`,
+    userId: user.id,
+    userName: user.name,
+    userEmail: user.email,
+    university: user.university,
+    semester: user.semester,
+    method: parsed.method,
+    amountPkr: config.feeAmountPkr,
+    transactionId: parsed.transactionId,
+    screenshotDataUrl: parsed.screenshotDataUrl,
+    screenshotHash: parsed.screenshotHash,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+
+  await createPaymentRequest(record);
+  await updateUserPaymentStatusById(user.id, 'pending');
+
+  res.status(201).json({
+    ok: true,
+    message:
+      'Your payment proof has been submitted to Admin. Your account will be approved within 2 hours and you will receive a confirmation email.',
   });
 }
 

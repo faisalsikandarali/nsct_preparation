@@ -1042,6 +1042,17 @@ export async function resubmitPaymentProof(payload: {
   });
 }
 
+export async function submitAuthenticatedPaymentProof(payload: {
+  paymentMethod: PaymentMethod;
+  transactionId?: string;
+  screenshotDataUrl?: string;
+}): Promise<{ ok: boolean; alreadyApproved?: boolean; message: string }> {
+  return requestJson('/v1/payment/submit-authenticated', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function fetchAdminPayments(): Promise<AdminPaymentsOverview> {
   return requestJson('/v1/admin/payments');
 }

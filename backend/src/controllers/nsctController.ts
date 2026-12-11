@@ -58,6 +58,7 @@ import {
   listCategories,
   listContacts,
   listMcqs,
+  listPaymentRequests,
   listMockAttemptsByUser,
   listPartBAttemptsByUser,
   listRankings,
@@ -1028,21 +1029,21 @@ export async function googleAuth(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  const paymentConfig = await getStoredPaymentConfig();
   const existing = await findUserByEmail(verifiedEmail);
   if (existing) {
     if (existing.role !== 'admin' && existing.paymentStatus === 'pending') {
-      res.status(403).json({
-        error:
-          'Your payment proof is under review. Your account will be opened within 2 hours after admin verifies your payment.',
-      });
-      return;
-    }
-    if (existing.role !== 'admin' && existing.paymentStatus === 'rejected') {
-      res.status(403).json({
-        error:
-          'Your payment proof was rejected by admin. Please sign in with email/password to resubmit your payment proof.',
-      });
-      return;
+      const reqs = await listPaymentRequests();
+      const hasPendingProof = reqs.some(
+        (r) => r.userId === existing.id && r.status === 'pending'
+      );
+      if (hasPendingProof) {
+        res.status(403).json({
+          error:
+            'Your payment proof is under review. Your account will be opened within 2 hours after admin verifies your payment.',
+        });
+        return;
+      }
     }
     if (existing.failedLoginAttempts > 0 || existing.lockedUntil !== null) {
       await updateUserLoginFailure(existing.id, 0, null);
@@ -1066,6 +1067,7 @@ export async function googleAuth(req: Request, res: Response): Promise<void> {
     role: 'student',
     passwordHash: hashPassword(crypto.randomBytes(32).toString('hex')),
     isVerified: true,
+    paymentStatus: paymentConfig.paymentRequired ? 'pending' : 'approved',
     otpCode: null,
     otpExpiresAt: null,
     failedLoginAttempts: 0,

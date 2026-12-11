@@ -2,11 +2,17 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CheckCircle2, GraduationCap, Building2, User, AlertCircle, Sparkles } from 'lucide-react';
-import { authGoogle, updateMyProfile } from '@/lib/api-client';
+import { ArrowRight, CheckCircle2, Clock, GraduationCap, Building2, User, AlertCircle, Sparkles } from 'lucide-react';
+import {
+  authGoogle,
+  fetchPublicPaymentConfig,
+  submitAuthenticatedPaymentProof,
+  updateMyProfile,
+} from '@/lib/api-client';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { computeProfileCompletion } from '@/lib/profile-completion';
-import { UserProfile } from '@/types/nsct';
+import { PaymentProofSection } from '@/components/auth/PaymentProofSection';
+import { PaymentMethod, PublicPaymentConfig, UserProfile } from '@/types/nsct';
 
 const SEMESTER_OPTIONS = [
   '1st Semester',
@@ -91,12 +97,12 @@ export function GoogleSignInSection({
   onOnboardingChange?: (active: boolean) => void;
 }) {
   const router = useRouter();
-  const { setSession } = useAuth();
+  const { setSession, logout } = useAuth();
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Post-Google Onboarding State (when profile is incomplete)
+  // Post-Google Onboarding State (when profile is incomplete or payment is required)
   const [onboardingToken, setOnboardingToken] = useState<string | null>(null);
   const [onboardingUser, setOnboardingUser] = useState<UserProfile | null>(null);
   const [fullName, setFullName] = useState('');
@@ -104,6 +110,10 @@ export function GoogleSignInSection({
   const [university, setUniversity] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [paymentConfig, setPaymentConfig] = useState<PublicPaymentConfig | null>(null);
+  const [paymentStep, setPaymentStep] = useState<'none' | 'pay' | 'done'>('none');
+  const [paymentSubmittedMsg, setPaymentSubmittedMsg] = useState<string | null>(null);
+  const [submittingPayment, setSubmittingPayment] = useState(false);
 
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() || '';
 
@@ -137,16 +147,27 @@ export function GoogleSignInSection({
           }
 
           try {
-            const res = await authGoogle({ accessToken: tokenResponse.access_token });
+            const [res, payCfg] = await Promise.all([
+              authGoogle({ accessToken: tokenResponse.access_token }),
+              fetchPublicPaymentConfig().catch(() => null),
+            ]);
             setSession(res.token, res.user);
+            if (payCfg) setPaymentConfig(payCfg);
             const completion = computeProfileCompletion(res.user);
+            const needsPayment =
+              Boolean(payCfg?.paymentRequired) &&
+              res.user.role !== 'admin' &&
+              res.user.paymentStatus !== 'approved';
 
-            if (!completion.isComplete && res.user.role !== 'admin') {
+            if ((!completion.isComplete && res.user.role !== 'admin') || needsPayment) {
               setOnboardingToken(res.token);
               setOnboardingUser(res.user);
               setFullName(res.user.name || '');
               setSemester(res.user.semester || '');
               setUniversity(res.user.university || '');
+              if (completion.isComplete && needsPayment) {
+                setPaymentStep('pay');
+              }
               onOnboardingChange?.(true);
               setBusy(false);
               return;
@@ -202,6 +223,16 @@ export function GoogleSignInSection({
         university: university.trim(),
       });
       setSession(onboardingToken, res.user);
+      const needsPayment =
+        Boolean(paymentConfig?.paymentRequired) &&
+        res.user.role !== 'admin' &&
+        res.user.paymentStatus !== 'approved';
+      if (needsPayment) {
+        setOnboardingUser(res.user);
+        setPaymentStep('pay');
+        setSavingProfile(false);
+        return;
+      }
       router.push('/dashboard');
       router.refresh();
     } catch (err) {
@@ -210,7 +241,94 @@ export function GoogleSignInSection({
     }
   };
 
+  const handleGooglePaymentProof = async (proof: {
+    paymentMethod: PaymentMethod;
+    transactionId: string;
+    screenshotDataUrl: string;
+  }) => {
+    setSaveError(null);
+    setSubmittingPayment(true);
+    try {
+      const res = await submitAuthenticatedPaymentProof({
+        paymentMethod: proof.paymentMethod,
+        transactionId: proof.transactionId,
+        screenshotDataUrl: proof.screenshotDataUrl,
+      });
+      await logout();
+      setPaymentSubmittedMsg(
+        res.message ||
+          'Your payment proof has been submitted to Admin. Your account will be approved within 2 hours and you will receive an email.'
+      );
+      setPaymentStep('done');
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Unable to submit payment proof.');
+    } finally {
+      setSubmittingPayment(false);
+    }
+  };
+
   if (onboardingUser) {
+    if (paymentStep === 'done') {
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-[24px] border border-[#E7E0D6] bg-white p-6 sm:p-8 shadow-elevated space-y-4 text-center">
+            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#FFEDD5] text-[#EA580C]">
+              <Clock className="h-6 w-6" />
+            </div>
+            <h2 className="font-heading text-2xl font-bold text-[#1C1917]">
+              Approval Within 2 Hours
+            </h2>
+            <p className="text-sm text-stone-600 leading-relaxed">
+              {paymentSubmittedMsg}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setOnboardingUser(null);
+                setPaymentStep('none');
+                onOnboardingChange?.(false);
+                router.push('/login');
+              }}
+              className="w-full rounded-full bg-[#EA580C] px-5 py-3 text-sm font-bold text-white hover:bg-[#C2410C]"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (paymentStep === 'pay' && paymentConfig) {
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="w-full max-w-lg rounded-[24px] border border-[#E7E0D6] bg-white p-6 sm:p-8 shadow-elevated space-y-4 my-6">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFEDD5] px-3 py-1 text-xs font-bold text-[#9A3412]">
+                Step 2 of 2 · Registration Payment
+              </span>
+              <h2 className="font-heading text-2xl font-bold text-[#1C1917]">
+                Pay Fee &amp; Submit Proof
+              </h2>
+              <p className="text-xs text-stone-600">
+                Profile saved for <strong>{onboardingUser.email}</strong>. Complete payment below to unlock your dashboard within 2 hours.
+              </p>
+            </div>
+            {saveError && (
+              <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-[#DC2626]">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>{saveError}</span>
+              </div>
+            )}
+            <PaymentProofSection
+              config={paymentConfig}
+              submitting={submittingPayment}
+              onSubmitProof={handleGooglePaymentProof}
+            />
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
         <div className="w-full max-w-lg rounded-[24px] border border-[#E7E0D6] bg-white p-6 sm:p-8 shadow-elevated space-y-5">
@@ -332,16 +450,22 @@ export function GoogleSignInSection({
                 <span>{savingProfile ? 'Saving...' : 'Complete Profile & Open Dashboard'}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  router.push('/dashboard');
-                  router.refresh();
-                }}
-                className="inline-flex items-center justify-center rounded-full border border-[#E7E0D6] bg-white px-5 py-3 text-sm font-bold text-[#1C1917] hover:border-[#EA580C] transition-colors"
-              >
-                Go to Dashboard
-              </button>
+              {!(
+                paymentConfig?.paymentRequired &&
+                onboardingUser.role !== 'admin' &&
+                onboardingUser.paymentStatus !== 'approved'
+              ) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    router.push('/dashboard');
+                    router.refresh();
+                  }}
+                  className="inline-flex items-center justify-center rounded-full border border-[#E7E0D6] bg-white px-5 py-3 text-sm font-bold text-[#1C1917] hover:border-[#EA580C] transition-colors"
+                >
+                  Go to Dashboard
+                </button>
+              )}
             </div>
           </form>
         </div>

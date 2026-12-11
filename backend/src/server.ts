@@ -56,6 +56,7 @@ export function createApiApp() {
   app.use('/api/v1/admin/mcqs/bulk', express.json({ limit: '5mb' }));
   app.use('/api/v1/auth/signup', express.json({ limit: '5mb' }));
   app.use('/api/v1/payment/resubmit', express.json({ limit: '5mb' }));
+  app.use('/api/v1/payment/submit-authenticated', express.json({ limit: '5mb' }));
   app.use(express.json({ limit: '512kb' }));
   app.use(sanitizeRequestInputs);
   app.use(enforceSameOriginForMutations(allowedOrigins));

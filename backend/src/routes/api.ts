@@ -96,9 +96,10 @@ import {
   getPublicPaymentConfigController,
   rejectAdminPaymentController,
   resubmitPaymentProofController,
+  submitAuthenticatedPaymentProofController,
   updateAdminPaymentConfigController,
 } from '../controllers/paymentController';
-import { authenticate, authIpBurstLimiter, authLimiter, optionalAuthenticate, requireRole } from '../middleware/auth';
+import { authenticate, authIpBurstLimiter, authLimiter, optionalAuthenticate, requirePaymentApproved, requireRole } from '../middleware/auth';
 
 const asyncHandler =
   (fn: (req: Request, res: Response, next: NextFunction) => Promise<void> | void): RequestHandler =>
@@ -121,6 +122,7 @@ router.get('/v1/pages/:slug', asyncHandler(getPublicSitePage));
 router.get('/v1/poster', asyncHandler(getPublicHomePoster));
 router.get('/v1/payment/config', asyncHandler(getPublicPaymentConfigController));
 router.post('/v1/payment/resubmit', authIpBurstLimiter, authLimiter, asyncHandler(resubmitPaymentProofController));
+router.post('/v1/payment/submit-authenticated', asyncHandler(authenticate), asyncHandler(submitAuthenticatedPaymentProofController));
 const contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -152,36 +154,36 @@ router.get('/v1/auth/me', asyncHandler(authenticate), asyncHandler(getMe));
 router.patch('/v1/auth/profile', asyncHandler(authenticate), asyncHandler(updateMyProfile));
 router.patch('/v1/auth/password', asyncHandler(authenticate), asyncHandler(changeMyPassword));
 
-// Protected student/user routes (authentication + per-user isolation)
-router.post('/v1/attempts', asyncHandler(authenticate), asyncHandler(submitAttempt));
-router.get('/v1/dashboard', asyncHandler(authenticate), asyncHandler(getDashboard));
-router.get('/v1/dashboard/planner', asyncHandler(authenticate), asyncHandler(getStudyPlanner));
-router.put('/v1/dashboard/planner', asyncHandler(authenticate), asyncHandler(saveStudyPlanner));
-router.get('/v1/dashboard/achievements', asyncHandler(authenticate), asyncHandler(getDashboardAchievements));
-router.get('/v1/dashboard/bookmarks', asyncHandler(authenticate), asyncHandler(getMyBookmarks));
-router.post('/v1/dashboard/bookmarks/toggle', asyncHandler(authenticate), asyncHandler(toggleMyBookmark));
-router.get('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(getLearningProgress));
-router.put('/v1/learn/progress', asyncHandler(authenticate), asyncHandler(saveLearningProgress));
+// Protected student/user routes (authentication + payment-approved + per-user isolation)
+router.post('/v1/attempts', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(submitAttempt));
+router.get('/v1/dashboard', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(getDashboard));
+router.get('/v1/dashboard/planner', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(getStudyPlanner));
+router.put('/v1/dashboard/planner', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(saveStudyPlanner));
+router.get('/v1/dashboard/achievements', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(getDashboardAchievements));
+router.get('/v1/dashboard/bookmarks', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(getMyBookmarks));
+router.post('/v1/dashboard/bookmarks/toggle', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(toggleMyBookmark));
+router.get('/v1/learn/progress', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(getLearningProgress));
+router.put('/v1/learn/progress', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(saveLearningProgress));
 
 // NSCT 2027 Part A CBT Mock Exam Engine
 router.get('/v1/mock-exam/availability', asyncHandler(getMockExamAvailability));
 router.get('/v1/mock-exam/audit', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getQuestionBankAudit));
-router.post('/v1/mock-exam/guest-start', asyncHandler(authenticate), guestMockLimiter, asyncHandler(startGuestMockPreview));
-router.post('/v1/mock-exam/start', asyncHandler(authenticate), asyncHandler(startMockExam));
-router.get('/v1/mock-exam/active', asyncHandler(authenticate), asyncHandler(getActiveMockExam));
-router.get('/v1/mock-exam/attempts', asyncHandler(authenticate), asyncHandler(getMyMockAttempts));
-router.get('/v1/mock-exam/attempts/:id', asyncHandler(authenticate), asyncHandler(getMockAttemptByIdController));
-router.patch('/v1/mock-exam/attempts/:id', asyncHandler(authenticate), asyncHandler(saveMockAttemptProgressController));
-router.post('/v1/mock-exam/attempts/:id/submit', asyncHandler(authenticate), asyncHandler(submitMockAttemptController));
+router.post('/v1/mock-exam/guest-start', asyncHandler(authenticate), requirePaymentApproved, guestMockLimiter, asyncHandler(startGuestMockPreview));
+router.post('/v1/mock-exam/start', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(startMockExam));
+router.get('/v1/mock-exam/active', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(getActiveMockExam));
+router.get('/v1/mock-exam/attempts', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(getMyMockAttempts));
+router.get('/v1/mock-exam/attempts/:id', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(getMockAttemptByIdController));
+router.patch('/v1/mock-exam/attempts/:id', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(saveMockAttemptProgressController));
+router.post('/v1/mock-exam/attempts/:id/submit', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(submitMockAttemptController));
 
 // NSCT 2027 Part B Prompt Writing Studio
 router.get('/v1/part-b/scenarios', asyncHandler(listPartBScenarios));
 router.get('/v1/part-b/leaderboard', asyncHandler(optionalAuthenticate), asyncHandler(getPartBLeaderboard));
-router.post('/v1/part-b/attempts/start', asyncHandler(authenticate), asyncHandler(startPartBAttempt));
-router.get('/v1/part-b/attempts', asyncHandler(authenticate), asyncHandler(getMyPartBAttempts));
-router.get('/v1/part-b/attempts/:id', asyncHandler(authenticate), asyncHandler(getPartBAttemptByIdController));
-router.patch('/v1/part-b/attempts/:id', asyncHandler(authenticate), asyncHandler(savePartBDraft));
-router.post('/v1/part-b/attempts/:id/submit', asyncHandler(authenticate), partBAiLimiter, asyncHandler(submitPartBAttempt));
+router.post('/v1/part-b/attempts/start', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(startPartBAttempt));
+router.get('/v1/part-b/attempts', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(getMyPartBAttempts));
+router.get('/v1/part-b/attempts/:id', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(getPartBAttemptByIdController));
+router.patch('/v1/part-b/attempts/:id', asyncHandler(authenticate), requirePaymentApproved, asyncHandler(savePartBDraft));
+router.post('/v1/part-b/attempts/:id/submit', asyncHandler(authenticate), requirePaymentApproved, partBAiLimiter, asyncHandler(submitPartBAttempt));
 
 // Protected admin-only routes (RBAC + Audit Logging)
 router.use('/v1/admin', asyncHandler(authenticate), requireRole('admin'), auditAdminActions);

@@ -148,6 +148,7 @@ export interface UserProfile {
   semester: string;
   university: string;
   role: UserRole;
+  paymentStatus?: 'approved' | 'pending' | 'rejected';
   createdAt: string;
   rank?: number | null;
   bestScore?: number | null;

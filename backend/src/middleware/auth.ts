@@ -105,6 +105,32 @@ export function requireRole(...allowedRoles: UserRole[]) {
   };
 }
 
+export function requirePaymentApproved(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  if (!req.authUser) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  if (
+    req.authUser.role !== 'admin' &&
+    req.authUser.paymentStatus &&
+    req.authUser.paymentStatus !== 'approved'
+  ) {
+    res.status(403).json({
+      error:
+        req.authUser.paymentStatus === 'rejected'
+          ? 'Your payment proof was rejected. Please resubmit a valid JazzCash/EasyPaisa screenshot or TID.'
+          : 'Your registration payment is pending verification (up to 2 hours).',
+      paymentStatus: req.authUser.paymentStatus,
+    });
+    return;
+  }
+  next();
+}
+
 // Per-(IP + email) brute-force guard: 5 failed attempts in 5 minutes; successful logins never count.
 export const authLimiter = rateLimit({
   windowMs: 5 * 60 * 1000,
