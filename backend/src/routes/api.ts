@@ -223,6 +223,8 @@ router.delete('/v1/admin/part-b/submissions/:id', asyncHandler(authenticate), re
 router.get('/v1/admin/emails/logs', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminEmailLogs));
 router.post('/v1/admin/emails/run-reminders', asyncHandler(authenticate), requireRole('admin'), asyncHandler(triggerAdminStudyReminders));
 router.get('/v1/admin/payments', asyncHandler(authenticate), requireRole('admin'), asyncHandler(getAdminPaymentsController));
+router.post('/v1/admin/payment/settings', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminPaymentConfigController));
+router.post('/v1/admin/payment/config', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminPaymentConfigController));
 router.put('/v1/admin/payment/config', asyncHandler(authenticate), requireRole('admin'), asyncHandler(updateAdminPaymentConfigController));
 router.post('/v1/admin/payments/:id/approve', asyncHandler(authenticate), requireRole('admin'), asyncHandler(approveAdminPaymentController));
 router.post('/v1/admin/payments/:id/reject', asyncHandler(authenticate), requireRole('admin'), asyncHandler(rejectAdminPaymentController));

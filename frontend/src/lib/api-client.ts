@@ -1049,8 +1049,8 @@ export async function fetchAdminPayments(): Promise<AdminPaymentsOverview> {
 export async function updateAdminPaymentConfig(
   payload: PublicPaymentConfig
 ): Promise<{ ok: boolean; config: PublicPaymentConfig }> {
-  return requestJson('/v1/admin/payment/config', {
-    method: 'PUT',
+  return requestJson('/v1/admin/payment/settings', {
+    method: 'POST',
     body: JSON.stringify(payload),
   });
 }
