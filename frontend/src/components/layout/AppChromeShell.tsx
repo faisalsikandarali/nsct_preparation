@@ -39,10 +39,21 @@ export function AppChromeShell({ children }: { children: React.ReactNode }) {
 
   const isAdminRoute = pathname.startsWith('/admin');
   const isDashboardRoute = pathname.startsWith('/dashboard');
+  const isPaymentRoute = pathname.startsWith('/payment');
   const isHomePage = pathname === '/';
 
-  if (isAdminRoute || isDashboardRoute) {
-    return <div className="min-h-screen flex flex-col bg-[#FAF6F0]">{children}</div>;
+  if (isAdminRoute || isDashboardRoute || isPaymentRoute) {
+    return (
+      <div className={isPaymentRoute ? 'min-h-screen flex flex-col bg-white' : 'min-h-screen flex flex-col bg-[#FAF6F0]'}>
+        {children}
+      </div>
+    );
+  }
+
+  // Keep unpaid students out of DashboardShell
+  if (user && user.role === 'student' && user.paymentStatus !== 'approved' && isStudentAppRoute(pathname)) {
+    router.replace('/payment');
+    return <div className="min-h-screen flex flex-col bg-white" />;
   }
 
   // Keep logged-in students inside the DashboardShell across study/exam routes
