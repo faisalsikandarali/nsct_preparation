@@ -155,7 +155,18 @@ export function SiteFooter() {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-stone-400">
-          <p>© {new Date().getFullYear()} nsctpreparation. Built for HEC NSCT candidates.</p>
+          <p>
+            © {new Date().getFullYear()} nsctpreparation. Built for HEC NSCT candidates by{' '}
+            <a
+              href="https://github.com/faisalsikandarali"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-stone-200 hover:text-[#EA580C] underline underline-offset-4"
+            >
+              @faisalsikandarali
+            </a>
+            .
+          </p>
           <button
             type="button"
             onClick={scrollToTop}
