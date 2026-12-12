@@ -16,6 +16,7 @@ const DEFAULT_BLOG_SLUGS = [
   'hec-nsct-2027-new-pattern-vs-old-pattern-part-a-part-b',
   'hec-it-test-vs-hec-nsct-vs-hat-i-complete-comparison-pakistan',
   'nsct-part-b-prompt-writing-examples-c1-c5-rubric-300-600-words',
+  'hec-nsct-2027-official-notice-poster-complete-guide-pakistan',
 ];
 
 async function getPublishedBlogSlugs(): Promise<string[]> {

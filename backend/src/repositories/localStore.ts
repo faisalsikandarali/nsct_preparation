@@ -112,6 +112,14 @@ function loadLocalDb(): LocalDatabase {
         if (!Array.isArray(cache.blogs) || cache.blogs.length === 0) {
           cache.blogs = buildDefaultSeedBlogs();
           dirty = true;
+        } else {
+          const existingSlugs = new Set(cache.blogs.map((b) => b.slug));
+          for (const sb of buildDefaultSeedBlogs()) {
+            if (!existingSlugs.has(sb.slug)) {
+              cache.blogs.unshift(sb);
+              dirty = true;
+            }
+          }
         }
         if (!cache.sitePages || !cache.sitePages.privacy) {
           cache.sitePages = {

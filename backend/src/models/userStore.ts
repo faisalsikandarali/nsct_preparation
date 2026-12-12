@@ -475,6 +475,20 @@ export function buildDefaultSeedBlogs(): BlogPost[] {
       isPublished: true,
       createdAt: now,
     },
+    {
+      id: 'blog-seed-home-poster-2027',
+      slug: 'hec-nsct-2027-official-notice-poster-complete-guide-pakistan',
+      title: 'HEC NSCT 2027 Official Notice & Preparation Poster — Eligibility, Pattern & Registration',
+      excerpt:
+        'Complete breakdown of the HEC NSCT 2027 official notice for 7th & 8th semester BS Computing students in Pakistan: Part A 75/25 split, Part B Prompt Writing (C1–C5), and 112+ test centers.',
+      category: 'Official Notice 2027',
+      readTime: '6 min read',
+      content:
+        'The Higher Education Commission (HEC) Pakistan National Skill Competency Test (NSCT 2027) is the national benchmark assessment for 7th and 8th semester BS Computing students across Pakistan.\n\n1. Who Must Appear (Eligibility):\nFinal-year students enrolled in BS CS, BS SE, BS AI, BS Data Science, BS Cyber Security, BS IT, BS Computer Engineering, BS Bioinformatics, BS Information Systems, and BS Multimedia & Gaming.\n\n2. Official 2027 Paper Structure (2 Hours 30 Minutes):\n- Part A (2 Hours, No Negative Marking): 75% Computing Core (10 equal-weight courses) + 25% BS Programme Domain Core (3 courses).\n- Part B (30 Minutes, 100 Marks): Technical AI Prompt Writing (300–600 words) graded on C1–C5 criteria.\n\n3. Key Preparation Links:\n- Attempt Timed Part A CBT Mock Exams: https://nsctpreparation.com/mock-test\n- Practice Part B Prompt Writing (C1–C5): https://nsctpreparation.com/prompt-practice\n- Study All 10 Computing Core Courses: https://nsctpreparation.com/learn\n- Check Official 2027 Syllabus & Weights: https://nsctpreparation.com/syllabus\n\nTags: #HECNSCT2027 #NSCTNotice #NSCTPoster #PakistanComputing #VirtualUniversityCBT',
+      author: 'nsctpreparation Editorial',
+      isPublished: true,
+      createdAt: now,
+    },
   ];
 }
 
