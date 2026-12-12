@@ -29,9 +29,10 @@ export const metadata: Metadata = {
       'Prepare free for HEC National Skill Competency Test (NSCT 2027) in Pakistan: 2,800+ MCQs, 75/25 weighted Part A CBT Simulator, Part B Prompt Writing Studio, and Top 10 leaderboard.',
     images: [
       {
-        url: '/opengraph-image',
+        url: `${SITE_URL}/opengraph-image`,
         width: 1200,
         height: 630,
+        type: 'image/png',
         alt: 'NSCT Preparation 2027 — HEC National Skill Competency Test Pakistan',
       },
     ],
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
     title: 'NSCT Preparation 2027 | Free HEC NSCT Test MCQs & CBT Mock Platform',
     description:
       'Free HEC NSCT 2027 preparation for BS CS, SE, AI, DS, CY & IT students in Pakistan: 2,800+ MCQs, timed CBT mocks, and Part B Prompt Writing.',
-    images: ['/opengraph-image'],
+    images: [`${SITE_URL}/opengraph-image`],
   },
 };
 

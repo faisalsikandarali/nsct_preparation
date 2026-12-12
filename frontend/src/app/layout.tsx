@@ -56,9 +56,10 @@ export const metadata: Metadata = {
       'Free HEC NSCT 2027 preparation: 10 Computing Core courses, 10 BS Domain Core tracks, Part A CBT mocks, Prompt Writing (C1–C5), and Top 10 rankings.',
     images: [
       {
-        url: '/opengraph-image',
+        url: `${SITE_URL}/opengraph-image`,
         width: 1200,
         height: 630,
+        type: 'image/png',
         alt: 'NSCT Preparation | HEC NSCT 2027 Preparation Platform Pakistan',
       },
     ],
@@ -68,7 +69,7 @@ export const metadata: Metadata = {
     title: 'NSCT Preparation | National Skill Competency Test 2027',
     description:
       'Free HEC NSCT 2027 MCQs, Part A CBT mock tests, Prompt Writing Studio (C1–C5), and Top 10 rankings for Pakistani computing students.',
-    images: ['/opengraph-image'],
+    images: [`${SITE_URL}/opengraph-image`],
   },
 };
 
