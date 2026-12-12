@@ -79,6 +79,17 @@ export default async function BlogDetailPage({
         </p>
       </header>
 
+      {post.slug === 'hec-nsct-2027-official-notice-poster-complete-guide-pakistan' && (
+        <figure className="rounded-2xl overflow-hidden border border-[#E7E0D6] bg-white shadow-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/nsct-2027-poster.png"
+            alt="HEC NSCT 2027 Official Notice & Preparation Poster — Pakistan"
+            className="w-full h-auto object-contain"
+          />
+        </figure>
+      )}
+
       <div className="rounded-2xl border border-[#E7E0D6] bg-white p-6 sm:p-10 space-y-5">
         {paragraphs.map((para, idx) => (
           <p

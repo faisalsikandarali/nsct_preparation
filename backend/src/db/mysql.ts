@@ -385,28 +385,23 @@ async function seedIfEmpty(activePool: Pool): Promise<void> {
     );
   }
 
-  const [[blogCount]] = await activePool.query<mysql.RowDataPacket[]>(
-    'SELECT COUNT(*) AS cnt FROM blogs'
-  );
-  if (Number(blogCount.cnt) === 0) {
-    for (const b of buildDefaultSeedBlogs()) {
-      await activePool.execute(
-        `INSERT INTO blogs (id, slug, title, excerpt, category, read_time, content, author, is_published, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          b.id,
-          b.slug,
-          b.title,
-          b.excerpt,
-          b.category,
-          b.readTime,
-          b.content,
-          b.author,
-          b.isPublished,
-          new Date(b.createdAt),
-        ]
-      );
-    }
+  for (const b of buildDefaultSeedBlogs()) {
+    await activePool.execute(
+      `INSERT IGNORE INTO blogs (id, slug, title, excerpt, category, read_time, content, author, is_published, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        b.id,
+        b.slug,
+        b.title,
+        b.excerpt,
+        b.category,
+        b.readTime,
+        b.content,
+        b.author,
+        b.isPublished,
+        new Date(b.createdAt),
+      ]
+    );
   }
 
   const [[pageCount]] = await activePool.query<mysql.RowDataPacket[]>(
