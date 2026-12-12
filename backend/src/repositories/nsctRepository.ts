@@ -1534,6 +1534,12 @@ function mapPaymentRow(row: RowDataPacket): PaymentRequestRecord {
         ? 'bank'
         : 'jazzcash',
     amountPkr: Number(row.amount_pkr) || 0,
+    couponCode: row.coupon_code ? String(row.coupon_code) : null,
+    discountPkr: Number(row.discount_pkr) || 0,
+    detectedAmountPkr:
+      row.detected_amount_pkr !== null && row.detected_amount_pkr !== undefined
+        ? Number(row.detected_amount_pkr)
+        : null,
     transactionId: String(row.transaction_id || ''),
     screenshotDataUrl: row.screenshot_data ? String(row.screenshot_data) : null,
     screenshotHash: row.screenshot_hash ? String(row.screenshot_hash) : null,
@@ -1552,9 +1558,10 @@ export async function createPaymentRequest(
   await getPool().execute(
     `INSERT INTO payment_requests (
       id, user_id, user_name, user_email, university, semester,
-      method, amount_pkr, transaction_id, screenshot_data, screenshot_hash,
+      method, amount_pkr, coupon_code, discount_pkr, detected_amount_pkr,
+      transaction_id, screenshot_data, screenshot_hash,
       status, rejection_reason, reviewed_by, reviewed_at, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       record.id,
       record.userId,
@@ -1564,6 +1571,9 @@ export async function createPaymentRequest(
       record.semester,
       record.method,
       record.amountPkr,
+      record.couponCode ?? null,
+      record.discountPkr ?? 0,
+      record.detectedAmountPkr ?? null,
       record.transactionId,
       record.screenshotDataUrl ?? null,
       record.screenshotHash ?? null,

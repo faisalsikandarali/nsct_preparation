@@ -259,6 +259,9 @@ const DDL_STATEMENTS = [
     semester VARCHAR(40) NOT NULL,
     method ENUM('jazzcash', 'easypaisa', 'bank') NOT NULL,
     amount_pkr INT NOT NULL,
+    coupon_code VARCHAR(40) NULL,
+    discount_pkr INT NOT NULL DEFAULT 0,
+    detected_amount_pkr INT NULL,
     transaction_id VARCHAR(80) NOT NULL DEFAULT '',
     screenshot_data MEDIUMTEXT NULL,
     screenshot_hash VARCHAR(64) NULL,
@@ -496,6 +499,21 @@ async function ensureUserPaymentColumn(
       await activePool.query(
         `ALTER TABLE payment_requests MODIFY COLUMN method ENUM('jazzcash', 'easypaisa', 'bank') NOT NULL`
       );
+    }
+    const extraCols = [
+      { name: 'coupon_code', def: 'VARCHAR(40) NULL' },
+      { name: 'discount_pkr', def: 'INT NOT NULL DEFAULT 0' },
+      { name: 'detected_amount_pkr', def: 'INT NULL' },
+    ];
+    for (const col of extraCols) {
+      const [cRows] = await activePool.query<mysql.RowDataPacket[]>(
+        `SELECT COUNT(*) AS cnt FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'payment_requests' AND COLUMN_NAME = ?`,
+        [databaseName, col.name]
+      );
+      if (Number(cRows[0]?.cnt || 0) === 0) {
+        await activePool.query(`ALTER TABLE payment_requests ADD COLUMN ${col.name} ${col.def}`);
+      }
     }
   } catch {
     // ignore if table not yet created

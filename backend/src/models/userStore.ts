@@ -14,6 +14,13 @@ export interface PaymentAccountItem {
   iban?: string;
 }
 
+export interface PaymentCoupon {
+  id: string;
+  code: string;
+  discountPkr: number;
+  isActive: boolean;
+}
+
 export interface PaymentConfigDoc {
   paymentRequired: boolean;
   feeAmountPkr: number;
@@ -22,6 +29,7 @@ export interface PaymentConfigDoc {
   easyPaisaNumber: string;
   easyPaisaTitle: string;
   accounts?: PaymentAccountItem[];
+  coupons?: PaymentCoupon[];
   instructions: string;
 }
 
@@ -34,6 +42,9 @@ export interface PaymentRequestRecord {
   semester: string;
   method: PaymentMethod;
   amountPkr: number;
+  couponCode?: string | null;
+  discountPkr?: number;
+  detectedAmountPkr?: number | null;
   transactionId: string;
   screenshotDataUrl?: string | null;
   screenshotHash?: string | null;

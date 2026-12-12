@@ -105,11 +105,6 @@ export default function SignupPage() {
       return;
     }
 
-    if (paymentConfig?.paymentRequired) {
-      setSignupStep('payment');
-      return;
-    }
-
     setSubmitting(true);
     try {
       const res = await authSignup({
@@ -119,6 +114,12 @@ export default function SignupPage() {
         university: university.trim(),
         password,
       });
+      if (res.needsPayment && res.token && res.user) {
+        setSession(res.token, res.user);
+        router.push('/payment');
+        router.refresh();
+        return;
+      }
       if (res.paymentPending) {
         setPendingPaymentMessage(
           res.message ||

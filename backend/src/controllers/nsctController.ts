@@ -609,13 +609,47 @@ export async function signup(req: Request, res: Response): Promise<void> {
       return;
     }
 
-    const proof = validatePaymentProofInput(
-      req.body as {
-        paymentMethod?: unknown;
-        transactionId?: unknown;
-        screenshotDataUrl?: unknown;
-      }
-    );
+    const rawBody = (req.body ?? {}) as {
+      paymentMethod?: unknown;
+      transactionId?: unknown;
+      screenshotDataUrl?: unknown;
+    };
+    const hasProof =
+      (typeof rawBody.transactionId === 'string' && rawBody.transactionId.trim().length > 0) ||
+      (typeof rawBody.screenshotDataUrl === 'string' && rawBody.screenshotDataUrl.trim().length > 0);
+
+    if (!hasProof) {
+      const userId = `usr-${crypto.randomUUID().slice(0, 8)}`;
+      const nowIso = new Date().toISOString();
+      const publicUser = await createUser({
+        id: userId,
+        name: name.trim().slice(0, 80),
+        email: normalizedEmail,
+        semester: normalizedSemester,
+        university: normalizedUniversity,
+        role: 'student',
+        passwordHash: hashPassword(password),
+        isVerified: true,
+        paymentStatus: 'pending',
+        otpCode: null,
+        otpExpiresAt: null,
+        otpSendCount: 0,
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+        createdAt: nowIso,
+      });
+      const { token } = signAccessToken(publicUser);
+      res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
+      res.status(201).json({
+        ok: true,
+        needsPayment: true,
+        token,
+        user: publicUser,
+      });
+      return;
+    }
+
+    const proof = validatePaymentProofInput(rawBody);
     if (!proof.ok) {
       res.status(proof.status).json({ error: proof.error });
       return;

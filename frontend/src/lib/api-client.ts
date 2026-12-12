@@ -312,6 +312,7 @@ export async function authSignup(payload: {
   user?: UserProfile;
   ok?: boolean;
   needsVerification?: boolean;
+  needsPayment?: boolean;
   paymentPending?: boolean;
   email?: string;
   otpExpiresInSeconds?: number;
@@ -1029,12 +1030,26 @@ export async function fetchPublicPaymentConfig(): Promise<PublicPaymentConfig> {
   return requestJson('/v1/payment/config');
 }
 
+export async function validatePaymentCoupon(code: string): Promise<{
+  valid: boolean;
+  code: string;
+  discountPkr: number;
+  finalAmountPkr: number;
+}> {
+  return requestJson('/v1/payment/validate-coupon', {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  });
+}
+
 export async function resubmitPaymentProof(payload: {
   email: string;
   password: string;
   paymentMethod: PaymentMethod;
   transactionId?: string;
   screenshotDataUrl?: string;
+  couponCode?: string;
+  detectedAmountPkr?: number | null;
 }): Promise<{ ok: boolean; message: string }> {
   return requestJson('/v1/payment/resubmit', {
     method: 'POST',
@@ -1046,6 +1061,8 @@ export async function submitAuthenticatedPaymentProof(payload: {
   paymentMethod: PaymentMethod;
   transactionId?: string;
   screenshotDataUrl?: string;
+  couponCode?: string;
+  detectedAmountPkr?: number | null;
 }): Promise<{ ok: boolean; alreadyApproved?: boolean; message: string }> {
   return requestJson('/v1/payment/submit-authenticated', {
     method: 'POST',

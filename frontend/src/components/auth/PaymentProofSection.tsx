@@ -10,8 +10,10 @@ import {
   Loader2,
   MailCheck,
   ShieldCheck,
+  Tag,
   Upload,
 } from 'lucide-react';
+import { validatePaymentCoupon } from '@/lib/api-client';
 import { extractTransactionIdFromImage } from '@/lib/payment-ocr';
 import {
   PaymentAccountItem,
@@ -28,6 +30,8 @@ interface PaymentProofSectionProps {
     paymentMethod: PaymentMethod;
     transactionId: string;
     screenshotDataUrl: string;
+    couponCode?: string;
+    detectedAmountPkr?: number | null;
   }) => void;
   submitLabel?: string;
 }
@@ -72,10 +76,42 @@ export function PaymentProofSection({
   const [showProofForm, setShowProofForm] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [transactionId, setTransactionId] = useState('');
+  const [detectedAmountPkr, setDetectedAmountPkr] = useState<number | null>(null);
   const [screenshotDataUrl, setScreenshotDataUrl] = useState('');
   const [ocrScanning, setOcrScanning] = useState(false);
   const [ocrStatus, setOcrStatus] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discountPkr: number;
+    finalAmountPkr: number;
+  } | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+
+  const payableAmount = appliedCoupon ? appliedCoupon.finalAmountPkr : config.feeAmountPkr;
+
+  const handleApplyCoupon = async () => {
+    const clean = couponInput.trim().toUpperCase();
+    setCouponError(null);
+    if (!clean) return;
+    setCouponLoading(true);
+    try {
+      const res = await validatePaymentCoupon(clean);
+      setAppliedCoupon({
+        code: res.code,
+        discountPkr: res.discountPkr,
+        finalAmountPkr: res.finalAmountPkr,
+      });
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponError(err instanceof Error ? err.message : 'Invalid coupon code.');
+    } finally {
+      setCouponLoading(false);
+    }
+  };
 
   const handleCopy = async (text: string, key: string) => {
     if (!text) return;
@@ -111,11 +147,21 @@ export function PaymentProofSection({
       setOcrStatus('Scanning screenshot to extract Transaction ID (TID)...');
       const result = await extractTransactionIdFromImage(dataUrl);
       setOcrScanning(false);
-      if (result.transactionId) {
+      setDetectedAmountPkr(result.detectedAmountPkr);
+      if (result.transactionId && result.detectedAmountPkr) {
+        setTransactionId(result.transactionId);
+        setOcrStatus(
+          `Auto-detected TID: ${result.transactionId} · Amount: Rs. ${result.detectedAmountPkr}`
+        );
+      } else if (result.transactionId) {
         setTransactionId(result.transactionId);
         setOcrStatus(`Auto-detected TID: ${result.transactionId}`);
+      } else if (result.detectedAmountPkr) {
+        setOcrStatus(
+          `Auto-detected Amount: Rs. ${result.detectedAmountPkr} — please enter TID below.`
+        );
       } else {
-        setOcrStatus('Could not auto-read TID — please enter your Transaction ID below.');
+        setOcrStatus('Could not auto-read TID from image — please enter your TID below.');
       }
     };
     reader.readAsDataURL(file);
@@ -135,6 +181,8 @@ export function PaymentProofSection({
       paymentMethod: method,
       transactionId: cleanTid,
       screenshotDataUrl,
+      couponCode: appliedCoupon?.code,
+      detectedAmountPkr,
     });
   };
 
@@ -147,11 +195,16 @@ export function PaymentProofSection({
             <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-stone-400">
               One-Time Registration Fee
             </p>
-            <div className="flex items-baseline gap-1.5 mt-0.5">
+            <div className="flex items-baseline gap-2 mt-0.5">
               <span className="font-heading text-3xl font-extrabold text-[#1C1917]">
-                Rs. {config.feeAmountPkr.toLocaleString()}
+                Rs. {payableAmount.toLocaleString()}
               </span>
               <span className="text-xs font-bold text-stone-500">PKR</span>
+              {appliedCoupon && (
+                <span className="text-xs font-mono line-through text-stone-400">
+                  Rs. {config.feeAmountPkr.toLocaleString()}
+                </span>
+              )}
             </div>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
@@ -180,10 +233,43 @@ export function PaymentProofSection({
           <p className="text-xs text-stone-600 leading-relaxed">{config.instructions}</p>
         )}
 
+        {/* Coupon Code Box */}
+        <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
+              <Tag className="h-3.5 w-3.5 text-[#EA580C]" />
+              Have a Coupon / Discount Code?
+            </span>
+            {appliedCoupon && (
+              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                {appliedCoupon.code} (-Rs. {appliedCoupon.discountPkr})
+              </span>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+              placeholder="Enter coupon code (e.g. NSCT100)"
+              className="flex-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-mono uppercase focus:border-[#EA580C] focus:outline-none"
+            />
+            <button
+              type="button"
+              disabled={couponLoading || !couponInput.trim()}
+              onClick={handleApplyCoupon}
+              className="rounded-lg bg-[#1C1917] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#EA580C] disabled:opacity-50"
+            >
+              {couponLoading ? 'Checking...' : 'Apply'}
+            </button>
+          </div>
+          {couponError && <p className="text-[11px] font-semibold text-[#DC2626]">{couponError}</p>}
+        </div>
+
         {/* Dynamic Payment Accounts (JazzCash, EasyPaisa, Banks) */}
         <div className="space-y-2.5">
           <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
-            Select Account &amp; Send Rs. {config.feeAmountPkr.toLocaleString()}
+            Select Account &amp; Send Rs. {payableAmount.toLocaleString()}
           </p>
           <div className="grid grid-cols-1 gap-2.5">
             {accounts.map((acc) => {

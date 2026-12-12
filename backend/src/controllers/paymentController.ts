@@ -4,6 +4,7 @@ import {
   DEFAULT_PAYMENT_CONFIG,
   PaymentAccountItem,
   PaymentConfigDoc,
+  PaymentCoupon,
   PaymentMethod,
   PaymentRequestRecord,
 } from '../models/userStore';
@@ -81,9 +82,62 @@ function normalizeAccountsList(
   return list;
 }
 
+function normalizeCouponsList(rawCoupons: unknown): PaymentCoupon[] {
+  if (!Array.isArray(rawCoupons)) return [];
+  const seen = new Set<string>();
+  const list: PaymentCoupon[] = [];
+  for (const item of rawCoupons) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Partial<PaymentCoupon>;
+    const code =
+      typeof rec.code === 'string'
+        ? rec.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 30)
+        : '';
+    const discountPkr =
+      typeof rec.discountPkr === 'number' && Number.isFinite(rec.discountPkr) && rec.discountPkr > 0
+        ? Math.min(100000, Math.round(rec.discountPkr))
+        : 0;
+    if (!code || discountPkr <= 0 || seen.has(code)) continue;
+    seen.add(code);
+    list.push({
+      id:
+        typeof rec.id === 'string' && rec.id.trim()
+          ? rec.id.trim().slice(0, 40)
+          : `cpn-${crypto.randomUUID().slice(0, 8)}`,
+      code,
+      discountPkr,
+      isActive: rec.isActive !== false,
+    });
+  }
+  return list;
+}
+
+export function resolveCouponDiscount(
+  config: PaymentConfigDoc,
+  rawCode: unknown
+): { couponCode: string | null; discountPkr: number; finalAmountPkr: number } {
+  const clean =
+    typeof rawCode === 'string'
+      ? rawCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '')
+      : '';
+  if (!clean) {
+    return { couponCode: null, discountPkr: 0, finalAmountPkr: config.feeAmountPkr };
+  }
+  const found = (config.coupons ?? []).find((c) => c.isActive && c.code === clean);
+  if (!found) {
+    return { couponCode: null, discountPkr: 0, finalAmountPkr: config.feeAmountPkr };
+  }
+  const discountPkr = Math.min(config.feeAmountPkr, found.discountPkr);
+  return {
+    couponCode: found.code,
+    discountPkr,
+    finalAmountPkr: Math.max(0, config.feeAmountPkr - discountPkr),
+  };
+}
+
 export async function getStoredPaymentConfig(): Promise<PaymentConfigDoc> {
   const page = await getSitePageBySlug(PAYMENT_CONFIG_SLUG);
-  if (!page) return { ...DEFAULT_PAYMENT_CONFIG, accounts: [] };
+  if (!page) return { ...DEFAULT_PAYMENT_CONFIG, accounts: [], coupons: [] };
   try {
     const raw = page.sections?.[0]?.body;
     if (!raw) return { ...DEFAULT_PAYMENT_CONFIG, accounts: [] };
@@ -114,6 +168,7 @@ export async function getStoredPaymentConfig(): Promise<PaymentConfigDoc> {
       easyPaisaNumber,
       easyPaisaTitle,
       accounts,
+      coupons: normalizeCouponsList(parsed.coupons),
       instructions:
         typeof parsed.instructions === 'string' && parsed.instructions.trim()
           ? parsed.instructions
@@ -189,7 +244,27 @@ export async function getPublicPaymentConfigController(
   res: Response
 ): Promise<void> {
   const config = await getStoredPaymentConfig();
-  res.json(config);
+  const { coupons: _omitCoupons, ...publicConfig } = config;
+  res.json(publicConfig);
+}
+
+export async function validateCouponController(
+  req: Request,
+  res: Response
+): Promise<void> {
+  const code = (req.body as { code?: unknown } | undefined)?.code;
+  const config = await getStoredPaymentConfig();
+  const resolved = resolveCouponDiscount(config, code);
+  if (!resolved.couponCode) {
+    res.status(404).json({ error: 'Invalid or expired coupon code.' });
+    return;
+  }
+  res.json({
+    valid: true,
+    code: resolved.couponCode,
+    discountPkr: resolved.discountPkr,
+    finalAmountPkr: resolved.finalAmountPkr,
+  });
 }
 
 export async function resubmitPaymentProofController(
@@ -202,6 +277,8 @@ export async function resubmitPaymentProofController(
     paymentMethod?: unknown;
     transactionId?: unknown;
     screenshotDataUrl?: unknown;
+    couponCode?: unknown;
+    detectedAmountPkr?: unknown;
   };
   const normalizedEmail = (body.email ?? '').trim().toLowerCase();
   if (!normalizedEmail || typeof body.password !== 'string' || !body.password) {
@@ -303,13 +380,15 @@ export async function submitAuthenticatedPaymentProofController(
     return;
   }
 
-  const parsed = validatePaymentProofInput(
-    (req.body ?? {}) as {
-      paymentMethod?: unknown;
-      transactionId?: unknown;
-      screenshotDataUrl?: unknown;
-    }
-  );
+  const body = (req.body ?? {}) as {
+    paymentMethod?: unknown;
+    transactionId?: unknown;
+    screenshotDataUrl?: unknown;
+    couponCode?: unknown;
+    detectedAmountPkr?: unknown;
+  };
+
+  const parsed = validatePaymentProofInput(body);
   if (!parsed.ok) {
     res.status(parsed.status).json({ error: parsed.error });
     return;
@@ -329,6 +408,14 @@ export async function submitAuthenticatedPaymentProofController(
   }
 
   const config = await getStoredPaymentConfig();
+  const coupon = resolveCouponDiscount(config, body.couponCode);
+  const detectedAmt =
+    typeof body.detectedAmountPkr === 'number' &&
+    Number.isFinite(body.detectedAmountPkr) &&
+    body.detectedAmountPkr > 0
+      ? Math.round(body.detectedAmountPkr)
+      : null;
+
   const record: PaymentRequestRecord = {
     id: `pay-${crypto.randomUUID().slice(0, 10)}`,
     userId: user.id,
@@ -337,7 +424,10 @@ export async function submitAuthenticatedPaymentProofController(
     university: user.university,
     semester: user.semester,
     method: parsed.method,
-    amountPkr: config.feeAmountPkr,
+    amountPkr: coupon.finalAmountPkr,
+    couponCode: coupon.couponCode,
+    discountPkr: coupon.discountPkr,
+    detectedAmountPkr: detectedAmt,
     transactionId: parsed.transactionId,
     screenshotDataUrl: parsed.screenshotDataUrl,
     screenshotHash: parsed.screenshotHash,
@@ -427,6 +517,7 @@ export async function updateAdminPaymentConfigController(
     easyPaisaNumber: firstEp?.accountNumber || easyPaisaNumber,
     easyPaisaTitle: firstEp?.accountTitle || easyPaisaTitle,
     accounts,
+    coupons: normalizeCouponsList(body.coupons),
     instructions:
       typeof body.instructions === 'string' && body.instructions.trim()
         ? body.instructions.trim().slice(0, 300)

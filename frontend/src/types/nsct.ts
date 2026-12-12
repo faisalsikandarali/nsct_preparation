@@ -590,6 +590,13 @@ export interface PaymentAccountItem {
   iban?: string;
 }
 
+export interface PaymentCoupon {
+  id: string;
+  code: string;
+  discountPkr: number;
+  isActive: boolean;
+}
+
 export interface PublicPaymentConfig {
   paymentRequired: boolean;
   feeAmountPkr: number;
@@ -598,6 +605,7 @@ export interface PublicPaymentConfig {
   easyPaisaNumber: string;
   easyPaisaTitle: string;
   accounts?: PaymentAccountItem[];
+  coupons?: PaymentCoupon[];
   instructions: string;
 }
 
@@ -610,6 +618,9 @@ export interface PaymentRequestItem {
   semester: string;
   method: PaymentMethod;
   amountPkr: number;
+  couponCode?: string | null;
+  discountPkr?: number;
+  detectedAmountPkr?: number | null;
   transactionId: string;
   screenshotDataUrl?: string | null;
   status: PaymentStatus;

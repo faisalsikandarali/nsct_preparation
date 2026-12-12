@@ -39,6 +39,8 @@ export default function PaymentPage() {
     paymentMethod: PaymentMethod;
     transactionId: string;
     screenshotDataUrl: string;
+    couponCode?: string;
+    detectedAmountPkr?: number | null;
   }) => {
     setError(null);
     setSubmitting(true);
@@ -47,6 +49,8 @@ export default function PaymentPage() {
         paymentMethod: proof.paymentMethod,
         transactionId: proof.transactionId,
         screenshotDataUrl: proof.screenshotDataUrl,
+        couponCode: proof.couponCode,
+        detectedAmountPkr: proof.detectedAmountPkr,
       });
       await logout();
       setSubmittedMsg(

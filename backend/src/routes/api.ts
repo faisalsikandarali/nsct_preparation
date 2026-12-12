@@ -98,6 +98,7 @@ import {
   resubmitPaymentProofController,
   submitAuthenticatedPaymentProofController,
   updateAdminPaymentConfigController,
+  validateCouponController,
 } from '../controllers/paymentController';
 import { authenticate, authIpBurstLimiter, authLimiter, optionalAuthenticate, requirePaymentApproved, requireRole } from '../middleware/auth';
 
@@ -121,6 +122,7 @@ router.get('/v1/blogs/:slug', asyncHandler(getPublicBlogBySlug));
 router.get('/v1/pages/:slug', asyncHandler(getPublicSitePage));
 router.get('/v1/poster', asyncHandler(getPublicHomePoster));
 router.get('/v1/payment/config', asyncHandler(getPublicPaymentConfigController));
+router.post('/v1/payment/validate-coupon', asyncHandler(validateCouponController));
 router.post('/v1/payment/resubmit', authIpBurstLimiter, authLimiter, asyncHandler(resubmitPaymentProofController));
 router.post('/v1/payment/submit-authenticated', asyncHandler(authenticate), asyncHandler(submitAuthenticatedPaymentProofController));
 const contactLimiter = rateLimit({

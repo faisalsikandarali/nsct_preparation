@@ -23,6 +23,7 @@ import {
 import {
   AdminPaymentsOverview,
   PaymentAccountItem,
+  PaymentCoupon,
   PaymentMethod,
   PublicPaymentConfig,
 } from '@/types/nsct';
@@ -43,6 +44,7 @@ export function PaymentManager() {
     easyPaisaNumber: '',
     easyPaisaTitle: '',
     accounts: [],
+    coupons: [],
     instructions:
       'Send registration fee to any account below and upload your screenshot or Transaction ID (TID).',
   });
@@ -58,6 +60,7 @@ export function PaymentManager() {
       setConfig({
         ...res.config,
         accounts: res.config.accounts ?? [],
+        coupons: res.config.coupons ?? [],
       });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to load payments.');
@@ -99,6 +102,33 @@ export function PaymentManager() {
     }));
   };
 
+  const addCoupon = () => {
+    const next: PaymentCoupon = {
+      id: `cpn-${Date.now().toString(36)}`,
+      code: 'NSCT100',
+      discountPkr: 100,
+      isActive: true,
+    };
+    setConfig((c) => ({
+      ...c,
+      coupons: [...(c.coupons ?? []), next],
+    }));
+  };
+
+  const updateCoupon = (id: string, patch: Partial<PaymentCoupon>) => {
+    setConfig((c) => ({
+      ...c,
+      coupons: (c.coupons ?? []).map((cp) => (cp.id === id ? { ...cp, ...patch } : cp)),
+    }));
+  };
+
+  const removeCoupon = (id: string) => {
+    setConfig((c) => ({
+      ...c,
+      coupons: (c.coupons ?? []).filter((cp) => cp.id !== id),
+    }));
+  };
+
   const handleSaveConfig = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingConfig(true);
@@ -109,6 +139,7 @@ export function PaymentManager() {
       setConfig({
         ...res.config,
         accounts: res.config.accounts ?? [],
+        coupons: res.config.coupons ?? [],
       });
       setStatusMsg(
         res.config.paymentRequired
@@ -384,6 +415,82 @@ export function PaymentManager() {
           </div>
         </div>
 
+        {/* Coupon / Discount Codes */}
+        <div className="space-y-3 border-t border-[#F3ECE1] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
+              Promo / Coupon Codes ({config.coupons?.length ?? 0})
+            </p>
+            <button
+              type="button"
+              onClick={addCoupon}
+              className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#9A3412] hover:bg-orange-100"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add Coupon Code
+            </button>
+          </div>
+          <div className="space-y-2">
+            {(config.coupons ?? []).map((cp) => (
+              <div
+                key={cp.id}
+                className="rounded-xl border border-[#E7E0D6] bg-[#FAF6F0]/60 p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+              >
+                <div className="sm:col-span-4">
+                  <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">
+                    Coupon Code
+                  </label>
+                  <input
+                    type="text"
+                    value={cp.code}
+                    onChange={(e) =>
+                      updateCoupon(cp.id, {
+                        code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ''),
+                      })
+                    }
+                    placeholder="NSCT100"
+                    className="w-full rounded-lg border border-[#E7E0D6] bg-white px-2.5 py-1.5 text-xs font-mono uppercase"
+                  />
+                </div>
+                <div className="sm:col-span-4">
+                  <label className="block text-[10px] font-bold uppercase text-stone-500 mb-1">
+                    Discount (PKR)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={cp.discountPkr}
+                    onChange={(e) =>
+                      updateCoupon(cp.id, { discountPkr: Number(e.target.value) || 0 })
+                    }
+                    className="w-full rounded-lg border border-[#E7E0D6] bg-white px-2.5 py-1.5 text-xs font-mono"
+                  />
+                </div>
+                <div className="sm:col-span-3 flex items-center gap-2 pb-1">
+                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={cp.isActive}
+                      onChange={(e) => updateCoupon(cp.id, { isActive: e.target.checked })}
+                      className="accent-[#0D9488] h-4 w-4"
+                    />
+                    Active
+                  </label>
+                </div>
+                <div className="sm:col-span-1 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => removeCoupon(cp.id)}
+                    className="rounded-lg border border-red-200 bg-red-50 p-2 text-[#DC2626] hover:bg-red-100"
+                    title="Remove coupon"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <button
           type="submit"
           disabled={savingConfig}
@@ -434,6 +541,16 @@ export function PaymentManager() {
                       <p className="font-mono text-xs text-[#0D9488] font-bold mt-0.5">
                         Rs. {req.amountPkr}
                       </p>
+                      {req.couponCode && (
+                        <p className="text-[10px] font-mono text-[#EA580C]">
+                          Coupon: {req.couponCode} (-Rs. {req.discountPkr ?? 0})
+                        </p>
+                      )}
+                      {typeof req.detectedAmountPkr === 'number' && (
+                        <p className="text-[10px] font-mono text-stone-500">
+                          OCR Amount: Rs. {req.detectedAmountPkr}
+                        </p>
+                      )}
                     </td>
                     <td className="py-3 pr-3 font-mono text-xs text-[#1C1917]">
                       {req.transactionId || '—'}
